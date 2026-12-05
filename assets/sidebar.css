@@ -1,0 +1,125 @@
+/* ============================================================
+   全站左侧常驻菜单（首页与 80 个知识点子页面共用）
+   依赖各页面已定义的 CSS 变量：--paper --bg --ink --ink-soft
+   --ink-faint --line --accent --accent-deep --accent-soft --mono
+   ============================================================ */
+
+/* ===== 两栏骨架 ===== */
+.shell{display:grid;grid-template-columns:268px minmax(0,1fr);align-items:start}
+.main-col{min-width:0}
+
+/* ===== 左侧菜单 ===== */
+aside.side{
+  position:sticky;top:0;height:100vh;
+  display:flex;flex-direction:column;
+  background:var(--paper);
+  border-right:1px solid var(--line);
+  z-index:60;
+}
+
+.side-head{
+  display:flex;align-items:center;gap:10px;
+  padding:16px 14px 14px;
+  border-bottom:1px solid var(--line);
+}
+.side-brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.side-brand:hover{text-decoration:none}
+.side-brand b{
+  flex:0 0 auto;
+  font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.03em;
+  color:#fff;background:var(--accent);border-radius:5px;padding:3px 6px;
+}
+.side-brand .bt{display:block;min-width:0}
+.side-brand .bt span{display:block;font-size:13px;font-weight:700;color:var(--ink);line-height:1.35}
+.side-brand .bt i{display:block;font-style:normal;font-size:11px;color:var(--ink-faint);line-height:1.4}
+
+.side-close{
+  display:none;flex:0 0 auto;
+  width:26px;height:26px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink-soft);font-size:15px;line-height:1;
+  cursor:pointer;font-family:inherit;
+}
+
+.side-nav{
+  position:relative;
+  flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;
+  padding:4px 0 22px;
+}
+.side-nav::-webkit-scrollbar{width:6px}
+.side-nav::-webkit-scrollbar-thumb{background:#D9DFE8;border-radius:3px}
+.side-nav::-webkit-scrollbar-thumb:hover{background:#C2CBD8}
+
+.side-ch{
+  display:flex;align-items:center;gap:7px;
+  padding:16px 14px 6px;
+  font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:.01em;
+}
+.side-ch em{
+  flex:0 0 auto;font-style:normal;
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.02em;
+  color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:1px 4px;
+}
+
+.side-item{
+  display:flex;gap:8px;align-items:flex-start;
+  padding:7px 14px 7px 11px;
+  font-size:13px;line-height:1.5;color:var(--ink-soft);
+  border-left:3px solid transparent;
+}
+.side-item:hover{background:var(--accent-soft);color:var(--accent-deep);text-decoration:none}
+.side-item.on{
+  background:var(--accent-soft);color:var(--accent-deep);
+  border-left-color:var(--accent);font-weight:700;
+}
+.side-no{
+  flex:0 0 24px;padding-top:1px;
+  font-family:var(--mono);font-size:11px;color:var(--ink-faint);
+}
+.side-item.on .side-no{color:var(--accent);font-weight:700}
+
+.side-foot{
+  flex:0 0 auto;padding:11px 14px;
+  border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--ink-faint);
+}
+.side-foot a{color:var(--ink-soft);font-size:12px}
+.side-foot a:hover{color:var(--accent-deep)}
+
+/* ===== 移动端：抽屉式 ===== */
+.side-btn{display:none}
+.side-mask{display:none}
+
+@media (max-width:1080px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  aside.side{
+    position:fixed;left:0;top:0;bottom:0;width:282px;height:100%;
+    transform:translateX(-102%);
+    transition:transform .23s ease;
+    box-shadow:0 10px 34px rgba(27,36,48,.2);
+  }
+  aside.side.open{transform:none}
+  .side-close{display:inline-flex;align-items:center;justify-content:center}
+
+  .side-btn{
+    display:inline-flex;align-items:center;gap:6px;
+    position:fixed;left:14px;bottom:16px;z-index:70;
+    padding:10px 16px;border:none;border-radius:999px;
+    background:var(--accent);color:#fff;
+    font-family:inherit;font-size:13px;font-weight:600;
+    box-shadow:0 5px 18px rgba(31,92,153,.34);
+    cursor:pointer;
+  }
+  .side-mask{
+    display:block;position:fixed;inset:0;z-index:55;
+    background:rgba(27,36,48,.34);
+    opacity:0;pointer-events:none;transition:opacity .23s ease;
+  }
+  .side-mask.on{opacity:1;pointer-events:auto}
+
+  /* 抽屉展开时隐藏悬浮按钮，避免压住菜单底部 */
+  body.side-open .side-btn{opacity:0;pointer-events:none}
+  .side-btn{transition:opacity .18s ease}
+}
+
+/* ===== 面板切换辅助（首页按知识点分栏浏览） ===== */
+.is-hidden{display:none!important}

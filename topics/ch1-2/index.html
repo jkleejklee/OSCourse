@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>操作系统的发展与分类 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/evolution.css">
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item on" href="../ch1-2/index.html" aria-current="true"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第1章 操作系统概述</span><span class="sep">/</span><span class="cur">操作系统的发展与分类</span></div>
+<span class="eyebrow">第1章 · 操作系统概述</span>
+<h1>操作系统的发展与分类</h1>
+<p class="lead">从手工操作到批处理、分时、实时及网络分布式系统</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">操作系统发展</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <div class="table-wrap">
+    <table>
+      <thead><tr><th>阶段</th><th>核心特征</th><th>优缺点</th></tr></thead>
+      <tbody>
+        <tr><td><strong>手工操作</strong></td><td>用户独占全机，装卸磁带/卡片，CPU 等待人工</td><td>资源利用率极低</td></tr>
+        <tr><td><strong>单道批处理</strong></td><td>作业成批提交，内存中只放一道作业，顺序执行</td><td>自动转接，但 CPU 与 I/O 仍串行，利用率低</td></tr>
+        <tr><td><strong>多道批处理</strong></td><td>内存中放多道作业，并发运行，宏观并行微观交替</td><td>资源利用率高、吞吐量大；无交互能力，平均周转时间长</td></tr>
+        <tr><td><strong>分时系统</strong></td><td>多个终端用户分时共享一台主机，时间片轮转</td><td>多路性、独立性、及时性、交互性；不保证实时响应</td></tr>
+        <tr><td><strong>实时系统</strong></td><td>及时响应外部事件，在规定时限内完成处理</td><td>及时性、可靠性高；分实时控制与实时信息处理</td></tr>
+        <tr><td><strong>网络 / 分布式 / 嵌入式</strong></td><td>网络 OS 提供共享与通信；分布式 OS 协同多机；嵌入式 OS 面向专用设备</td><td>按应用场景划分</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 一图解构</h2>
+
+<figure>
+<svg viewBox="0 0 860 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="操作系统发展阶段时间轴">
+  <defs>
+    <marker id="a12" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="270" fill="#fff"/>
+  <text x="430" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">操作系统发展阶段时间轴：矛盾驱动——提高资源利用率与交互能力</text>
+
+  <path d="M50 135 L820 135" stroke="#1F5C99" stroke-width="3" marker-end="url(#a12)" fill="none"/>
+
+  <g text-anchor="middle">
+    <circle cx="88" cy="135" r="8" fill="#C25450"/>
+    <a class="hist-a" href="history.html#manual" aria-label="查看手工操作阶段的计算史图片"><text x="88" y="70" font-size="13" font-weight="700" fill="#1B2430">手工操作</text></a>
+    <text x="88" y="92" font-size="11" fill="#7A8699">1940 年代</text>
+    <text x="88" y="168" font-size="11.5" fill="#4A5568">独占全机</text>
+    <text x="88" y="187" font-size="11.5" fill="#7A8699">CPU 等人</text>
+
+    <circle cx="222" cy="135" r="8" fill="#E8A33D"/>
+    <a class="hist-a" href="history.html#single-batch" aria-label="查看单道批处理阶段的计算史图片"><text x="222" y="70" font-size="13" font-weight="700" fill="#1B2430">单道批处理</text></a>
+    <text x="222" y="92" font-size="11" fill="#7A8699">1950 年代</text>
+    <text x="222" y="168" font-size="11.5" fill="#4A5568">成批提交</text>
+    <text x="222" y="187" font-size="11.5" fill="#7A8699">内存仅一道</text>
+
+    <circle cx="356" cy="135" r="8" fill="#3E8E5A"/>
+    <a class="hist-a" href="history.html#multi-batch" aria-label="查看多道批处理阶段的计算史图片"><text x="356" y="70" font-size="13" font-weight="700" fill="#1B2430">多道批处理</text></a>
+    <text x="356" y="92" font-size="11" fill="#7A8699">1960 年代</text>
+    <text x="356" y="168" font-size="11.5" fill="#4A5568">多道并发</text>
+    <text x="356" y="187" font-size="11.5" fill="#7A8699">利用率高</text>
+
+    <circle cx="490" cy="135" r="8" fill="#1F5C99"/>
+    <a class="hist-a" href="history.html#time-sharing" aria-label="查看分时系统阶段的计算史图片"><text x="490" y="70" font-size="13" font-weight="700" fill="#1B2430">分时系统</text></a>
+    <text x="490" y="92" font-size="11" fill="#7A8699">1960 年代</text>
+    <text x="490" y="168" font-size="11.5" fill="#4A5568">时间片轮转</text>
+    <text x="490" y="187" font-size="11.5" fill="#7A8699">交互性强</text>
+
+    <circle cx="624" cy="135" r="8" fill="#16467A"/>
+    <a class="hist-a" href="history.html#real-time" aria-label="查看实时系统阶段的计算史图片"><text x="624" y="70" font-size="13" font-weight="700" fill="#1B2430">实时系统</text></a>
+    <text x="624" y="92" font-size="11" fill="#7A8699">1970 年代</text>
+    <text x="624" y="168" font-size="11.5" fill="#4A5568">及时响应</text>
+    <text x="624" y="187" font-size="11.5" fill="#7A8699">时限可靠</text>
+
+    <circle cx="758" cy="135" r="8" fill="#7A8699"/>
+    <a class="hist-a" href="history.html#network" aria-label="查看网络与分布式阶段的计算史图片"><text x="758" y="70" font-size="13" font-weight="700" fill="#1B2430">网络 / 分布式</text></a>
+    <text x="758" y="92" font-size="11" fill="#7A8699">1980 年代以后</text>
+    <text x="758" y="168" font-size="11.5" fill="#4A5568">资源共享</text>
+    <text x="758" y="187" font-size="11.5" fill="#7A8699">多机协同</text>
+  </g>
+  <text x="430" y="235" text-anchor="middle" font-size="12" fill="#7A8699">主线：从"人机矛盾"到"资源利用率"，再到"交互性"与"实时性"和"多机协同"</text>
+</svg>
+<figcaption>发展阶段时间轴：后一阶段不是简单替代前一阶段，而是在新需求下叠加新能力。<span class="hist-hint">点击阶段名称，查看该年代的计算史图片与背景介绍 →</span></figcaption>
+</figure>
+
+<div class="def">
+  <div class="label">发展动因</div>
+  手工操作阶段 CPU 等待人工装带卡片，效率极低；<strong>批处理</strong>用"脱机输入 + 自动转接"减少人工干预，其中<strong>多道程序设计</strong>让 CPU 与 I/O 重叠工作，是操作系统走向成熟的关键一步；随后为满足"人机交互"产生分时系统，为满足"时限响应"产生实时系统。
+</div>
+
+<div class="grid">
+  <div class="card"><h5>多道批处理 <span class="tag g">利用率</span></h5><p>内存同时放多道作业，宏观并行、微观交替；吞吐量大，但无交互能力、平均周转时间长。</p></div>
+  <div class="card"><h5>分时系统 <span class="tag">交互性</span></h5><p>多个终端用户按时间片轮流使用主机，具有多路性、独立性、及时性与交互性。</p></div>
+  <div class="card"><h5>实时系统 <span class="tag r">时限</span></h5><p>在规定时限内完成对外部事件的处理，强调及时性与可靠性，分实时控制与实时信息处理。</p></div>
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">关键跨越 · 单道到多道</h2>
+
+<figure>
+<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="单道批处理与多道批处理 CPU 利用率对比时序图">
+  <rect width="860" height="300" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">多道程序设计的本质：让 CPU 与 I/O 重叠工作</text>
+
+  <text x="230" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="#C25450">单道批处理：串行，CPU 大量空闲</text>
+  <text x="625" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="#3E8E5A">多道批处理：交替，CPU 持续忙碌</text>
+
+  <g font-size="11" text-anchor="middle">
+    <rect x="60" y="80" width="70" height="28" fill="#1F5C99"/><text x="95" y="98" fill="#fff">CPU</text>
+    <rect x="130" y="80" width="70" height="28" fill="#FFF6E9" stroke="#E8A33D"/><text x="165" y="98" fill="#A96A17">I/O</text>
+    <rect x="200" y="80" width="70" height="28" fill="#1F5C99"/><text x="235" y="98" fill="#fff">CPU</text>
+    <rect x="270" y="80" width="70" height="28" fill="#FFF6E9" stroke="#E8A33D"/><text x="305" y="98" fill="#A96A17">I/O</text>
+    <text x="230" y="126" font-size="11.5" fill="#7A8699">作业 A 的时间线</text>
+
+    <rect x="60" y="150" width="70" height="28" fill="#1F5C99"/><text x="95" y="168" fill="#fff">忙</text>
+    <rect x="130" y="150" width="70" height="28" fill="#FBEFEF" stroke="#C25450" stroke-dasharray="4 3"/><text x="165" y="168" fill="#C25450">空闲</text>
+    <rect x="200" y="150" width="70" height="28" fill="#1F5C99"/><text x="235" y="168" fill="#fff">忙</text>
+    <rect x="270" y="150" width="70" height="28" fill="#FBEFEF" stroke="#C25450" stroke-dasharray="4 3"/><text x="305" y="168" fill="#C25450">空闲</text>
+    <text x="230" y="196" font-size="11.5" fill="#C25450">CPU 利用率低</text>
+
+    <rect x="470" y="80" width="70" height="28" fill="#1F5C99"/><text x="505" y="98" fill="#fff">CPU</text>
+    <rect x="540" y="80" width="70" height="28" fill="#FFF6E9" stroke="#E8A33D"/><text x="575" y="98" fill="#A96A17">I/O</text>
+    <rect x="610" y="80" width="70" height="28" fill="#1F5C99"/><text x="645" y="98" fill="#fff">CPU</text>
+    <rect x="680" y="80" width="70" height="28" fill="#FFF6E9" stroke="#E8A33D"/><text x="715" y="98" fill="#A96A17">I/O</text>
+    <text x="625" y="126" font-size="11.5" fill="#7A8699">作业 A</text>
+
+    <rect x="470" y="110" width="70" height="28" fill="#FFF6E9" stroke="#E8A33D"/><text x="505" y="128" fill="#A96A17">I/O</text>
+    <rect x="540" y="110" width="70" height="28" fill="#3E8E5A"/><text x="575" y="128" fill="#fff">CPU</text>
+    <rect x="610" y="110" width="70" height="28" fill="#FFF6E9" stroke="#E8A33D"/><text x="645" y="128" fill="#A96A17">I/O</text>
+    <rect x="680" y="110" width="70" height="28" fill="#3E8E5A"/><text x="715" y="128" fill="#fff">CPU</text>
+    <text x="625" y="154" font-size="11.5" fill="#7A8699">作业 B</text>
+
+    <rect x="470" y="180" width="280" height="30" fill="#1F5C99"/>
+    <text x="610" y="200" fill="#fff">CPU 一直有作业可执行</text>
+    <text x="625" y="232" font-size="11.5" fill="#3E8E5A">资源利用率与吞吐量显著提升</text>
+  </g>
+  <path d="M350 170 L450 170" stroke="#7A8699" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+  <text x="400" y="160" text-anchor="middle" font-size="12" fill="#7A8699">重叠</text>
+</svg>
+<figcaption>时序对比：单道时作业 I/O 期间 CPU 空闲；多道时用另一道作业填补 CPU 空档</figcaption>
+</figure>
+
+<ol class="steps">
+  <li><strong>作业提交</strong> —— 用户将作业成批交给系统，存放在外存的后备队列中。</li>
+  <li><strong>作业调度</strong> —— 按算法从后备队列选中若干作业，为它们分配内存等资源，调入内存后创建进程。</li>
+  <li><strong>并发执行</strong> —— 内存中的多道程序交替占用 CPU；某道作业等待 I/O 时，处理机立即切换给另一道。</li>
+  <li><strong>完成回收</strong> —— 作业运行结束后回收资源，再调入新的作业，形成连续的吞吐流。</li>
+</ol>
+</div>
+
+<div class="panel">
+<h2 class="sec">分类对照 · 易错点</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>类型</th><th>核心目标</th><th>突出特征</th><th>局限</th></tr></thead>
+<tbody>
+<tr><td><strong>多道批处理</strong></td><td>提高资源利用率与吞吐量</td><td>多道并发、自动转接</td><td>无交互能力，周转时间长</td></tr>
+<tr><td><strong>分时系统</strong></td><td>人机交互、多个用户共享主机</td><td>多路性、独立性、及时性、交互性</td><td>不保证严格时限，不适合硬实时</td></tr>
+<tr><td><strong>实时系统</strong></td><td>在规定时限内响应外部事件</td><td>及时性、可靠性，分控制与信息处理</td><td>交互性相对有限，成本较高</td></tr>
+<tr><td><strong>网络 / 分布式</strong></td><td>资源共享、通信与协同</td><td>网络OS提供共享通信；分布式OS统一管理多机</td><td>复杂性与通信开销大</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="trap">
+  <span class="label">易错点</span><br>
+  分时的"及时性"与实时的"及时性"口径不同：分时追求的是用户可接受的快速响应（秒级以内、强调交互），实时要求的是在<strong>严格时限</strong>内完成处理（硬实时超时即算失败）。多道批处理追求吞吐量而非响应时间，不能与分时混为一谈。
+</div>
+<div class="ok">
+  <span class="label">要点</span><br>
+  多道程序设计的出现使操作系统真正具备"并发"能力，是批处理从单道走向多道的分水岭；分时系统的关键是时间片轮转，实时系统的关键是时限与可靠性。网络操作系统强调资源共享与通信，分布式操作系统强调多机协同与透明性，嵌入式系统则面向专用设备。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27790" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》1.2 操作系统的发展过程</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27790" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27790</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/1_Introduction.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 1 章 导论</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/1_Introduction.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/1_Introduction.html</a><p class="ref-d">第 1 章含操作系统发展简史（批处理、分时、实时）与并行/分布式系统分类，与本节的阶段划分一一对应。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf" target="_blank" rel="noopener">Operating Systems: Three Easy Pieces · 第 2 章 Introduction</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf</a><p class="ref-d">从「批处理 → 分时」的演进讲起，解释多道程序设计为什么能提高 CPU 利用率。</p></li><li class="ref-item"><a class="ref-t" href="https://www.studytonight.com/operating-system/" target="_blank" rel="noopener">Studytonight 操作系统教程</a><a class="ref-u" href="https://www.studytonight.com/operating-system/" target="_blank" rel="noopener">https://www.studytonight.com/operating-system/</a><p class="ref-d">按「简单批处理 / 多道批处理 / 分时 / 分布式 / 实时」分节讲解各类系统的特点与优缺点，篇幅短、适合速查。</p></li><li class="ref-item"><a class="ref-t" href="https://gs.statcounter.com/" target="_blank" rel="noopener">Statcounter 全球操作系统市场份额</a><a class="ref-u" href="https://gs.statcounter.com/" target="_blank" rel="noopener">https://gs.statcounter.com/</a><p class="ref-d">从实时份额数据看各类操作系统在桌面、移动、平板上的分布，理解分时系统与实时系统的现实对应物。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch1-2.js">
+<style>
+/* ===== ch1-2 私有样式 ===== */
+.e-track{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:6px 0 12px}
+.e-node{flex:1;min-width:118px;position:relative;text-align:center;padding:0 4px;cursor:pointer}
+.e-node:not(:last-child)::after{content:"";position:absolute;top:22px;left:calc(50% + 18px);right:calc(-50% + 18px);height:2px;background:var(--line);z-index:0}
+.e-node.done:not(:last-child)::after{background:#3E8E5A}
+.e-dot{width:44px;height:44px;border-radius:50%;margin:0 auto 8px;background:var(--paper);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink-faint);position:relative;z-index:1;transition:.3s}
+.e-node.done .e-dot{background:#ECF5EE;border-color:#3E8E5A;color:#3E8E5A}
+.e-node.now .e-dot{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 5px rgba(31,92,153,.14)}
+.e-node.mid .e-dot{background:var(--warn-bg);border-color:#E8A33D;color:#A96A17}
+.e-name{font-size:12.5px;font-weight:600;color:var(--ink-soft)}
+.e-node.now .e-name{color:var(--accent-deep);font-weight:800}
+.e-year{font-size:11px;color:var(--ink-faint);margin-top:2px}
+
+.e-hero{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.e-hero-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.e-hero-t{font-size:17px;font-weight:800;color:var(--accent-deep)}
+.e-hero-y{font-size:12px;color:var(--ink-faint)}
+.e-hero-d{font-size:13px;color:var(--ink-soft);line-height:1.75}
+.e-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.e-badge{font-size:11.5px;padding:4px 9px;border-radius:6px;background:var(--accent-soft);color:var(--accent-deep);border:1px solid #CFE2F3}
+.e-badge.warn{background:var(--warn-bg);color:#A96A17;border-color:#F0D3A3}
+
+.e-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.e-m{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.e-m-k{font-size:11.5px;color:var(--ink-faint)}
+.e-m-v{font-size:19px;font-weight:800;color:var(--accent-deep);font-family:var(--mono);margin:3px 0}
+.e-m-d{font-size:10.5px;color:var(--ink-faint)}
+
+.e-cpuwrap{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:12px}
+.e-cpubar{display:flex;height:30px;border-radius:6px;overflow:hidden;margin-top:8px;background:var(--bg)}
+.e-cseg{height:30px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;transition:width .4s;min-width:0;overflow:hidden;white-space:nowrap}
+.e-idle{background:repeating-linear-gradient(45deg,#E2E7EE,#E2E7EE 6px,#F0F3F7 6px,#F0F3F7 12px);color:var(--ink-faint)}
+.e-user{background:#5B8FF9}
+.e-sys{background:#5AD8A6}
+.e-cpulegend{display:flex;gap:16px;font-size:11.5px;color:var(--ink-faint);margin-top:8px;flex-wrap:wrap}
+.e-cpulegend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+@media(max-width:820px){.e-metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div class="panel viz-panel">
+  <h2 class="sec">操作系统的发展与分类 · 交互式动画演示</h2>
+  <p class="viz-intro">操作系统随硬件与应用需求逐步演进：为克服人工低效出现<strong>批处理</strong>，为提高资源利用率出现<strong>多道程序</strong>，为获得交互能力出现<strong>分时系统</strong>，为满足及时响应出现<strong>实时系统</strong>。点击播放，沿时间轴逐阶段演进，观察 CPU 时间构成与各项指标如何变化。</p>
+
+  <div class="viz-stage">
+    <div class="stage-head">
+      <span class="policy-name" id="stageTitle">演进阶段：手工操作</span>
+      <span class="clock">阶段 <b id="clock">1</b> / 5</span>
+    </div>
+    <div style="padding:12px 16px 0">
+      <div id="evoTrack" class="e-track"></div>
+      <div class="e-hero">
+        <div class="e-hero-h"><span class="e-hero-t" id="evoName">手工操作</span><span class="e-hero-y" id="evoYear">1940 年代</span></div>
+        <div class="e-hero-d" id="evoDesc"></div>
+        <div class="e-badges" id="evoBadges"></div>
+      </div>
+      <div class="e-metrics" id="metricGrid"></div>
+      <div class="e-cpuwrap">
+        <div class="col-title" style="margin:0">CPU 时间构成（利用率 = 非空闲部分）</div>
+        <div class="e-cpubar" id="cpuBar"></div>
+        <div class="e-cpulegend">
+          <span><i style="background:#5B8FF9"></i>用户程序运行</span>
+          <span><i style="background:#5AD8A6"></i>系统管理开销</span>
+          <span><i class="e-idle" style="background:#E2E7EE"></i>空闲等待</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="viz-controls">
+    <span class="step-info">步骤 <b id="stepCur">1</b> / <b id="stepTotal">1</b></span>
+    <button type="button" class="ctrl-btn" id="btnReset" title="重置">⟲</button>
+    <button type="button" class="ctrl-btn" id="btnPrev" title="上一步">◀</button>
+    <button type="button" class="ctrl-btn play" id="btnPlay" title="播放/暂停">▶</button>
+    <button type="button" class="ctrl-btn" id="btnNext" title="下一步">▶|</button>
+    <div class="speed-ctrl">
+      <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+      <button type="button" class="speed-btn on" data-speed="1">1×</button>
+      <button type="button" class="speed-btn" data-speed="2">2×</button>
+    </div>
+    <span class="time-info">阶段 <b id="timeCur">1</b> / <b id="timeTotal">5</b></span>
+  </div>
+
+  <div class="viz-stats">
+    <div class="stats-title">本步状态说明</div>
+    <div class="step-desc" id="stepDesc">点击播放或下一步，开始演进。</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>指标</th><th>当前值</th><th>含义</th></tr></thead>
+        <tbody id="statBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="compare-area">
+    <div class="stats-title">五种典型操作系统对照</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>阶段</th><th>出现动因</th><th>CPU 利用率</th><th>交互性</th><th>道数</th><th>关键特征</th></tr></thead>
+        <tbody>
+          <tr><td><strong>手工操作</strong></td><td>无系统，人工装带</td><td>极低</td><td>无</td><td>1</td><td>独占机器，人机矛盾突出</td></tr>
+          <tr><td><strong>单道批处理</strong></td><td>减少人工干预</td><td>较低</td><td>无</td><td>1</td><td>自动串行，I/O 时 CPU 空闲</td></tr>
+          <tr><td><strong>多道批处理</strong></td><td>I/O 期间 CPU 空闲</td><td>高</td><td>无</td><td>多道</td><td>宏观并行、微观串行，资源利用率高</td></tr>
+          <tr><td><strong>分时系统</strong></td><td>需要人机交互</td><td>较高</td><td>强（秒级）</td><td>多道</td><td>时间片轮转，多路性、独立性、及时性</td></tr>
+          <tr><td><strong>实时系统</strong></td><td>需要及时响应与高可靠</td><td>高</td><td>极强（毫秒/微秒级）</td><td>多道</td><td>截止时间保证，可靠性第一</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 3 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：操作系统概念</span>
+</div>
+<div class="exam-stem"><p>下列关于批处理系统的叙述中，正确的是（  ）</p>
+<p>Ⅰ.批处理系统允许多个用户与计算机直接交互</p>
+<p>Ⅱ.批处理系统分为单道批处理系统和多道批处理系统</p>
+<p>Ⅲ.中断技术使得多道批处理系统的 I/O 设备可与 CPU 并行工作</p>
+<p>A. 仅Ⅱ、Ⅲ</p>
+<p>B. 仅Ⅱ</p>
+<p>C. 仅Ⅰ、Ⅱ</p>
+<p>D. 仅Ⅰ、Ⅲ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察操作系统 发展历程。批处理系统中，作业执行时用户无法干预其运行，只能通过事先配置作业控制来间接干预，缺少交互能力，也因此才发展出分时系统，I 错误。批处理系统按发展历程又分为单道批处理系统、多道批处理系统，II 正确。多道程序设计技术允许同时把多个程序放入内存，并允许它们交替在 CPU 中运行，它们共享系统中的各种硬、软件资源，当 一道程序因 I/O 请求而暂停运行时，CPU 便立即转去运行另 一道程序，即多道批处理系统的 I/O 设备可与 CPU 并行工作，这都是借助于中断技术实现的，III 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：作业调度-多道批处理、计算与 I/O 重叠</span>
+</div>
+<div class="exam-stem"><p>一个多道批处理系统中仅有 P1 和 P2（补全）两个作业，P2（补全）比 P1（补全）晚 5ms 到达，它们的计算和 I/O 操作顺序如下：</p>
+<p>P1（补全）：计算 60ms，I/O 80ms，计算 20ms</p>
+<p>P2（补全）：计算 120ms，I/O 40ms，计算 40ms</p>
+<p>若不考虑调度和切换时间，则完成两个作业需要的时间最少是（）。</p>
+<p>A. 240ms</p>
+<p>B. 260ms</p>
+<p>C. 340ms</p>
+<p>D. 360ms</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>由于 P2 比 P1 晚 5ms 到达，P1 先占用 CPU，作业运行的甘特图如下所示（原题配图）。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：系统结构-并行性（单处理机）</span>
+</div>
+<div class="exam-stem"><p>单处理机系统中，可并行的是（）。</p>
+<p>Ⅰ. 进程与进程  Ⅱ. 处理机与设备  Ⅲ. 处理机与通道  Ⅳ. 设备与设备</p>
+<p>A. Ⅰ、Ⅱ、Ⅲ</p>
+<p>B. Ⅰ、Ⅱ、Ⅳ</p>
+<p>C. Ⅰ、Ⅲ、Ⅳ</p>
+<p>D. Ⅱ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在单处理机系统（不包含多核的情况）中，同一时刻只能有一个进程占用处理机，因此进程之间不能并行执行。通道是独立于 CPU 的控制输入／输出的设备，两者可以并行，显然，设备与设备之间也是可以并行的。</p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">Linux 的设计</h4>
+<p>Linux 的开山始祖是来自一位名叫 Linus Torvalds 的芬兰小伙子，他在 1991 年用 C 语言写出了第一版的 Linux 操作系统，那年他 22 岁。</p>
+<p>完成第一版 Linux 后，Linux Torvalds 就在网络上发布了 Linux 内核的源代码，每个人都可以免费下载和使用。</p>
+<p>Linux 内核设计的理念主要有这几个点：</p>
+<ul>
+<li><p><em>MutiTask</em>，多任务</p></li>
+<li><p><em>SMP</em>，对称多处理</p></li>
+<li><p><em>ELF</em>，可执行文件链接格式</p></li>
+<li><p><em>Monolithic Kernel</em>，宏内核</p></li>
+</ul>
+
+<h5 data-number="3.1.2.0.1">MutiTask</h5>
+<p>MutiTask 的意思是<strong>多任务</strong>，代表着 Linux 是一个多任务的操作系统。</p>
+<p>多任务意味着可以有多个任务同时执行，这里的「同时」可以是并发或并行：</p>
+<ul>
+<li><p>对于单核 CPU 时，可以让每个任务执行一小段时间，时间到就切换另外一个任务，从宏观角度看，一段时间内执行了多个任务，这被称为并发。</p></li>
+<li><p>对于多核 CPU 时，多个任务可以同时被不同核心的 CPU 同时执行，这被称为并行。</p></li>
+</ul>
+
+
+<h4 data-number="3.1.2.1">SMP</h4>
+<p>SMP 的意思是<strong>对称多处理</strong>，代表着每个 CPU 的地位是相等的，对资源的使用权限也是相同的，多个 CPU 共享同一个内存，每个 CPU 都可以访问完整的内存和硬件资源。</p>
+<p>这个特点决定了 Linux 操作系统不会有某个 CPU 单独服务应用程序或内核程序，而是每个程序都可以被分配到任意一个 CPU 上被执行。</p>
+
+
+<h4 data-number="3.1.2.2">ELF</h4>
+<p>ELF 的意思是<strong>可执行文件链接格式</strong>，它是 Linux 操作系统中可执行文件的存储格式，你可以从下图看到它的结构：</p>
+<figure>
+<img src="../../media/book/file101.png" alt="示意图" loading="lazy">
+</figure>
+<p>ELF 把文件分成了一个个分段，每一个段都有自己的作用，具体每个段的作用这里我就不详细说明了，感兴趣的同学可以去看《程序员的自我修养——链接、装载和库》这本书。</p>
+<p>另外，ELF 文件有两种索引，Program header table 中记录了「运行时」所需的段，而 Section header table 记录了二进制文件中各个「段的首地址」。</p>
+<p>那 ELF 文件怎么生成的呢？</p>
+<p>我们编写的代码，首先通过「编译器」编译成汇编代码，接着通过「汇编器」变成目标代码，也就是目标文件，最后通过「链接器」把多个目标文件以及调用的各种函数库链接起来，形成一个可执行文件，也就是 ELF 文件。</p>
+<p>那 ELF 文件是怎么被执行的呢？</p>
+<p>执行 ELF 文件的时候，会通过「装载器」把 ELF 文件装载到内存里，CPU 读取内存中的指令和数据，于是程序就被执行起来了。</p>
+
+
+<h4 data-number="3.1.2.3">Monolithic Kernel</h4>
+<p>Monolithic Kernel 的意思是<strong>宏内核</strong>，Linux 内核架构就是宏内核，意味着 Linux 的内核是一个完整的可执行程序，且拥有最高的权限。</p>
+<p>宏内核的特征是系统内核的所有模块，比如进程调度、内存管理、文件系统、设备驱动等，都运行在内核态。</p>
+<p>不过，Linux 也实现了动态加载内核模块的功能，例如大部分设备驱动是以可加载模块的形式存在的，与内核其他模块解藕，让驱动开发和驱动加载更为方便、灵活。</p>
+<figure>
+<img src="../../media/book/file102.png" alt="示意图" loading="lazy">
+</figure>
+<p>与宏内核相反的是<strong>微内核</strong>，微内核架构的内核只保留最基本的能力，比如进程调度、虚拟机内存、中断等，把一些应用放到了用户空间，比如驱动程序、文件系统等。这样服务与服务之间是隔离的，单个服务出现故障或者完全攻击，也不会导致整个操作系统挂掉，提高了操作系统的稳定性和可靠性。 </p>
+<p>微内核内核功能少，可移植性高，相比宏内核有一点不好的地方在于，由于驱动程序不在内核中，而且驱动程序一般会频繁调用底层能力的，于是驱动和硬件设备交互就需要频繁切换到内核态，这样会带来性能损耗。华为的鸿蒙操作系统的内核架构就是微内核。</p>
+<p>还有一种内核叫<strong>混合类型内核</strong>，它的架构有点像微内核，内核里面会有一个最小版本的内核，然后其他模块会在这个基础上搭建，然后实现的时候会跟宏内核类似，也就是把整个内核做成一个完整的程序，大部分服务都在内核中，这就像是宏内核的方式包裹着一个微内核。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">Windows 设计</h4>
+<p>当今 Windows 7、Windows 10 使用的内核叫 Windows NT，NT 全称叫 New Technology。</p>
+<p>下图是 Windows NT 的结构图片：</p>
+<figure>
+<img src="../../media/book/file103.png" alt="示意图" loading="lazy">
+</figure>
+<p>Windows 和 Linux 一样，同样支持 MutiTask 和 SMP，但不同的是，<strong>Window 的内核设计是混合型内核</strong>，在上图你可以看到内核中有一个 <em>MicroKernel</em> 模块，这个就是最小版本的内核，而整个内核实现是一个完整的程序，含有非常多模块。</p>
+<p>Windows 的可执行文件的格式与 Linux 也不同，所以这两个系统的可执行文件是不可以在对方上运行的。</p>
+<p>Windows 的可执行文件格式叫 PE，称为<strong>可移植执行文件</strong>，扩展名通常是<code>.exe</code>、<code>.dll</code>、<code>.sys</code>等。</p>
+<p>PE 的结构你可以从下图中看到，它与 ELF 结构有一点相似。</p>
+<figure>
+<img src="../../media/book/file104.png" alt="示意图" loading="lazy">
+</figure>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian"><div class="panel evo-panel evo2-panel">
+<div class="evo-scroll"><svg class="evo-svg" viewBox="0 0 1140 2648" role="img"
+ aria-label="主流操作系统发展纵向谱系图">
+<g class="evo-grid"><line class="evo-tick" x1="50" y1="70" x2="1128" y2="70"/><text class="evo-tick-t" x="46" y="74">1969</text><line class="evo-tick" x1="50" y1="122" x2="1128" y2="122"/><text class="evo-tick-t" x="46" y="126">1973</text><line class="evo-tick" x1="50" y1="174" x2="1128" y2="174"/><text class="evo-tick-t" x="46" y="178">1981</text><line class="evo-tick" x1="50" y1="278" x2="1128" y2="278"/><text class="evo-tick-t" x="46" y="282">1983</text><line class="evo-tick" x1="50" y1="382" x2="1128" y2="382"/><text class="evo-tick-t" x="46" y="386">1984</text><line class="evo-tick" x1="50" y1="434" x2="1128" y2="434"/><text class="evo-tick-t" x="46" y="438">1985</text><line class="evo-tick" x1="50" y1="486" x2="1128" y2="486"/><text class="evo-tick-t" x="46" y="490">1987</text><line class="evo-tick" x1="50" y1="590" x2="1128" y2="590"/><text class="evo-tick-t" x="46" y="594">1988</text><line class="evo-tick" x1="50" y1="746" x2="1128" y2="746"/><text class="evo-tick-t" x="46" y="750">1990</text><line class="evo-tick" x1="50" y1="850" x2="1128" y2="850"/><text class="evo-tick-t" x="46" y="854">1991</text><line class="evo-tick" x1="50" y1="954" x2="1128" y2="954"/><text class="evo-tick-t" x="46" y="958">1992</text><line class="evo-tick" x1="50" y1="1058" x2="1128" y2="1058"/><text class="evo-tick-t" x="46" y="1062">1993</text><line class="evo-tick" x1="50" y1="1110" x2="1128" y2="1110"/><text class="evo-tick-t" x="46" y="1114">1995</text><line class="evo-tick" x1="50" y1="1162" x2="1128" y2="1162"/><text class="evo-tick-t" x="46" y="1166">1996</text><line class="evo-tick" x1="50" y1="1266" x2="1128" y2="1266"/><text class="evo-tick-t" x="46" y="1270">1997</text><line class="evo-tick" x1="50" y1="1370" x2="1128" y2="1370"/><text class="evo-tick-t" x="46" y="1374">1998</text><line class="evo-tick" x1="50" y1="1474" x2="1128" y2="1474"/><text class="evo-tick-t" x="46" y="1478">2000</text><line class="evo-tick" x1="50" y1="1630" x2="1128" y2="1630"/><text class="evo-tick-t" x="46" y="1634">2001</text><line class="evo-tick" x1="50" y1="1734" x2="1128" y2="1734"/><text class="evo-tick-t" x="46" y="1738">2002</text><line class="evo-tick" x1="50" y1="1786" x2="1128" y2="1786"/><text class="evo-tick-t" x="46" y="1790">2004</text><line class="evo-tick" x1="50" y1="1838" x2="1128" y2="1838"/><text class="evo-tick-t" x="46" y="1842">2007</text><line class="evo-tick" x1="50" y1="1942" x2="1128" y2="1942"/><text class="evo-tick-t" x="46" y="1946">2008</text><line class="evo-tick" x1="50" y1="1994" x2="1128" y2="1994"/><text class="evo-tick-t" x="46" y="1998">2009</text><line class="evo-tick" x1="50" y1="2098" x2="1128" y2="2098"/><text class="evo-tick-t" x="46" y="2102">2010</text><line class="evo-tick" x1="50" y1="2202" x2="1128" y2="2202"/><text class="evo-tick-t" x="46" y="2206">2011</text><line class="evo-tick" x1="50" y1="2306" x2="1128" y2="2306"/><text class="evo-tick-t" x="46" y="2310">2012</text><line class="evo-tick" x1="50" y1="2410" x2="1128" y2="2410"/><text class="evo-tick-t" x="46" y="2414">2015</text><line class="evo-tick" x1="50" y1="2462" x2="1128" y2="2462"/><text class="evo-tick-t" x="46" y="2466">2019</text><line class="evo-tick" x1="50" y1="2514" x2="1128" y2="2514"/><text class="evo-tick-t" x="46" y="2518">2020</text><line class="evo-tick" x1="50" y1="2566" x2="1128" y2="2566"/><text class="evo-tick-t" x="46" y="2570">2021</text></g>
+<g class="evo-lanes"><rect class="evo-lane" x="55" y="24" width="118" height="2604" rx="10"/><rect class="evo-lane" x="183" y="24" width="118" height="2604" rx="10"/><rect class="evo-lane" x="311" y="24" width="118" height="2604" rx="10"/><rect class="evo-lane" x="439" y="24" width="118" height="2604" rx="10"/><rect class="evo-lane" x="567" y="24" width="118" height="2604" rx="10"/><rect class="evo-lane" x="695" y="24" width="118" height="2604" rx="10"/><rect class="evo-lane" x="823" y="24" width="118" height="2604" rx="10"/><rect class="evo-lane" x="951" y="24" width="118" height="2604" rx="10"/></g>
+<g class="evo-links"><path class="evo-link evo-inherit" data-a="unix69" data-b="linux" d="M 113.0 70 C 753.0 486.0, 113.0 486.0, 753.0 891.0"><title>Unix（研究版） → Linux：Linux 继承 Unix 的命令行与多任务传统</title></path><path class="evo-link evo-influence" data-a="unix69" data-b="osx" d="M 113.0 70 C 241.0 772.0, 113.0 772.0, 241.0 1463.0"><title>Unix（研究版） → Mac OS X / Aqua：Mac OS X 的 Darwin 基础源自 Unix</title></path><path class="evo-link evo-inherit" data-a="unix69" data-b="sunview" d="M 113.0 70 C 625.0 382.0, 113.0 382.0, 625.0 683.0"><title>Unix（研究版） → SunOS / SunView：Unix 工作站沿用命令行与分时系统</title></path><path class="evo-link evo-influence" data-a="unix69" data-b="android" d="M 113.0 70 C 881.0 1006.0, 113.0 1006.0, 881.0 1931.0"><title>Unix（研究版） → Android 1.0：Android 经由 Linux 继承类 Unix 传统</title></path><path class="evo-link evo-influence" data-a="pcdos1" data-b="win1" d="M 369.0 226 C 369.0 330.0, 369.0 330.0, 369.0 423.0"><title>IBM PC DOS 1.0 → Windows 1.0：Windows 1.0 需要 DOS 环境才能运行</title></path><path class="evo-link evo-influence" data-a="pcdos1" data-b="win3" d="M 369.0 226 C 369.0 486.0, 369.0 486.0, 369.0 735.0"><title>IBM PC DOS 1.0 → Windows 3.0：Windows 3.x 仍以 DOS 为底层启动环境</title></path><path class="evo-link evo-inherit" data-a="pcdos1" data-b="msdos5" d="M 369.0 226 C 369.0 538.0, 369.0 538.0, 369.0 839.0"><title>IBM PC DOS 1.0 → MS-DOS 5.0：PC DOS 与 MS-DOS 同源，MS-DOS 5.0 延续该系列</title></path><path class="evo-link evo-influence" data-a="msdos5" data-b="win31" d="M 369.0 850 C 369.0 902.0, 369.0 902.0, 369.0 943.0"><title>MS-DOS 5.0 → Windows 3.1：Windows 3.1 可运行在 MS-DOS 5.0 之上</title></path><path class="evo-link evo-influence" data-a="pcdos1" data-b="os211" d="M 369.0 226 C 497.0 408.0, 369.0 408.0, 497.0 579.0"><title>IBM PC DOS 1.0 → OS/2 1.1：OS/2 由 IBM 与微软联合开发，定位为 DOS 的后继</title></path><path class="evo-link evo-influence" data-a="os211" data-b="nt31" d="M 497.0 590 C 369.0 824.0, 497.0 824.0, 369.0 1047.0"><title>OS/2 1.1 → Windows NT 3.1：微软与 IBM 分开后转向自主开发 Windows NT</title></path><path class="evo-link evo-inherit" data-a="alto" data-b="star" d="M 241.0 122 C 241.0 148.0, 241.0 148.0, 241.0 163.0"><title>Xerox Alto → Xerox Star：Alto 的商业后继</title></path><path class="evo-link evo-influence" data-a="alto" data-b="lisa" d="M 241.0 122 C 241.0 200.0, 241.0 200.0, 241.0 267.0"><title>Xerox Alto → Apple Lisa：施乐 GUI 理念影响苹果</title></path><path class="evo-link evo-influence" data-a="star" data-b="win1" d="M 241.0 174 C 369.0 304.0, 241.0 304.0, 369.0 423.0"><title>Xerox Star → Windows 1.0：施乐 GUI 理念影响微软</title></path><path class="evo-link evo-inherit" data-a="lisa" data-b="mac" d="M 241.0 278 C 241.0 330.0, 241.0 330.0, 241.0 371.0"><title>Apple Lisa → Macintosh：Lisa 的交互设计被 Macintosh 继承</title></path><path class="evo-link evo-inherit" data-a="mac" data-b="macii" d="M 241.0 382 C 241.0 434.0, 241.0 434.0, 241.0 475.0"><title>Macintosh → Macintosh II：Macintosh 产品线延续</title></path><path class="evo-link evo-inherit" data-a="macii" data-b="macos8" d="M 241.0 486 C 241.0 876.0, 241.0 876.0, 241.0 1255.0"><title>Macintosh II → Mac OS 8：Mac OS 产品线延续</title></path><path class="evo-link evo-influence" data-a="macos8" data-b="osx" d="M 241.0 1266 C 241.0 1370.0, 241.0 1370.0, 241.0 1463.0"><title>Mac OS 8 → Mac OS X / Aqua：苹果转向基于 Unix 的 Mac OS X</title></path><path class="evo-link evo-inherit" data-a="osx" data-b="ios" d="M 241.0 1474 C 881.0 1682.0, 241.0 1682.0, 881.0 1879.0"><title>Mac OS X / Aqua → iOS / iPhone OS：iOS 与 Mac OS X 同源于 Darwin/Unix</title></path><path class="evo-link evo-inherit" data-a="win1983" data-b="win1" d="M 369.0 330 C 369.0 382.0, 369.0 382.0, 369.0 423.0"><title>Windows 宣布 → Windows 1.0：宣布到正式发布</title></path><path class="evo-link evo-inherit" data-a="win1" data-b="win2" d="M 369.0 434 C 369.0 486.0, 369.0 486.0, 369.0 527.0"><title>Windows 1.0 → Windows 2.03：Windows 图形界面迭代</title></path><path class="evo-link evo-inherit" data-a="win2" data-b="win3" d="M 369.0 538 C 369.0 642.0, 369.0 642.0, 369.0 735.0"><title>Windows 2.03 → Windows 3.0：Windows 图形界面迭代</title></path><path class="evo-link evo-influence" data-a="win2" data-b="os211" d="M 369.0 538 C 497.0 564.0, 369.0 564.0, 497.0 579.0"><title>Windows 2.03 → OS/2 1.1：OS/2 的 Presentation Manager 由微软编写，外观类似 Windows 2</title></path><path class="evo-link evo-influence" data-a="star" data-b="win95" d="M 241.0 174 C 369.0 642.0, 241.0 642.0, 369.0 1099.0"><title>Xerox Star → Windows 95：图形桌面交互理念的延续</title></path><path class="evo-link evo-inherit" data-a="win3" data-b="win31" d="M 369.0 746 C 369.0 850.0, 369.0 850.0, 369.0 943.0"><title>Windows 3.0 → Windows 3.1：版本延续</title></path><path class="evo-link evo-influence" data-a="win31" data-b="nt31" d="M 369.0 954 C 369.0 1006.0, 369.0 1006.0, 369.0 1047.0"><title>Windows 3.1 → Windows NT 3.1：NT 3.1 沿用 Windows 3.1 界面</title></path><path class="evo-link evo-inherit" data-a="nt31" data-b="nt4" d="M 369.0 1058 C 369.0 1110.0, 369.0 1110.0, 369.0 1151.0"><title>Windows NT 3.1 → Windows NT 4.0：Windows NT 内核线延续</title></path><path class="evo-link evo-inherit" data-a="win95" data-b="win98" d="M 369.0 1110 C 369.0 1240.0, 369.0 1240.0, 369.0 1359.0"><title>Windows 95 → Windows 98：Windows 9x 产品线延续</title></path><path class="evo-link evo-inherit" data-a="nt4" data-b="w2k" d="M 369.0 1162 C 369.0 1344.0, 369.0 1344.0, 369.0 1515.0"><title>Windows NT 4.0 → Windows 2000：Windows NT 内核线延续</title></path><path class="evo-link evo-influence" data-a="win98" data-b="w2k" d="M 369.0 1370 C 369.0 1448.0, 369.0 1448.0, 369.0 1515.0"><title>Windows 98 → Windows 2000：NT 线沿用浏览器化界面</title></path><path class="evo-link evo-inherit" data-a="w2k" data-b="xp" d="M 369.0 1526 C 369.0 1578.0, 369.0 1578.0, 369.0 1619.0"><title>Windows 2000 → Windows XP：Windows NT 内核线延续，消费线与 NT 合流</title></path><path class="evo-link evo-inherit" data-a="xp" data-b="vista" d="M 369.0 1630 C 369.0 1734.0, 369.0 1734.0, 369.0 1827.0"><title>Windows XP → Windows Vista：Windows NT 内核线延续</title></path><path class="evo-link evo-inherit" data-a="vista" data-b="win7" d="M 369.0 1838 C 369.0 1916.0, 369.0 1916.0, 369.0 1983.0"><title>Windows Vista → Windows 7：Windows NT 内核线延续</title></path><path class="evo-link evo-inherit" data-a="win7" data-b="win8" d="M 369.0 1994 C 369.0 2150.0, 369.0 2150.0, 369.0 2295.0"><title>Windows 7 → Windows 8：Windows NT 内核线延续</title></path><path class="evo-link evo-inherit" data-a="win8" data-b="win10" d="M 369.0 2306 C 369.0 2358.0, 369.0 2358.0, 369.0 2399.0"><title>Windows 8 → Windows 10：Windows NT 内核线延续</title></path><path class="evo-link evo-inherit" data-a="win10" data-b="win11" d="M 369.0 2410 C 369.0 2488.0, 369.0 2488.0, 369.0 2555.0"><title>Windows 10 → Windows 11：Windows NT 内核线延续</title></path><path class="evo-link evo-influence" data-a="wp7" data-b="win8" d="M 881.0 2150 C 369.0 2228.0, 881.0 2228.0, 369.0 2295.0"><title>Windows Phone 7 → Windows 8：Metro 动态磁贴设计被 Windows 8 采用</title></path><path class="evo-link evo-inherit" data-a="os211" data-b="os220" d="M 497.0 590 C 497.0 798.0, 497.0 798.0, 497.0 995.0"><title>OS/2 1.1 → OS/2 2.0：OS/2 产品线延续</title></path><path class="evo-link evo-inherit" data-a="os220" data-b="os24" d="M 497.0 1006 C 497.0 1110.0, 497.0 1110.0, 497.0 1203.0"><title>OS/2 2.0 → OS/2 Warp 4：OS/2 产品线延续</title></path><path class="evo-link evo-inherit" data-a="sunview" data-b="openwin" d="M 625.0 694 C 625.0 746.0, 625.0 746.0, 625.0 787.0"><title>SunOS / SunView → OpenWindows 2：SunOS 桌面环境演进</title></path><path class="evo-link evo-inherit" data-a="openwin" data-b="solaris8" d="M 625.0 798 C 625.0 1188.0, 625.0 1188.0, 625.0 1567.0"><title>OpenWindows 2 → Solaris 8 CDE：Sun 桌面环境演进</title></path><path class="evo-link evo-inherit" data-a="decwin" data-b="openvms" d="M 625.0 642 C 625.0 1422.0, 625.0 1422.0, 625.0 2191.0"><title>DECWindows → OpenVMS 8.4：DEC 窗口系统延续到 OpenVMS</title></path><path class="evo-link evo-inherit" data-a="linux" data-b="rh8" d="M 753.0 902 C 753.0 1318.0, 753.0 1318.0, 753.0 1723.0"><title>Linux → Red Hat 8 / GNOME：Linux 内核与 GNU 工具构成发行版基础</title></path><path class="evo-link evo-influence" data-a="linux" data-b="nbsd5" d="M 753.0 902 C 753.0 1474.0, 753.0 1474.0, 753.0 2035.0"><title>Linux → NetBSD 5.0：同属类 Unix 自由操作系统传统</title></path><path class="evo-link evo-influence" data-a="rh8" data-b="ubuntu" d="M 753.0 1734 C 753.0 1994.0, 753.0 1994.0, 753.0 2243.0"><title>Red Hat 8 / GNOME → Ubuntu 11.04：Debian/Ubuntu 与 Red Hat 同为主流 Linux 发行版</title></path><path class="evo-link evo-inherit" data-a="ubuntu" data-b="mint13" d="M 753.0 2254 C 753.0 2306.0, 753.0 2306.0, 753.0 2347.0"><title>Ubuntu 11.04 → Linux Mint 13：Linux Mint 基于 Ubuntu</title></path><path class="evo-link evo-influence" data-a="linux" data-b="android" d="M 753.0 902 C 881.0 1422.0, 753.0 1422.0, 881.0 1931.0"><title>Linux → Android 1.0：Android 使用 Linux 内核</title></path><path class="evo-link evo-influence" data-a="ios" data-b="harmony" d="M 881.0 1890 C 1009.0 2176.0, 881.0 2176.0, 1009.0 2451.0"><title>iOS / iPhone OS → 鸿蒙 HarmonyOS：智能手机界面形态影响后续移动系统</title></path><path class="evo-link evo-influence" data-a="android" data-b="harmony" d="M 881.0 1942 C 1009.0 2202.0, 881.0 2202.0, 1009.0 2451.0"><title>Android 1.0 → 鸿蒙 HarmonyOS：鸿蒙早期版本兼容 AOSP 应用生态</title></path><path class="evo-link evo-influence" data-a="linux" data-b="kylin" d="M 753.0 902 C 1009.0 1292.0, 753.0 1292.0, 1009.0 1671.0"><title>Linux → 麒麟 Kylin OS：麒麟基于 Linux 内核</title></path><path class="evo-link evo-influence" data-a="linux" data-b="deepin" d="M 753.0 902 C 1009.0 1344.0, 753.0 1344.0, 1009.0 1775.0"><title>Linux → 深度 deepin：深度基于 Debian/Linux</title></path><path class="evo-link evo-inherit" data-a="deepin" data-b="uos" d="M 1009.0 1786 C 1009.0 2150.0, 1009.0 2150.0, 1009.0 2503.0"><title>深度 deepin → 统信 UOS：统信 UOS 整合深度团队技术积累</title></path></g>
+<g class="evo-nodes"><g class="evo-node evo-milestone" data-id="unix69" tabindex="0" role="button" aria-label="1969 年 Unix（研究版）"><image class="evo-logo" x="91.0" y="59.0" width="22" height="22" href="../../media/evo/unixcli.svg"/><text class="evo-name" x="119.0" y="62">Unix</text><text class="evo-name" x="119.0" y="80">研究版</text><text class="evo-year" x="119.0" y="97">1969</text></g><g class="evo-node evo-milestone" data-id="pcdos1" tabindex="0" role="button" aria-label="1981 年 IBM PC DOS 1.0"><image class="evo-logo" x="347.0" y="215.0" width="22" height="22" href="../../media/evo/doslogo2.svg"/><text class="evo-name" x="375.0" y="218">IBM PC DOS</text><text class="evo-name" x="375.0" y="236">1.0</text><text class="evo-year" x="375.0" y="253">1981</text></g><g class="evo-node evo-milestone" data-id="alto" tabindex="0" role="button" aria-label="1973 年 Xerox Alto"><image class="evo-logo" x="219.0" y="111.0" width="22" height="22" href="../../media/evo/logo_icoxerox.gif"/><text class="evo-name" x="247.0" y="120">Xerox Alto</text><text class="evo-year" x="247.0" y="139">1973</text></g><g class="evo-node evo-milestone" data-id="star" tabindex="0" role="button" aria-label="1981 年 Xerox Star"><image class="evo-logo" x="219.0" y="163.0" width="22" height="22" href="../../media/evo/logo_icoxerox.gif"/><text class="evo-name" x="247.0" y="172">Xerox Star</text><text class="evo-year" x="247.0" y="191">1981</text></g><g class="evo-node evo-milestone" data-id="lisa" tabindex="0" role="button" aria-label="1983 年 Apple Lisa"><image class="evo-logo" x="219.0" y="267.0" width="22" height="22" href="../../media/evo/logo_icoapple.gif"/><text class="evo-name" x="247.0" y="276">Apple Lisa</text><text class="evo-year" x="247.0" y="295">1983</text></g><g class="evo-node evo-milestone" data-id="mac" tabindex="0" role="button" aria-label="1984 年 Macintosh"><image class="evo-logo" x="219.0" y="371.0" width="22" height="22" href="../../media/evo/logo_icoapple.gif"/><text class="evo-name" x="247.0" y="380">Macintosh</text><text class="evo-year" x="247.0" y="399">1984</text></g><g class="evo-node" data-id="macii" tabindex="0" role="button" aria-label="1987 年 Macintosh II"><image class="evo-logo" x="219.0" y="475.0" width="22" height="22" href="../../media/evo/logo_icoapple.gif"/><text class="evo-name" x="247.0" y="484">Macintosh II</text><text class="evo-year" x="247.0" y="503">1987</text></g><g class="evo-node" data-id="macos8" tabindex="0" role="button" aria-label="1997 年 Mac OS 8"><image class="evo-logo" x="219.0" y="1255.0" width="22" height="22" href="../../media/evo/logo_icoapple.gif"/><text class="evo-name" x="247.0" y="1264">Mac OS 8</text><text class="evo-year" x="247.0" y="1283">1997</text></g><g class="evo-node evo-milestone" data-id="osx" tabindex="0" role="button" aria-label="2000 年 Mac OS X / Aqua"><image class="evo-logo" x="219.0" y="1463.0" width="22" height="22" href="../../media/evo/logo_icoapple.gif"/><text class="evo-name" x="247.0" y="1466">Mac OS X</text><text class="evo-name" x="247.0" y="1484">Aqua</text><text class="evo-year" x="247.0" y="1501">2000</text></g><g class="evo-node" data-id="win1983" tabindex="0" role="button" aria-label="1983 年 Windows 宣布"><image class="evo-logo" x="347.0" y="319.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="328">Windows 宣布</text><text class="evo-year" x="375.0" y="347">1983</text></g><g class="evo-node" data-id="win1" tabindex="0" role="button" aria-label="1985 年 Windows 1.0"><image class="evo-logo" x="347.0" y="423.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="432">Windows 1.0</text><text class="evo-year" x="375.0" y="451">1985</text></g><g class="evo-node" data-id="win2" tabindex="0" role="button" aria-label="1987 年 Windows 2.03"><image class="evo-logo" x="347.0" y="527.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="536">Windows 2.03</text><text class="evo-year" x="375.0" y="555">1987</text></g><g class="evo-node evo-milestone" data-id="win3" tabindex="0" role="button" aria-label="1990 年 Windows 3.0"><image class="evo-logo" x="347.0" y="735.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="744">Windows 3.0</text><text class="evo-year" x="375.0" y="763">1990</text></g><g class="evo-node evo-milestone" data-id="msdos5" tabindex="0" role="button" aria-label="1991 年 MS-DOS 5.0"><image class="evo-logo" x="347.0" y="839.0" width="22" height="22" href="../../media/evo/doslogo2.svg"/><text class="evo-name" x="375.0" y="842">MS-DOS</text><text class="evo-name" x="375.0" y="860">5.0</text><text class="evo-year" x="375.0" y="877">1991</text></g><g class="evo-node" data-id="win31" tabindex="0" role="button" aria-label="1992 年 Windows 3.1"><image class="evo-logo" x="347.0" y="943.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="952">Windows 3.1</text><text class="evo-year" x="375.0" y="971">1992</text></g><g class="evo-node evo-milestone" data-id="nt31" tabindex="0" role="button" aria-label="1993 年 Windows NT 3.1"><image class="evo-logo" x="347.0" y="1047.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="1050">Windows NT</text><text class="evo-name" x="375.0" y="1068">3.1</text><text class="evo-year" x="375.0" y="1085">1993</text></g><g class="evo-node evo-milestone" data-id="win95" tabindex="0" role="button" aria-label="1995 年 Windows 95"><image class="evo-logo" x="347.0" y="1099.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="1102">Windows</text><text class="evo-name" x="375.0" y="1120">95</text><text class="evo-year" x="375.0" y="1137">1995</text></g><g class="evo-node" data-id="nt4" tabindex="0" role="button" aria-label="1996 年 Windows NT 4.0"><image class="evo-logo" x="347.0" y="1151.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="1160">Windows NT 4.0</text><text class="evo-year" x="375.0" y="1179">1996</text></g><g class="evo-node" data-id="win98" tabindex="0" role="button" aria-label="1998 年 Windows 98"><image class="evo-logo" x="347.0" y="1359.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="1362">Windows</text><text class="evo-name" x="375.0" y="1380">98</text><text class="evo-year" x="375.0" y="1397">1998</text></g><g class="evo-node" data-id="w2k" tabindex="0" role="button" aria-label="2000 年 Windows 2000"><image class="evo-logo" x="347.0" y="1515.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="1518">Windows</text><text class="evo-name" x="375.0" y="1536">2000</text><text class="evo-year" x="375.0" y="1553">2000</text></g><g class="evo-node evo-milestone" data-id="xp" tabindex="0" role="button" aria-label="2001 年 Windows XP"><image class="evo-logo" x="347.0" y="1619.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="1628">Windows XP</text><text class="evo-year" x="375.0" y="1647">2001</text></g><g class="evo-node" data-id="vista" tabindex="0" role="button" aria-label="2007 年 Windows Vista"><image class="evo-logo" x="347.0" y="1827.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="1836">Windows Vista</text><text class="evo-year" x="375.0" y="1855">2007</text></g><g class="evo-node evo-milestone" data-id="win7" tabindex="0" role="button" aria-label="2009 年 Windows 7"><image class="evo-logo" x="347.0" y="1983.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="1992">Windows 7</text><text class="evo-year" x="375.0" y="2011">2009</text></g><g class="evo-node evo-milestone" data-id="win8" tabindex="0" role="button" aria-label="2012 年 Windows 8"><image class="evo-logo" x="347.0" y="2295.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="2304">Windows 8</text><text class="evo-year" x="375.0" y="2323">2012</text></g><g class="evo-node" data-id="win10" tabindex="0" role="button" aria-label="2015 年 Windows 10"><image class="evo-logo" x="347.0" y="2399.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="2408">Windows 10</text><text class="evo-year" x="375.0" y="2427">2015</text></g><g class="evo-node" data-id="win11" tabindex="0" role="button" aria-label="2021 年 Windows 11"><image class="evo-logo" x="347.0" y="2555.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="375.0" y="2564">Windows 11</text><text class="evo-year" x="375.0" y="2583">2021</text></g><g class="evo-node" data-id="os211" tabindex="0" role="button" aria-label="1988 年 OS/2 1.1"><image class="evo-logo" x="475.0" y="579.0" width="22" height="22" href="../../media/evo/logo_icoos2.gif"/><text class="evo-name" x="503.0" y="588">OS/2 1.1</text><text class="evo-year" x="503.0" y="607">1988</text></g><g class="evo-node evo-milestone" data-id="os220" tabindex="0" role="button" aria-label="1992 年 OS/2 2.0"><image class="evo-logo" x="475.0" y="995.0" width="22" height="22" href="../../media/evo/logo_icoos2.gif"/><text class="evo-name" x="503.0" y="1004">OS/2 2.0</text><text class="evo-year" x="503.0" y="1023">1992</text></g><g class="evo-node" data-id="os24" tabindex="0" role="button" aria-label="1996 年 OS/2 Warp 4"><image class="evo-logo" x="475.0" y="1203.0" width="22" height="22" href="../../media/evo/logo_icoos2.gif"/><text class="evo-name" x="503.0" y="1212">OS/2 Warp 4</text><text class="evo-year" x="503.0" y="1231">1996</text></g><g class="evo-node" data-id="sunview" tabindex="0" role="button" aria-label="1988 年 SunOS / SunView"><image class="evo-logo" x="603.0" y="683.0" width="22" height="22" href="../../media/evo/logo_icolinux.gif"/><text class="evo-name" x="631.0" y="686">SunOS</text><text class="evo-name" x="631.0" y="704">SunView</text><text class="evo-year" x="631.0" y="721">1988</text></g><g class="evo-node" data-id="decwin" tabindex="0" role="button" aria-label="1988 年 DECWindows"><image class="evo-logo" x="603.0" y="631.0" width="22" height="22" href="../../media/evo/logo_icolinux.gif"/><text class="evo-name" x="631.0" y="640">DECWindows</text><text class="evo-year" x="631.0" y="659">1988</text></g><g class="evo-node" data-id="openwin" tabindex="0" role="button" aria-label="1990 年 OpenWindows 2"><image class="evo-logo" x="603.0" y="787.0" width="22" height="22" href="../../media/evo/logo_icolinux.gif"/><text class="evo-name" x="631.0" y="796">OpenWindows 2</text><text class="evo-year" x="631.0" y="815">1990</text></g><g class="evo-node" data-id="irix" tabindex="0" role="button" aria-label="1998 年 IRIX Interactive Desktop"><image class="evo-logo" x="603.0" y="1411.0" width="22" height="22" href="../../media/evo/logo_icolinux.gif"/><text class="evo-name" x="631.0" y="1414">IRIX 6.5</text><text class="evo-name" x="631.0" y="1432">Desktop</text><text class="evo-year" x="631.0" y="1449">1998</text></g><g class="evo-node evo-milestone" data-id="solaris8" tabindex="0" role="button" aria-label="2000 年 Solaris 8 CDE"><image class="evo-logo" x="603.0" y="1567.0" width="22" height="22" href="../../media/evo/logo_icolinux.gif"/><text class="evo-name" x="631.0" y="1570">Solaris 8</text><text class="evo-name" x="631.0" y="1588">CDE</text><text class="evo-year" x="631.0" y="1605">2000</text></g><g class="evo-node" data-id="openvms" tabindex="0" role="button" aria-label="2011 年 OpenVMS 8.4"><image class="evo-logo" x="603.0" y="2191.0" width="22" height="22" href="../../media/evo/logo_icolinux.gif"/><text class="evo-name" x="631.0" y="2200">OpenVMS 8.4</text><text class="evo-year" x="631.0" y="2219">2011</text></g><g class="evo-node evo-milestone" data-id="linux" tabindex="0" role="button" aria-label="1991 年 Linux"><image class="evo-logo" x="731.0" y="891.0" width="22" height="22" href="../../media/evo/logo_icolinux.gif"/><text class="evo-name" x="759.0" y="900">Linux</text><text class="evo-year" x="759.0" y="919">1991</text></g><g class="evo-node" data-id="rh8" tabindex="0" role="button" aria-label="2002 年 Red Hat 8 / GNOME"><image class="evo-logo" x="731.0" y="1723.0" width="22" height="22" href="../../media/evo/logo_icolinux.gif"/><text class="evo-name" x="759.0" y="1732">Red Hat 8 / GNOME</text><text class="evo-year" x="759.0" y="1751">2002</text></g><g class="evo-node" data-id="nbsd5" tabindex="0" role="button" aria-label="2009 年 NetBSD 5.0"><image class="evo-logo" x="731.0" y="2035.0" width="22" height="22" href="../../media/evo/si_freebsd.svg"/><text class="evo-name" x="759.0" y="2044">NetBSD 5.0</text><text class="evo-year" x="759.0" y="2063">2009</text></g><g class="evo-node" data-id="ubuntu" tabindex="0" role="button" aria-label="2011 年 Ubuntu 11.04"><image class="evo-logo" x="731.0" y="2243.0" width="22" height="22" href="../../media/evo/logo_icolinux.gif"/><text class="evo-name" x="759.0" y="2252">Ubuntu 11.04</text><text class="evo-year" x="759.0" y="2271">2011</text></g><g class="evo-node" data-id="mint13" tabindex="0" role="button" aria-label="2012 年 Linux Mint 13"><image class="evo-logo" x="731.0" y="2347.0" width="22" height="22" href="../../media/evo/logo_icolinux.gif"/><text class="evo-name" x="759.0" y="2356">Linux Mint 13</text><text class="evo-year" x="759.0" y="2375">2012</text></g><g class="evo-node" data-id="symbian" tabindex="0" role="button" aria-label="1997 年 Symbian OS"><image class="evo-logo" x="859.0" y="1307.0" width="22" height="22" href="../../media/evo/si_freebsd.svg"/><text class="evo-name" x="887.0" y="1316">Symbian OS</text><text class="evo-year" x="887.0" y="1335">1997</text></g><g class="evo-node evo-milestone" data-id="ios" tabindex="0" role="button" aria-label="2007 年 iOS / iPhone OS"><image class="evo-logo" x="859.0" y="1879.0" width="22" height="22" href="../../media/evo/iosicon.svg"/><text class="evo-name" x="887.0" y="1882">iOS</text><text class="evo-name" x="887.0" y="1900">iPhone OS</text><text class="evo-year" x="887.0" y="1917">2007</text></g><g class="evo-node evo-milestone" data-id="android" tabindex="0" role="button" aria-label="2008 年 Android 1.0"><image class="evo-logo" x="859.0" y="1931.0" width="22" height="22" href="../../media/evo/androidlogo.svg"/><text class="evo-name" x="887.0" y="1934">Android</text><text class="evo-name" x="887.0" y="1952">1.0</text><text class="evo-year" x="887.0" y="1969">2008</text></g><g class="evo-node" data-id="wp7" tabindex="0" role="button" aria-label="2010 年 Windows Phone 7"><image class="evo-logo" x="859.0" y="2139.0" width="22" height="22" href="../../media/evo/logo_icowindows.gif"/><text class="evo-name" x="887.0" y="2142">Windows</text><text class="evo-name" x="887.0" y="2160">Phone 7</text><text class="evo-year" x="887.0" y="2177">2010</text></g><g class="evo-node" data-id="meego" tabindex="0" role="button" aria-label="2010 年 MeeGo"><image class="evo-logo" x="859.0" y="2087.0" width="22" height="22" href="../../media/evo/si_linuxmint.svg"/><text class="evo-name" x="887.0" y="2096">MeeGo</text><text class="evo-year" x="887.0" y="2115">2010</text></g><g class="evo-node evo-milestone" data-id="kylin" tabindex="0" role="button" aria-label="2001 年 麒麟 Kylin OS"><image class="evo-logo" x="987.0" y="1671.0" width="22" height="22" href="../../media/evo/si_debian.svg"/><text class="evo-name" x="1015.0" y="1674">麒麟</text><text class="evo-name" x="1015.0" y="1692">Kylin OS</text><text class="evo-year" x="1015.0" y="1709">2001</text></g><g class="evo-node" data-id="deepin" tabindex="0" role="button" aria-label="2004 年 深度 deepin"><image class="evo-logo" x="987.0" y="1775.0" width="22" height="22" href="../../media/evo/deepinicon.svg"/><text class="evo-name" x="1015.0" y="1784">深度 deepin</text><text class="evo-year" x="1015.0" y="1803">2004</text></g><g class="evo-node evo-milestone" data-id="harmony" tabindex="0" role="button" aria-label="2019 年 鸿蒙 HarmonyOS"><image class="evo-logo" x="987.0" y="2451.0" width="22" height="22" href="../../media/evo/harmonyicon.svg"/><text class="evo-name" x="1015.0" y="2454">HarmonyOS</text><text class="evo-name" x="1015.0" y="2472">鸿蒙</text><text class="evo-year" x="1015.0" y="2489">2019</text></g><g class="evo-node" data-id="uos" tabindex="0" role="button" aria-label="2020 年 统信 UOS"><image class="evo-logo" x="987.0" y="2503.0" width="22" height="22" href="../../media/evo/si_debian.svg"/><text class="evo-name" x="1015.0" y="2512">统信 UOS</text><text class="evo-year" x="1015.0" y="2531">2020</text></g></g>
+<g class="evo-vbtns"><g class="evo-vbtn" data-for="mac" data-video="../../media/video/1984.mp4" transform="translate(342,376)" tabindex="0" role="button" aria-label="播放 Macintosh 视频"><circle class="evo-vbtn-bg" r="12"></circle><path class="evo-vbtn-tri" d="M -3.5 -5.5 L 6 0 L -3.5 5.5 Z"></path></g><g class="evo-vbtn" data-for="msdos5" data-video="../../media/video/Silly MS-DOS 5 Promo Video.mp4" transform="translate(419,854)" tabindex="0" role="button" aria-label="播放 MS-DOS 5.0 视频"><circle class="evo-vbtn-bg" r="12"></circle><path class="evo-vbtn-tri" d="M -3.5 -5.5 L 6 0 L -3.5 5.5 Z"></path></g><g class="evo-vbtn" data-for="win95" data-video="../../media/video/Windows 95 launch video 60s.mp4" transform="translate(410,1114)" tabindex="0" role="button" aria-label="播放 Windows 95 视频"><circle class="evo-vbtn-bg" r="12"></circle><path class="evo-vbtn-tri" d="M -3.5 -5.5 L 6 0 L -3.5 5.5 Z"></path></g><g class="evo-vbtn" data-for="win98" data-video="../../media/video/A strange commercial (from VHS tape) for Windows 98!.mp4" transform="translate(410,1374)" tabindex="0" role="button" aria-label="播放 Windows 98 视频"><circle class="evo-vbtn-bg" r="12"></circle><path class="evo-vbtn-tri" d="M -3.5 -5.5 L 6 0 L -3.5 5.5 Z"></path></g></g>
+</svg></div>
+<div class="evo-pop" id="evoPop" hidden role="dialog" aria-label="版本详情">
+  <div class="evo-pop-h"><span class="evo-pop-year" id="evoPopYear"></span>
+    <strong class="evo-pop-name" id="evoPopName"></strong>
+    <span class="evo-pop-badge" id="evoPopBadge" hidden>里程碑</span></div>
+  <p class="evo-pop-desc" id="evoPopDesc"></p>
+  <img class="evo-pop-img" id="evoPopImg" alt="">
+  <p class="evo-pop-cap" id="evoPopCap"></p>
+  <div class="evo-pop-meta" id="evoPopRef"></div>
+</div>
+<div class="evo-vmodal" id="evoVideoModal" hidden role="dialog" aria-label="视频播放">
+  <div class="evo-vmodal-box">
+    <button class="evo-vmodal-x" id="evoVideoClose" type="button" aria-label="关闭视频">×</button>
+    <video id="evoVideo" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var DATA = {"unix69": {"year": 1969, "name": "Unix（研究版）", "ms": true, "desc": "1969 年，肯·汤普逊与丹尼斯·里奇在贝尔实验室开始开发 Unix。早期版本运行在 PDP-7 上，以命令行和分时多任务为核心，没有图形界面，却确立了此后类 Unix 系统的基本形态。", "img": "../../media/evo/unixv6.png", "cap": "Unix 第六版源码目录在 PDP-11 模拟器中的命令行画面（截图为后续版本，非 1969 年原始画面；Wikimedia Commons）。", "ref": "commons.wikimedia.org/wiki/File:Version_6_Unix_SIMH_PDP11_Emulation_Source.png"}, "pcdos1": {"year": 1981, "name": "IBM PC DOS 1.0", "ms": true, "desc": "1981 年 8 月，IBM 推出 IBM PC，并配套发布 PC DOS 1.0。它是以命令行为主的单用户磁盘操作系统，没有图形界面；微软同时销售的 MS-DOS 与其同源，成为此后 Windows 的底层环境。", "img": "../../media/evo/pcdos1.png", "cap": "IBM PC DOS 1.0 启动后的命令行界面（Wikimedia Commons）。", "ref": "commons.wikimedia.org/wiki/File:IBM_PC_DOS_1.0_screenshot.png"}, "alto": {"year": 1973, "name": "Xerox Alto", "ms": true, "desc": "1973 年 4 月，第一台可运行的 Alto 在施乐帕洛阿尔托研究中心完成。它首次把三键鼠标、位图显示、图形窗口与以太网集合到一起。", "img": "../../media/evo/altosystem.jpg", "cap": "Xerox Alto 计算机系统（toastytech 收录）。", "ref": "toastytech/guis/alto.html"}, "star": {"year": 1981, "name": "Xerox Star", "ms": true, "desc": "1981 年 6 月，施乐推出 Star 作为 Alto 的商业后继，带来可双击图标、重叠窗口、对话框与 1024×768 单色显示。", "img": "../../media/evo/bigstar.jpg", "cap": "Xerox Star 界面（toastytech 收录）。", "ref": "toastytech/guis/star.html"}, "lisa": {"year": 1983, "name": "Apple Lisa", "ms": true, "desc": "1983 年 1 月，苹果推出 Lisa，其显著特性是下拉菜单与菜单栏。", "img": "../../media/evo/biglisa.jpg", "cap": "Apple Lisa 界面（toastytech 收录）。", "ref": "toastytech/guis/lisa.html"}, "mac": {"year": 1984, "name": "Macintosh", "ms": true, "desc": "1984 年 1 月，苹果推出 Macintosh，把图形界面带入大众市场；其界面沿用多年。", "img": "../../media/evo/bigmac1.gif", "cap": "1984 年 Macintosh 界面（toastytech 收录）。", "ref": "toastytech/guis/macos1.html"}, "macii": {"year": 1987, "name": "Macintosh II", "ms": false, "desc": "1987 年 3 月，苹果推出第一台彩色 Macintosh——Macintosh II，支持 640×480 256 色。", "img": "../../media/evo/bigmac1.gif", "cap": "早期 Macintosh 图形界面（toastytech 收录；非 Macintosh II 专用截图）。", "ref": "toastytech/guis/macos1.html"}, "macos8": {"year": 1997, "name": "Mac OS 8", "ms": false, "desc": "1997 年 7 月，Mac OS 8 发布，在不到两周内售出 125 万份，成为当时最畅销的软件。", "img": "../../media/evo/bigmacos81.gif", "cap": "Mac OS 8.1 界面（toastytech 收录）。", "ref": "toastytech/guis/macos81.html"}, "osx": {"year": 2000, "name": "Mac OS X / Aqua", "ms": true, "desc": "1999 年 3 月苹果发布基于 Unix 的 Mac OS X Server；2000 年 1 月公布全新界面 Aqua，成为随后 Mac OS X 客户端的外观基础。", "img": "../../media/evo/bigaqua.jpg", "cap": "苹果 Aqua 界面（toastytech 收录）。", "ref": "toastytech/guis/osx.html"}, "win1983": {"year": 1983, "name": "Windows 宣布", "ms": false, "desc": "1983 年，微软宣布为 IBM PC 开发名为 Windows 的程序，但直到 1985 年才正式发布；当时承诺支持重叠与可调整大小的窗口。", "img": "../../media/evo/win1983.jpg", "cap": "1983 年 Windows 演示（toastytech 收录）。", "ref": "toastytech/guis/win1983.html"}, "win1": {"year": 1985, "name": "Windows 1.0", "ms": false, "desc": "1985 年 8 月，微软发布第一版 Windows。窗口不能重叠，只能平铺，屏幕底部保留区域用于放置最小化后的程序图标。", "img": "../../media/evo/win101executive.png", "cap": "Windows 1.01 的 MS-DOS Executive（toastytech 收录）。", "ref": "toastytech/guis/win101.html"}, "win2": {"year": 1987, "name": "Windows 2.03", "ms": false, "desc": "1987 年，微软发布 Windows 2.03，终于支持可调整大小与重叠的窗口，并增加新的窗口控制。", "img": "../../media/evo/win203executive.png", "cap": "Windows 2.03 的 MS-DOS Executive（toastytech 收录）。", "ref": "toastytech/guis/win203.html"}, "win3": {"year": 1990, "name": "Windows 3.0", "ms": true, "desc": "1990 年 5 月，微软发布 Windows 3.0，采用 Program Manager 外壳，是 Windows 走向广泛使用的起点。", "img": "../../media/evo/win30progman.png", "cap": "Windows 3.0 的 Program Manager（toastytech 收录）。", "ref": "toastytech/guis/win30.html"}, "msdos5": {"year": 1991, "name": "MS-DOS 5.0", "ms": true, "desc": "1991 年 6 月，微软发布 MS-DOS 5.0。它更充分地利用扩展内存与高内存区（HMA），并加入 DOS Shell、任务切换器、Undelete 和 QBASIC，是 DOS 走向成熟的重要一步；Windows 3.1 等图形环境仍可运行在 DOS 之上。", "img": "../../media/evo/msdos5_pc5150.jpg", "cap": "IBM PC 5150 的绿色单色显示器上运行的 MS-DOS 5.0（Wikimedia Commons）。", "ref": "commons.wikimedia.org/wiki/File:IBM_PC_5150.jpg"}, "win31": {"year": 1992, "name": "Windows 3.1", "ms": false, "desc": "1992 年 3 月，微软推出 Windows 3.1。用户界面与 3.0 基本相同，但加入了多媒体增强。", "img": "../../media/evo/win31default.png", "cap": "Windows 3.1 默认界面（toastytech 收录）。", "ref": "toastytech/guis/win31.html"}, "nt31": {"year": 1993, "name": "Windows NT 3.1", "ms": true, "desc": "1993 年 5 月，微软发布首个 Windows NT 版本——32 位操作系统，版本号定为 3.1，界面与普通 Windows 3.1 相同。", "img": "../../media/evo/nt31about.png", "cap": "Windows NT 3.1 界面（toastytech 收录）。", "ref": "toastytech/guis/nt31.html"}, "win95": {"year": 1995, "name": "Windows 95", "ms": true, "desc": "1995 年 8 月 24 日，微软推出 Windows 95。它把开始菜单、任务栏等元素带入主流桌面，并直接与 MS-DOS 和 Windows 3.1 保持兼容。", "img": "../../media/evo/win95desktop.png", "cap": "Windows 95 默认桌面（toastytech 收录）。", "ref": "toastytech/guis/win95.html"}, "nt4": {"year": 1996, "name": "Windows NT 4.0", "ms": false, "desc": "1996 年，微软发布 Windows NT 4.0，采用与 Windows 95 相同的用户界面。", "img": "../../media/evo/nt4welcome.png", "cap": "Windows NT 4.0 界面（toastytech 收录）。", "ref": "toastytech/guis/nt4.html"}, "win98": {"year": 1998, "name": "Windows 98", "ms": false, "desc": "1998 年 6 月 25 日，微软发布 Windows 98。Internet Explorer 浏览器开始承担 Windows 外壳的角色。", "img": "../../media/evo/win98desk.png", "cap": "Windows 98 桌面（toastytech 收录）。", "ref": "toastytech/guis/win98.html"}, "w2k": {"year": 2000, "name": "Windows 2000", "ms": false, "desc": "2000 年 2 月 17 日，Windows 2000（即 Windows NT 5.0）上市；在 NT 内核上，Internet Explorer 全面接管 Windows NT 的界面。", "img": "../../media/evo/w2klogon.png", "cap": "Windows 2000 登录界面（toastytech 收录）。", "ref": "toastytech/guis/w2k.html"}, "xp": {"year": 2001, "name": "Windows XP", "ms": true, "desc": "2001 年 10 月 25 日，微软发布 Windows XP（Windows NT 5.1），是消费线与 NT 内核合流后的版本。", "img": "../../media/evo/wxpdefaultdesk.png", "cap": "Windows XP 默认桌面（toastytech 收录）。", "ref": "toastytech/guis/wxp.html"}, "vista": {"year": 2007, "name": "Windows Vista", "ms": false, "desc": "2007 年 1 月 30 日，微软发布 Windows Vista（NT 6.0），引入硬件加速渲染的三维界面。", "img": "../../media/evo/winvista.gif", "cap": "Windows Vista 界面（toastytech 收录）。", "ref": "toastytech/guis/winvista.html"}, "win7": {"year": 2009, "name": "Windows 7", "ms": true, "desc": "2009 年 7 月，Windows 7（NT 6.1）发布。相对 Vista 变化不大，但改变了任务栏交互，可将图标固定到任务栏。", "img": "../../media/evo/win7default.jpg", "cap": "Windows 7 默认桌面（toastytech 收录）。", "ref": "toastytech/guis/win7.html"}, "win8": {"year": 2012, "name": "Windows 8", "ms": true, "desc": "2012 年 8 月，微软发布 Windows 8（NT 6.2），在传统桌面之上叠加面向移动设备的 Modern UI，并取消桌面模式的开始菜单。", "img": "../../media/evo/win8metro.png", "cap": "Windows 8 的 Modern UI 界面（toastytech 收录）。", "ref": "toastytech/guis/win8.html"}, "win10": {"year": 2015, "name": "Windows 10", "ms": false, "desc": "2015 年 7 月，Windows 10 发布，基本回归传统桌面，Metro 应用窗口可以重叠，开始菜单融合了 Windows 8 开始屏幕的内容。", "img": "../../media/evo/win10start.png", "cap": "Windows 10 开始菜单（toastytech 收录）。", "ref": "toastytech/guis/win10.html"}, "win11": {"year": 2021, "name": "Windows 11", "ms": false, "desc": "2021 年 10 月，微软发布 Windows 11，更改开始菜单、将任务栏图标居中，并提高硬件要求。", "img": "../../media/evo/win11desktop.png", "cap": "Windows 11 桌面（toastytech 收录）。", "ref": "toastytech/guis/win11.html"}, "os211": {"year": 1988, "name": "OS/2 1.1", "ms": false, "desc": "1988 年 10 月，IBM 发布 OS/2 1.10 标准版，增加由微软编写、外观类似 Windows 2 的 Presentation Manager 图形界面。", "img": "../../media/evo/os211filesystem.png", "cap": "OS/2 1.1 界面（toastytech 收录）。", "ref": "toastytech/guis/os211.html"}, "os220": {"year": 1992, "name": "OS/2 2.0", "ms": true, "desc": "1992 年春，IBM 发布 OS/2 2.0，是真正的 32 位操作系统，引入面向对象、与系统深度集成的 Workplace Shell 界面。", "img": "../../media/evo/os220desktop.png", "cap": "OS/2 2.0 Workplace Shell 桌面（toastytech 收录）。", "ref": "toastytech/guis/os220.html"}, "os24": {"year": 1996, "name": "OS/2 Warp 4", "ms": false, "desc": "1996 年，IBM 发布 OS/2 Warp 4，对 Workplace Shell 做了大幅外观更新。", "img": "../../media/evo/bigos24.gif", "cap": "OS/2 Warp 4 界面（toastytech 收录）。", "ref": "toastytech/guis/os24.html"}, "sunview": {"year": 1988, "name": "SunOS / SunView", "ms": false, "desc": "SunOS 3.5（1988 年 1 月）使用 SunView / Suntools 桌面。toastytech 指出，1980 年代初 Sun 工作站与 Xerox Star、Apple Lisa 等竞争，面向企业而非个人。", "img": "../../media/evo/sv35defualt.png", "cap": "SunOS 3.5 的 SunView 桌面（toastytech 收录）。", "ref": "toastytech/guis/sv35.html"}, "decwin": {"year": 1988, "name": "DECWindows", "ms": false, "desc": "toastytech 收录的 VAX 大型机窗口系统 DECWindows。此前 VAX 多使用字符终端与 telnet 客户端。", "img": "../../media/evo/DWabout.png", "cap": "DECWindows 的 About 对话框（toastytech 收录）。", "ref": "toastytech/guis/DWindows.html"}, "openwin": {"year": 1990, "name": "OpenWindows 2", "ms": false, "desc": "SunOS 4.1.1（1990 年，也称 Solaris 1.0）同时包含 OpenWindows 2 与 SunView 桌面，用户登录时可选择环境。", "img": "../../media/evo/ow2default.png", "cap": "OpenWindows 2 在 SunOS 4.1.1 上的默认桌面（toastytech 收录）。", "ref": "toastytech/guis/ow2.html"}, "irix": {"year": 1998, "name": "IRIX Interactive Desktop", "ms": false, "desc": "IRIX 是 SGI 为其高端图形工作站编写的 Unix 系统，Interactive Desktop 6.5 是 toastytech 收录的桌面版本。", "img": "../../media/evo/irixtoolchest.png", "cap": "IRIX Interactive Desktop 6.5 的 Toolchest（toastytech 收录）。", "ref": "toastytech/guis/irix.html"}, "solaris8": {"year": 2000, "name": "Solaris 8 CDE", "ms": true, "desc": "2000 年 2 月发布的 Solaris 8 同时提供 CDE（公共桌面环境）与 OpenWindows；CDE 是多家 Unix 厂商共同采用的桌面标准。", "img": "../../media/evo/solcdegeneral.png", "cap": "Solaris 8 的 CDE 桌面（toastytech 收录）。", "ref": "toastytech/guis/sol.html"}, "openvms": {"year": 2011, "name": "OpenVMS 8.4", "ms": false, "desc": "OpenVMS 是 DEC VMS 的后继，toastytech 收录了 HP 宣布生命周期结束计划前的最终版本（8.4）Motif 桌面。", "img": "../../media/evo/openvms8desktop.png", "cap": "OpenVMS 8.4 的 Motif 桌面（toastytech 收录）。", "ref": "toastytech/guis/openvms8.html"}, "linux": {"year": 1991, "name": "Linux", "ms": true, "desc": "1991 年，Linus Torvalds 发布 Linux 内核的最初版本；它与 GNU 工具结合形成完整操作系统，成为后续众多发行版的基础。", "img": "../../media/evo/linuxfloppy.jpg", "cap": "装有早期 Linux 版本的软盘与计算机（toastytech 收录）。", "ref": "toastytech/guis/indexunix.html"}, "rh8": {"year": 2002, "name": "Red Hat 8 / GNOME", "ms": false, "desc": "Red Hat Linux 8.0（2002 年）以 GNOME 2 与 Nautilus 文件管理器为默认桌面，是当时最流行的 Linux 发行版之一。", "img": "../../media/evo/rh8defaultdesk.png", "cap": "Red Hat Linux 8.0 的 GNOME 桌面（toastytech 收录）。", "ref": "toastytech/guis/rh8.html"}, "nbsd5": {"year": 2009, "name": "NetBSD 5.0", "ms": false, "desc": "NetBSD 5.0（2009 年）默认使用 X.org 与 TWM 窗口管理器；KDE 与 GNOME 需另行下载安装。", "img": "../../media/evo/nbsd5default.png", "cap": "NetBSD 5.0 的 TWM 桌面（toastytech 收录）。", "ref": "toastytech/guis/nbsd5.html"}, "ubuntu": {"year": 2011, "name": "Ubuntu 11.04", "ms": false, "desc": "2011 年 4 月，Ubuntu 发布 11.04，采用新的 Unity 界面：移除传统任务栏，以启动器整合任务栏与顶部面板快捷方式。", "img": "../../media/evo/ubuntu114dash.png", "cap": "Ubuntu 11.04 的 Unity Dash（toastytech 收录）。", "ref": "toastytech/guis/ubuntu114.html"}, "mint13": {"year": 2012, "name": "Linux Mint 13", "ms": false, "desc": "Linux Mint 13（2012 年）是长期支持版本，同时提供 MATE 1.2 与 Cinnamon 1.4 两种桌面环境。", "img": "../../media/evo/mint13matestart.png", "cap": "Linux Mint 13 的 MATE 桌面（toastytech 收录）。", "ref": "toastytech/guis/mint13.html"}, "symbian": {"year": 1997, "name": "Symbian OS", "ms": false, "desc": "1997 年发布的 Symbian 操作系统源自 Psion 的 EPOC，曾是智能手机市场使用率最高的系统，主要分支包括 S60、UIQ 等。", "img": "../../media/evo/symbian.png", "cap": "Symbian 系统手机上的联系人界面（Wikimedia Commons）。", "ref": "commons.wikimedia.org/wiki/File:Symbian_buddy-list_screen.png"}, "ios": {"year": 2007, "name": "iOS / iPhone OS", "ms": true, "desc": "2007 年 1 月苹果公布 iPhone，同年 6 月随初代 iPhone 发售 iPhone OS（后改名 iOS）。它以多点触控与图标网格重新定义手机界面。", "img": "../../media/evo/ios6.jpg", "cap": "iPhone OS 1 主屏幕（Wikimedia Commons）。", "ref": "commons.wikimedia.org/wiki/File:IPhoneOS1-screenshot.png"}, "android": {"year": 2008, "name": "Android 1.0", "ms": true, "desc": "2007 年 11 月开放手机联盟公布 Android；2008 年 9 月 Android 1.0 随 HTC Dream 发布，基于 Linux 内核，此后成为最广泛使用的移动系统。", "img": "../../media/evo/android10.png", "cap": "Android 1.0 主屏幕（Wikimedia Commons）。", "ref": "commons.wikimedia.org/wiki/File:Android_1.0_home_screen.png"}, "wp7": {"year": 2010, "name": "Windows Phone 7", "ms": false, "desc": "2010 年 10 月微软正式发布 Windows Phone 7，采用以动态磁贴为核心的 Metro 界面，是 Windows Mobile 的继任者。", "img": "../../media/evo/wp7.jpg", "cap": "Windows Phone 7 界面宣传图（Wikimedia Commons）。", "ref": "commons.wikimedia.org/wiki/File:Windows_Phone_7.jpg"}, "meego": {"year": 2010, "name": "MeeGo", "ms": false, "desc": "2010 年 2 月，诺基亚与英特尔在 MWC 宣布合并 Moblin 与 Maemo，推出基于 Linux 的 MeeGo；诺基亚 N9 是代表机型。", "img": "../../media/evo/meego.png", "cap": "MeeGo 手机的主屏幕启动器（Wikimedia Commons）。", "ref": "commons.wikimedia.org/wiki/File:Meego-handset-launcher.png"}, "kylin": {"year": 2001, "name": "麒麟 Kylin OS", "ms": true, "desc": "2001 年，国防科技大学、中软、联想、浪潮等推出最早的商业国产操作系统麒麟（Kylin OS），开源版本称优麒麟（Ubuntu Kylin）。", "img": "../../media/evo/kylin.png", "cap": "麒麟操作系统 11.0 桌面（Wikimedia Commons）。", "ref": "commons.wikimedia.org/wiki/File:Kylin_OS_Desktop_(Version_11.0).png"}, "deepin": {"year": 2004, "name": "深度 deepin", "ms": false, "desc": "深度操作系统前身 Hiweed Linux 0.1 于 2004 年 2 月 28 日发布，后改用自研深度桌面环境 DDE，基于 Debian。", "img": "../../media/evo/deepin23.webp", "cap": "深度操作系统 23 桌面（Wikimedia Commons）。", "ref": "commons.wikimedia.org/wiki/File:Deepin_23.webp"}, "harmony": {"year": 2019, "name": "鸿蒙 HarmonyOS", "ms": true, "desc": "2019 年 8 月 9 日华为发布 HarmonyOS，最初面向物联网设备；2021 年 6 月 HarmonyOS 2 正式覆盖手机、平板与手表。", "img": "../../media/evo/hmos.jpg", "cap": "HarmonyOS 2 手机界面（Wikimedia Commons）。", "ref": "commons.wikimedia.org/wiki/File:鸿蒙系统手机版显示安卓10.jpg"}, "uos": {"year": 2020, "name": "统信 UOS", "ms": false, "desc": "统信软件于 2019 年 11 月成立，整合深度团队技术积累；2020 年 1 月发布统信桌面操作系统 V20，提供 x86、ARM、龙芯等架构版本。", "img": "../../media/evo/uos.png", "cap": "统信 UOS 桌面（Wikimedia Commons）。", "ref": "commons.wikimedia.org/wiki/File:UOS-Screenshot-Main.png"}};
+  var pop = document.getElementById('evoPop');
+  if(!pop) return;
+  var locked = false;
+  var $ = function(id){ return document.getElementById(id); };
+  // 播放按钮已在生成期定位到名称文字后面，且独立于 .evo-node，
+  // 因此悬停图标不会触发节点详情弹窗。
+  var vm = $('evoVideoModal'), vv = $('evoVideo');
+  function openVideo(src){
+    locked = false; pop.hidden = true;      // 打开视频时先收起节点详情窗
+    vv.src = src; vm.hidden = false; vv.play().catch(function(){});
+  }
+  function closeVideo(){
+    vm.hidden = true; vv.pause(); vv.removeAttribute('src'); vv.load();
+  }
+  document.querySelectorAll('.evo-vbtn').forEach(function(b){
+    b.addEventListener('click', function(e){ e.stopPropagation(); openVideo(b.getAttribute('data-video')); });
+    b.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault(); e.stopPropagation(); openVideo(b.getAttribute('data-video'));
+      }
+    });
+  });
+  $('evoVideoClose').addEventListener('click', closeVideo);
+  vm.addEventListener('click', function(e){ if(e.target === vm) closeVideo(); });
+  function fill(id, e){
+    var d = DATA[id]; if(!d) return;
+    $('evoPopYear').textContent = d.year;
+    $('evoPopName').textContent = d.name;
+    $('evoPopBadge').hidden = !d.ms;
+    $('evoPopDesc').textContent = d.desc;
+    var img = $('evoPopImg'); img.src = d.img; img.alt = d.name;
+    $('evoPopCap').textContent = d.cap;
+    $('evoPopRef').textContent = d.ref;
+    pop.hidden = false;
+    document.querySelectorAll('.evo-node').forEach(function(g){
+      g.classList.toggle('sel', g.getAttribute('data-id') === id);
+    });
+    document.querySelectorAll('.evo-link').forEach(function(p){
+      p.classList.toggle('on', p.getAttribute('data-a') === id || p.getAttribute('data-b') === id);
+    });
+    place(e);
+  }
+  function place(e){
+    var w = pop.offsetWidth || 360, h = pop.offsetHeight || 320;
+    var x = e.clientX + 22, y = e.clientY - 30;
+    if(x + w > window.innerWidth - 14) x = e.clientX - w - 22;
+    if(y + h > window.innerHeight - 14) y = window.innerHeight - h - 14;
+    if(y < 12) y = 12;
+    pop.style.left = Math.max(12, x) + 'px';
+    pop.style.top = y + 'px';
+  }
+  function hide(){ if(locked) return; pop.hidden = true; }
+  document.querySelectorAll('.evo-node').forEach(function(g){
+    var id = g.getAttribute('data-id');
+    g.addEventListener('mouseenter', function(e){ if(!locked) fill(id, e); });
+    g.addEventListener('mousemove', function(e){ if(!locked) place(e); });
+    g.addEventListener('mouseleave', hide);
+    g.addEventListener('focus', function(){
+      if(locked) return; var r = g.getBoundingClientRect(); fill(id, {clientX:r.right, clientY:r.top});
+    });
+    g.addEventListener('blur', hide);
+    g.addEventListener('click', function(e){ e.stopPropagation(); locked = true; fill(id, e); });
+    g.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault(); locked = true; var r = g.getBoundingClientRect();
+        fill(id, {clientX:r.right, clientY:r.top});
+      }
+    });
+  });
+  document.addEventListener('click', function(){ locked = false; pop.hidden = true; });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      locked = false; pop.hidden = true;
+      if(!vm.hidden) closeVideo();
+    }
+  });
+  window.addEventListener('scroll', function(){ if(!locked && !pop.hidden) pop.hidden = true; }, true);
+})();
+</script>
+</div></div>
+<div class="pager"><a href="../ch1-1/index.html"><span class="d">← 上一知识点</span><span class="t">操作系统的基本概念与特征</span></a><a class="nx" href="../ch1-3/index.html"><span class="d">下一知识点 →</span><span class="t">程序运行环境</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · 操作系统的发展与分类</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>

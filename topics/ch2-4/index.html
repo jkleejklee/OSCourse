@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>死锁 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item on" href="../ch2-4/index.html" aria-current="true"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第2章 进程管理</span><span class="sep">/</span><span class="cur">死锁</span></div>
+<span class="eyebrow">第2章 · 进程管理</span>
+<h1>死锁</h1>
+<p class="lead">死锁必要条件、预防、避免、检测与解除</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <div class="def">
+    <div class="label">定义</div>
+    多个进程因互相等待对方已持有的资源，导致都无法继续推进的僵持状态。
+  </div>
+
+  <h4 class="sub-title">四个必要条件（缺一不可）</h4>
+  <ol class="bullets">
+    <li><strong>互斥</strong>：资源排他使用。</li>
+    <li><strong>占有且等待</strong>：持有已有资源，同时等待新资源。</li>
+    <li><strong>不可抢占</strong>：资源只能由持有者主动释放。</li>
+    <li><strong>循环等待</strong>：存在进程—资源的循环等待链。</li>
+  </ol>
+
+  <h4 class="sub-title">处理策略</h4>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>策略</th><th>做法</th><th>破坏的条件 / 要点</th></tr></thead>
+      <tbody>
+        <tr><td><strong>死锁预防</strong></td><td>事前破坏必要条件：资源一次性分配；允许抢占；资源按序申请</td><td>分别破坏占有且等待、不可抢占、循环等待；代价是资源利用率低</td></tr>
+        <tr><td><strong>死锁避免</strong></td><td>分配前判断系统是否仍处于安全状态（安全序列），银行家算法是代表</td><td>不硬性限制条件，动态规避进入不安全状态</td></tr>
+        <tr><td><strong>死锁检测</strong></td><td>用资源分配图化简，判断是否存在死锁进程集合</td><td>允许死锁发生，事后识别</td></tr>
+        <tr><td><strong>死锁解除</strong></td><td>剥夺资源、撤销进程、进程回退</td><td>检测到死锁后恢复系统</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">
+    <span class="label">安全状态</span><br>
+    系统能按某种顺序为各进程分配资源并使之全部顺利完成，则处于安全状态；安全状态一定无死锁，不安全状态不一定已发生死锁。
+  </div>
+  <div class="trap">
+    <span class="label">辨析：死锁 / 饥饿 / 竞争</span><br>
+    死锁是互相等待、谁也动不了；饥饿是长期得不到调度（未必互相等待）；竞争是并发争用资源的普遍现象，本身不等于死锁。
+  </div></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 一图解构</h2>
+
+<figure>
+<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="死锁四个必要条件关系图">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="300" fill="#fff"/>
+  <text x="430" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">四个必要条件同时成立，才会发生死锁</text>
+  <g font-size="13" font-weight="700" text-anchor="middle">
+    <rect x="20" y="46" width="190" height="88" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+    <text x="115" y="74" fill="#16467A">① 互斥</text>
+    <text x="115" y="100" font-size="12" fill="#4A5568">资源排他使用</text>
+    <text x="115" y="120" font-size="11" fill="#7A8699">一般不作为预防突破口</text>
+
+    <rect x="230" y="46" width="190" height="88" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+    <text x="325" y="74" fill="#16467A">② 占有且等待</text>
+    <text x="325" y="100" font-size="12" fill="#4A5568">持有资源，又申请新资源</text>
+    <text x="325" y="120" font-size="11" fill="#7A8699">破坏：一次性全分配</text>
+
+    <rect x="440" y="46" width="190" height="88" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+    <text x="535" y="74" fill="#16467A">③ 不可抢占</text>
+    <text x="535" y="100" font-size="12" fill="#4A5568">只能由持有者主动释放</text>
+    <text x="535" y="120" font-size="11" fill="#7A8699">破坏：允许系统抢占</text>
+
+    <rect x="650" y="46" width="190" height="88" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+    <text x="745" y="74" fill="#16467A">④ 循环等待</text>
+    <text x="745" y="100" font-size="12" fill="#4A5568">存在进程—资源环路</text>
+    <text x="745" y="120" font-size="11" fill="#7A8699">破坏：资源按序申请</text>
+  </g>
+  <path d="M115 134 L410 178" stroke="#1F5C99" stroke-width="2" marker-end="url(#ar)" fill="none"/>
+  <path d="M325 134 L425 178" stroke="#1F5C99" stroke-width="2" marker-end="url(#ar)" fill="none"/>
+  <path d="M535 134 L435 178" stroke="#1F5C99" stroke-width="2" marker-end="url(#ar)" fill="none"/>
+  <path d="M745 134 L450 178" stroke="#1F5C99" stroke-width="2" marker-end="url(#ar)" fill="none"/>
+  <circle cx="430" cy="222" r="44" fill="#C25450"/>
+  <text x="430" y="230" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">死锁</text>
+  <text x="430" y="286" text-anchor="middle" font-size="12.5" fill="#7A8699">缺一不可 · 破坏任意一个条件即可预防死锁</text>
+</svg>
+<figcaption>死锁四个必要条件：同时成立才形成死锁，破坏任一即可达到"预防"目的</figcaption>
+</figure>
+
+<div class="def">
+  <div class="label">定义</div>
+  多个进程因互相等待对方已占有的资源，导致都无法继续推进的僵持状态，称为死锁（Deadlock）。
+</div>
+
+<div class="grid">
+  <div class="card"><h5>互斥 <span class="tag r">固有属性</span></h5><p>资源一次只能被一个进程占用。这是互斥资源的本质，通常不靠破坏它来预防死锁。</p></div>
+  <div class="card"><h5>占有且等待 <span class="tag">可破坏</span></h5><p>进程已持有资源又申请新资源。资源一次性分配可破坏此条件。</p></div>
+  <div class="card"><h5>不可抢占 <span class="tag">可破坏</span></h5><p>已分配资源不能被强行剥夺。允许抢占可破坏此条件。</p></div>
+  <div class="card"><h5>循环等待 <span class="tag g">可破坏</span></h5><p>存在闭合的进程—资源等待环。资源线性编号、按序申请可破坏此条件。</p></div>
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">资源分配图与化简</h2>
+
+<figure>
+<svg viewBox="0 0 860 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="资源分配图循环等待与化简">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C25450"/></marker>
+    <marker id="arb" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="280" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">资源分配图：P1 与 P2 形成循环等待（死锁）</text>
+  <!-- 四个节点 -->
+  <rect x="90" y="46" width="130" height="52" rx="9" fill="#1F5C99"/>
+  <text x="155" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">进程 P1</text>
+  <rect x="360" y="46" width="130" height="52" rx="9" fill="#E8F1F9" stroke="#16467A" stroke-width="2"/>
+  <text x="425" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#16467A">资源 R2</text>
+  <rect x="360" y="170" width="130" height="52" rx="9" fill="#1F5C99"/>
+  <text x="425" y="202" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">进程 P2</text>
+  <rect x="90" y="170" width="130" height="52" rx="9" fill="#E8F1F9" stroke="#16467A" stroke-width="2"/>
+  <text x="155" y="202" text-anchor="middle" font-size="13" font-weight="700" fill="#16467A">资源 R1</text>
+  <!-- 资源实例圆点 -->
+  <circle cx="425" cy="60" r="4" fill="#C25450"/><text x="437" y="64" font-size="10.5" fill="#7A8699">1个实例</text>
+  <circle cx="155" cy="184" r="4" fill="#C25450"/><text x="167" y="188" font-size="10.5" fill="#7A8699">1个实例</text>
+  <!-- 环路四条边 -->
+  <path d="M220 72 L355 72" stroke="#C25450" stroke-width="2.5" marker-end="url(#arr)" fill="none"/>
+  <text x="288" y="64" text-anchor="middle" font-size="11" fill="#C25450">申请边</text>
+  <path d="M425 98 L425 165" stroke="#1F5C99" stroke-width="2.5" marker-end="url(#arb)" fill="none"/>
+  <text x="468" y="136" font-size="11" fill="#1F5C99">分配边</text>
+  <path d="M355 196 L225 196" stroke="#C25450" stroke-width="2.5" marker-end="url(#arr)" fill="none"/>
+  <text x="288" y="212" text-anchor="middle" font-size="11" fill="#C25450">申请边</text>
+  <path d="M155 165 L155 103" stroke="#1F5C99" stroke-width="2.5" marker-end="url(#arb)" fill="none"/>
+  <text x="60" y="136" font-size="11" fill="#1F5C99">分配边</text>
+  <text x="288" y="136" text-anchor="middle" font-size="12" fill="#C25450" font-weight="700">循环等待环</text>
+  <!-- 化简说明 -->
+  <rect x="540" y="46" width="295" height="190" rx="10" fill="#FFF6E9" stroke="#E8A33D"/>
+  <text x="555" y="72" font-size="13" font-weight="700" fill="#A96A17">资源分配图化简法</text>
+  <text x="555" y="100" font-size="12" fill="#4A5568">① 找请求可被现有资源满足的进程</text>
+  <text x="555" y="126" font-size="12" fill="#4A5568">② 该进程能完成 → 消去其所有边</text>
+  <text x="555" y="152" font-size="12" fill="#4A5568">③ 释放它占有的资源，继续化简</text>
+  <text x="555" y="178" font-size="12" fill="#4A5568">④ 全部可消去 → 无死锁</text>
+  <text x="555" y="204" font-size="12" font-weight="700" fill="#C25450">⑤ 无法完全化简 → 存在死锁</text>
+  <text x="555" y="228" font-size="11" fill="#7A8699">本图 P1、P2 互相等待，不可化简</text>
+</svg>
+<figcaption>资源分配图：方框为进程/资源，箭头为申请或分配边；无法化简的环路即死锁</figcaption>
+</figure>
+</div>
+
+<div class="panel">
+<h2 class="sec">死锁处理策略体系</h2>
+<div class="grid">
+  <div class="card"><h5>预防 <span class="tag r">事前静态</span></h5><p>破坏四个必要条件之一：资源一次性分配、允许抢占、资源按序申请。彻底但资源利用率低。</p></div>
+  <div class="card"><h5>避免 <span class="tag">事中动态</span></h5><p>分配前用银行家算法判断是否仍为安全状态，仅当安全才批准。限制少、利用率较高。</p></div>
+  <div class="card"><h5>检测 <span class="tag g">事后识别</span></h5><p>允许死锁发生，定期用资源分配图化简等算法找出死锁进程集合。</p></div>
+  <div class="card"><h5>解除 <span class="tag g">恢复</span></h5><p>撤销进程、剥夺资源或进程回退，使系统从死锁中恢复。</p></div>
+</div>
+
+<h3 class="sub">银行家算法 · 安全序列判定</h3>
+<ol class="steps">
+  <li><strong>记录状态</strong>：<code>Available</code> 为各类可用资源数，<code>Max</code> 为最大需求，<code>Allocation</code> 为已分配量，<code>Need = Max − Allocation</code>。</li>
+  <li><strong>请求审查</strong>：进程提出 <code>Request</code>，须满足 <code>Request ≤ Need</code> 且 <code>Request ≤ Available</code>，否则拒绝。</li>
+  <li><strong>试分配</strong>：先假设分配，相应更新 <code>Available</code>、<code>Allocation</code> 与 <code>Need</code>。</li>
+  <li><strong>安全性检查</strong>：寻找 <code>Need ≤ Available</code> 的进程，模拟其完成并回收资源，将其加入安全序列，反复进行。</li>
+  <li><strong>判定</strong>：所有进程均能进入安全序列则状态安全，正式分配；否则撤销试分配、暂缓本次请求。</li>
+</ol>
+
+<div class="note">
+  <span class="label">安全状态</span><br>
+  若系统能按某种顺序为每个进程分配所需资源并使其全部完成，则处于安全状态，该顺序即安全序列。<strong>安全状态一定无死锁；不安全状态未必已死锁，只是存在进入死锁的风险。</strong>
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">辨析与小结</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>概念</th><th>本质</th><th>是否形成环路等待</th></tr></thead>
+<tbody>
+<tr><td><strong>死锁</strong></td><td>多个进程互相等待对方占有的资源，全部阻塞无法推进</td><td>是，构成循环等待环</td></tr>
+<tr><td><strong>饥饿</strong></td><td>某进程长期得不到资源或调度机会，被无限期推迟</td><td>未必，只是长期得不到满足</td></tr>
+<tr><td><strong>竞争</strong></td><td>多个进程并发争用同一资源，是并发的普遍现象</td><td>否，有先后次序但不形成僵局</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="trap">
+  <span class="label">易错点</span><br>
+  ① "互斥"是必要条件，但通常<strong>不能靠破坏互斥来预防</strong>（会破坏资源独占语义）。② 银行家算法属于死锁<strong>避免</strong>，不能检测已经发生的死锁。③ 不安全状态 ≠ 死锁状态，前者只是有风险。
+</div>
+<div class="ok">
+  <span class="label">要点</span><br>
+  四条件（互斥、占有且等待、不可抢占、循环等待）刻画死锁；处理强度由强到弱为：预防（静态破坏条件）→ 避免（动态判安全）→ 检测＋解除（允许发生再恢复），资源利用率依次升高、限制依次减少。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27806" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》3.5 死锁概述</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27806" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27806</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/7_Deadlocks.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 7 章 死锁</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/7_Deadlocks.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/7_Deadlocks.html</a><p class="ref-d">死锁的四个必要条件、资源分配图、预防/避免/检测/解除四类策略，含银行家算法的完整示例。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf" target="_blank" rel="noopener">OSTEP · 第 32 章 Common Concurrency Problems</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf</a><p class="ref-d">从真实代码缺陷出发讲死锁的成因（循环等待、原子性破坏），以及「按序加锁」等实用规避手段。</p></li><li class="ref-item"><a class="ref-t" href="https://os.aimersociety.com/deadlock.html" target="_blank" rel="noopener">OS Algorithms · 死锁检测交互模拟</a><a class="ref-u" href="https://os.aimersociety.com/deadlock.html" target="_blank" rel="noopener">https://os.aimersociety.com/deadlock.html</a><p class="ref-d">可视化资源分配图与银行家算法的安全序列判定过程，可自己构造请求矩阵验证是否安全。</p></li><li class="ref-item"><a class="ref-t" href="https://cyc2018.xyz/#/notes/%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%20-%20%E7%9B%AE%E5%BD%95" target="_blank" rel="noopener">CS-Notes 中文操作系统笔记</a><a class="ref-u" href="https://cyc2018.xyz/#/notes/%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%20-%20%E7%9B%AE%E5%BD%95" target="_blank" rel="noopener">https://cyc2018.xyz/#/notes/%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%20-%20%E7%9B%AE%E5%BD%95</a><p class="ref-d">中文的死锁章节，把四个必要条件、银行家算法步骤与例题整理成清单，适合考前速览。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch2-4.js">
+<style>
+.bk-viz .bk-kv{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 2px}
+.bk-viz .bk-kv>div{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:12.5px;color:var(--ink-soft)}
+.bk-viz .bk-kv b{font-family:var(--mono);color:var(--accent-deep);font-size:14px;margin-left:6px}
+.bk-viz .bk-work{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:var(--accent-soft);border-radius:8px;font-size:13px;color:var(--ink-soft);margin-bottom:12px}
+.bk-viz .bk-work b{font-family:var(--mono);color:var(--accent-deep);font-size:15px}
+.bk-viz .bk-work.flash{animation:bkflash .7s ease}
+@keyframes bkflash{0%{background:#F6BD16;box-shadow:0 0 0 4px rgba(246,189,22,.25)}100%{background:var(--accent-soft)}}
+.bk-viz .bk-table-wrap{overflow-x:auto}
+.bk-viz table.bk-matrix{width:100%;border-collapse:collapse;font-size:12.5px;min-width:660px}
+.bk-viz .bk-matrix th,.bk-viz .bk-matrix td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.bk-viz .bk-matrix thead th{background:var(--bg);color:var(--ink-soft);font-weight:700}
+.bk-viz .bk-matrix tbody td{font-family:var(--mono);color:var(--ink-soft);background:var(--paper);transition:background .25s,color .25s}
+.bk-viz .bk-matrix td.bk-name{font-family:inherit;font-weight:700;color:var(--ink);background:var(--bg)}
+.bk-viz tr.bk-check td{background:#EAF1FB;color:var(--accent-deep)}
+.bk-viz tr.bk-granted td{background:#E6F5EC;color:#2F7A4B;font-weight:700}
+.bk-viz td.bk-ok{background:#DCF1E5!important;color:#2F7A4B!important;font-weight:700}
+.bk-viz td.bk-bad{background:#F9E4E3!important;color:#A83C38!important;font-weight:700}
+.bk-viz td.bk-flash{background:#FFF3CE!important;color:#A96A17!important;font-weight:700}
+.bk-viz .bk-seq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;color:var(--ink-soft)}
+.bk-viz .bk-chip{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:28px;padding:0 8px;border-radius:7px;background:#3E8E5A;color:#fff;font-weight:700;font-family:var(--mono);font-size:12px}
+.bk-viz .bk-chip.pending{background:var(--bg);color:var(--ink-faint);border:1px dashed var(--line)}
+.bk-viz .bk-arrow{color:var(--ink-faint)}
+.bk-viz .bk-req{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:12.5px;color:var(--ink-soft);line-height:1.7}
+.bk-viz .bk-req b{color:var(--accent-deep)}
+.bk-viz .bk-cmp{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bk-viz .bk-cmp span{font-family:var(--mono);font-size:12px;border-radius:6px;padding:5px 9px;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft)}
+.bk-viz .bk-cmp span.ok{background:#DCF1E5;border-color:#B9DEC7;color:#2F7A4B}
+.bk-viz .bk-cmp span.bad{background:#F9E4E3;border-color:#EFC4C2;color:#A83C38}
+.bk-viz .bk-result{margin-top:12px;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:700;line-height:1.6}
+.bk-viz .bk-result.safe{background:#E6F5EC;border:1px solid #B9DEC7;color:#2F7A4B}
+.bk-viz .bk-result.unsafe{background:#FBE9E8;border:1px solid #EFC4C2;color:#A83C38}
+.bk-viz .bk-result.idle{background:var(--bg);border:1px solid var(--line);color:var(--ink-faint);font-weight:400}
+</style>
+<div class="panel viz-panel bk-viz">
+  <h2 class="sec">死锁 · 交互式动画演示</h2>
+  <p class="viz-intro">银行家算法在真正分配资源之前先做一次<strong>试分配</strong>，再用<strong>安全性算法</strong>寻找安全序列：若存在某个执行顺序让每个进程都能拿到全部所需资源并顺利完成，则状态安全，请求可被批准；否则拒绝请求，避免系统滑向死锁。这里对同一组 5 个进程、3 类资源的经典数据，逐步演示三种情形下的检查、试分配与安全序列推导过程，每步高亮正在检查的进程和发生变化的数值。</p>
+
+  <div class="viz-toolbar">
+    <div class="algo-tabs" role="tablist">
+      <button type="button" class="algo-tab on" data-sc="init">初始状态 · 安全序列</button>
+      <button type="button" class="algo-tab" data-sc="p1">P1 请求 (1,0,0) · 批准</button>
+      <button type="button" class="algo-tab" data-sc="p4">P4 请求 (3,3,0) · 拒绝</button>
+    </div>
+  </div>
+
+  <div class="viz-inputs">
+    <div class="viz-inputs-head"><span class="ic">⚙</span> 系统资源状态（5 个进程 × 3 类资源 A / B / C）</div>
+    <div class="bk-kv">
+      <div>总资源 <b>(10, 5, 7)</b></div>
+      <div>当前 Available <b id="bkAvail">3 3 2</b></div>
+      <div>Need = Max − Allocation <b>见下表</b></div>
+    </div>
+    <div class="viz-note">经典数据：Max 为最大需求，Allocation 为已分配，Need 为尚需资源。安全性算法中 Work 初值取 Available，每找到一个可完成的进程就把它的 Allocation 还给 Work，最多扫描 n 轮。</div>
+  </div>
+
+  <div class="viz-stage">
+    <div class="stage-head">
+      <span class="policy-name" id="bkPhase">安全性算法 · 准备</span>
+      <span class="clock">推进轮次 <b id="bkRound">0</b></span>
+    </div>
+    <div style="padding:14px 16px">
+      <div class="bk-work" id="bkWorkBox">工作向量 Work = <b id="bkWork">3 3 2</b></div>
+      <div class="bk-table-wrap">
+        <table class="bk-matrix">
+          <thead>
+            <tr><th rowspan="2">进程</th><th colspan="3">Max</th><th colspan="3">Allocation</th><th colspan="3">Need</th><th rowspan="2">Finish</th><th rowspan="2">本步判定</th></tr>
+            <tr><th>A</th><th>B</th><th>C</th><th>A</th><th>B</th><th>C</th><th>A</th><th>B</th><th>C</th></tr>
+          </thead>
+          <tbody id="bkRows"></tbody>
+        </table>
+      </div>
+      <div class="bk-seq">安全序列：<span id="bkSeq"></span></div>
+      <div class="bk-req" id="bkReqInfo">当前无资源请求，直接对初始状态执行安全性算法。</div>
+      <div class="bk-cmp" id="bkCompare"></div>
+      <div class="bk-result idle" id="bkResult">点击播放或下一步，逐轮观察安全性算法的推进。</div>
+    </div>
+  </div>
+
+  <div class="viz-controls">
+    <span class="step-info">步骤 <b id="bkCur">1</b> / <b id="bkTotal">1</b></span>
+    <button type="button" class="ctrl-btn" id="bkReset" title="重置">⟲</button>
+    <button type="button" class="ctrl-btn" id="bkPrev" title="上一步">◀</button>
+    <button type="button" class="ctrl-btn play" id="bkPlay" title="播放/暂停">▶</button>
+    <button type="button" class="ctrl-btn" id="bkNext" title="下一步">▶|</button>
+    <div class="speed-ctrl">
+      <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+      <button type="button" class="speed-btn on" data-speed="1">1×</button>
+      <button type="button" class="speed-btn" data-speed="2">2×</button>
+    </div>
+    <span class="time-info">矩阵 <b>5×3</b></span>
+  </div>
+
+  <div class="viz-stats">
+    <div class="stats-title">本步状态说明</div>
+    <div class="step-desc" id="bkDesc">点击播放或下一步开始演示。</div>
+  </div>
+
+  <div class="compare-area">
+    <div class="stats-title">三种情形对比（同一组 Max / Allocation）</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>情形</th><th>试分配后 Available</th><th>安全性算法结果</th><th>处理</th></tr></thead>
+        <tbody>
+          <tr><td><strong>初始状态</strong></td><td><code>(3, 3, 2)</code></td><td>安全序列 &lt;P1, P3, P0, P2, P4&gt;</td><td>系统安全</td></tr>
+          <tr><td><strong>P1 请求 (1, 0, 0)</strong></td><td><code>(2, 3, 2)</code></td><td>安全序列 &lt;P1, P3, P0, P2, P4&gt;</td><td>批准请求</td></tr>
+          <tr><td><strong>P4 请求 (3, 3, 0)</strong></td><td><code>(0, 0, 2)</code>（撤销）</td><td>找不到任何可推进进程</td><td>拒绝请求</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="compare-note">
+      <div class="cn ok"><b>安全状态</b>不等于没有进程将来会请求更多资源，而是存在一个保证所有进程都能完成的执行顺序。银行家算法每次只批准"分配后仍安全"的请求，因此能规避死锁。</div>
+      <div class="cn"><b>注</b>意每轮扫描都从 P0 重新开始：P3 推进后 Work 变为 (7,4,3)，此时 P0 的 Need 恰好等于 Work，立刻可以加入安全序列，不必等到下一轮才考虑它。</div>
+      <div class="cn">请求先要过两道检查：<code>Request ≤ Need</code>（不超最大需求）与 <code>Request ≤ Available</code>（当前有足够资源）。试分配后若不安全，必须撤销试分配，回到原状态。</div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 11 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：银行家算法</span>
+</div>
+<div class="exam-stem"><p>某系统中有 A、B 两类资源各 6 个，t 时刻资源分配及需求情况如下表所示。</p>
+<div class="table-wrap"><table><thead><tr>
+<th>进程</th><th>A 已分配数量</th><th>B 已分配数量</th><th>A 需求总量</th><th>B 需求总量</th>
+</tr></thead><tbody>
+<tr><td>P1</td><td>2</td><td>3</td><td>4</td><td>4</td></tr>
+<tr><td>P2</td><td>2</td><td>1</td><td>3</td><td>1</td></tr>
+<tr><td>P3</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+</tbody></table></div>
+<p>t 时刻安全性检测结果是（ ）。</p>
+<p>A. 存在安全序列 P1、P2、P3</p>
+<p>B. 存在安全序列 P2、P1、P3</p>
+<p>C. 存在安全序列 P2、P3、P1</p>
+<p>D. 不存在安全序列</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>首先求出 需求矩阵：</p>
+<p>由 Allocation 得知当前 Available 为 (1,0)。由需求矩阵可知，初始只能满足 P2 的需求，选 项 A 错误。P2 释放资源后 Available 变为 (3,1)，此时仅能满足 P1 的需求，选 项 C 错误。 P1 释放资源后 Available 变为 (5,4)，可以满足 P 3 的需求，得到的安全序列为 P2, Pl, P3, 选项 B 正确，选项 D 错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 43 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：同步问题设计</span>
+</div>
+<div class="exam-stem"><p>有 n（n ≥ 3）位哲学家围坐在一张圆桌边，每位哲学家交替地就餐和思考。在圆桌中心有 m（m ≥ 1）个碗，每两位哲学家之间有一根筷子。每位哲学家必须取到一个碗和两侧的筷子后，才能就餐，进餐完毕，将碗和筷子放回原位，并继续思考。为使尽可能多的哲学家同时就餐，且防止出现死锁现象，请使用信号量的 P、V 操作（wait()、signal() 操作）描述上述过程中的互斥与同步，并说明所用信号量及初值的含义。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>回顾传统的哲学家就餐问题，假设餐桌上有 n 个哲学家、根筷子，那么可以用这种方法避免死锁：限制至多允许 n-1 个哲学家同时“抢”筷子，那么至少会有 1 个哲学家可以获得两根筷子并顺利进餐，于是不可能发生死锁的情况。</p>
+<p>本题可以用碗这个限制资源来避免死锁：当碗的数量 m 小于哲学家的数量 n 时，可以直接让碗的资源量等于 m，确保不会出现所有哲学家都拿一侧筷子而无限等待另一侧筷子进而造成死锁的情况；当碗的数量大于等于哲学家的数量时，为了让碗起到同样的限制效果，我们让碗的资源量等于 -1，这样就能保证最多只有 n-1 个哲学家同时进餐，所以得到碗的资源量为 min{n-1, m}。在进 PV 操作时，碗的资源量起限制哲学家取筷子的作用，所以需要先对碗的资源量进行 P 操作。具体过程如下：</p>
+<p><code>`</code></p>
+<p>// 限制哲学家能同时拿到盘子的数量</p>
+<p>semaphore fork[n] = {1};</p>
+<p>// 并发盘子数量 &lt; n</p>
+<p>semaphore plate = min(m, n-1);</p>
+<p>philosopher(int i) {</p>
+<p>while (1) {</p>
+<p>think();</p>
+<p>P(plate);</p>
+<p>P(fork[i]);</p>
+<p>P(fork[(i + 1) % n]);</p>
+<p>eat();</p>
+<p>V(fork[i]);</p>
+<p>V(fork[(i + 1) % n]);</p>
+<p>V(plate);</p>
+<p>}</p>
+<p>}</p>
+<p><code>`</code></p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：死锁产生的必要条件</span>
+</div>
+<div class="exam-stem"><p>下列关于死锁的叙述中，正确的是（ ）。</p>
+<p>Ⅰ、可以通过剥夺进程资源解除死锁</p>
+<p>Ⅱ、死锁的预防方法能确保系统不发生死锁</p>
+<p>Ⅲ、银行家算法可以判断系统是否处于死锁状态</p>
+<p>Ⅳ、当系统出现死锁时，必然有两个或两个以上的进程处于阻塞态</p>
+<p>A. 仅Ⅱ、Ⅲ</p>
+<p>B. 仅Ⅰ、Ⅱ、Ⅳ</p>
+<p>C. 仅Ⅰ、Ⅱ、Ⅲ</p>
+<p>D. 仅Ⅰ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察 死锁 相关知识。剥夺进程资源，将其分配给其他死锁进程，可以解除死锁，Ⅰ正确。死锁预防是死锁处理策略（死锁预防、死锁避免、死锁检测）中最为严苛的一种策略，破坏死锁产生的 4 个必要条件之一。可以确保系统不发生死锁，Ⅱ正确。银行家算法是一种死锁避免算法，用于计算动态资源分配的完全性以避免系统进入死锁状态，不能用于判断系统是否处于死锁，Ⅲ错误。通过简化资源分配图可以检测系统是否为死锁状态，当系统出现死锁时，资源分配图不可完全简化。只有两个成两个以上的进程才会出现“环”而不能被简化，Ⅳ正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：银行家算法</span>
+</div>
+<div class="exam-stem"><p>假设系统中有 4 个同类资源，进程 P1、P2 和 P3 需要的资源数分别为 4、3 和 1，P1、P2 和 P3 已申请到的资源数分别为 2、1 和 0，则执行安全性检测算法的结果是（）。</p>
+<p>A. 不存在安全序列，系统处于不安全状态</p>
+<p>B. 存在多个安全序列，系统处于安全状态</p>
+<p>C. 存在唯一安全序列 P3、P1、P2，系统处于安全状态</p>
+<p>D. 存在唯一安全序列 P3、P2、P1，系统处于安全状态</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察安全性检查，由题中数据可知，仅剩最后一个同类资源，若将其分给 P1 或 P2，则均无法正常执行；若分给 P3，则 P3 正常执行完成后，释放的这个资源仍无法使 P1、P2 正常执行，故不存在安全序列，选 A。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 25 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：死锁预防、临界资源</span>
+</div>
+<div class="exam-stem"><p>系统中有 3 个不同的临界资源 R1 、 R2 和 R3 ，被 4 个进程 p1 、 p2 、 p3 及 p4 共享。各进程对资源的需求为： p1 申请 R1 和 R2 ， p2 申请 R2 和 R3 ， p3 申请 R1 和 R3 ， p4 申请 R2 。若系统出现死锁，则处于死锁状态的进程数至少是（ ）。</p>
+<p>A. 1</p>
+<p>B. 2</p>
+<p>C. 3</p>
+<p>D. 4</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>对于本题，先满足一个进程的资源需求，再看其他进程是否能出现死锁状态。因为 p4 只申请一个资源，当将 R2 分配给 p4 后， p4 执行完后将 R2 释放，这时使得系统满足死锁的条件是 R1 分配给 p1 ， R2 分配给 p2 ， R3 分配给 p3 （或者 R2 分配给 p1 ， R3 分配给 p2 ， R1 分配给 p3 ）。穷举其他情况如 p1 申请的资源 R1 和 R2 ，先都分配给 p1 ，运行完并释放占有的资源后，可以分别将 R1 、 R2 和 R3 分配给 p3 、 p4 和 p2 ，也满足系统死锁的条件。各种情况需要使得处于死锁状态的进程数至少为 3。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：死锁的处理方法</span>
+</div>
+<div class="exam-stem"><p>若系统 S1 采用死锁避免方法，S2 采用死锁检测方法。下列叙述中，正确的是（）。</p>
+<p>Ⅰ、S1 会限制用户申请资源的顺序，而 S2 不会</p>
+<p>Ⅱ、S1 需要进程运行所需的资源总量信息，而 S2 不需要</p>
+<p>Ⅲ、S1 不会给可能导致死锁的进程分配资源，而 S2 会</p>
+<p>A. 仅Ⅰ、Ⅱ</p>
+<p>B. 仅Ⅱ、Ⅲ</p>
+<p>C. 仅Ⅰ、Ⅲ</p>
+<p>D. Ⅰ、Ⅱ、Ⅲ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>死锁处理 采用三种策略：死锁预防、死锁避免、死锁检测和解除。</p>
+<p>死锁预防，采用破坏产生死锁的四个必要条件中的一个或几个，以防止发生死锁。其中之一的“破坏循环等待条件”，一般采用顺序资源分配法，首先给系统的资源编号，规定每个进程必须按编号递增的顺序请求资源，也就是限制了用户申请资源的顺序，故 I 的前半句属于死锁预防的范畴。</p>
+<p>银行家算法是最著名的死锁避免算法，其中的最大需求矩阵 MAX 定义了每一个进程对 m 类资源的最大需求量，系统在执行安全性算法中都会检查此次资源试分配后，系统是否处于安全状态，若不安全则将本次的试探分配作废。</p>
+<p>在死锁的检测和解除中，在系统为进程分配资源时不采取任何措施，但提供死锁的检测和解除的手段。故 II、III 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：死锁产生的必要条件</span>
+</div>
+<div class="exam-stem"><p>某系统有 n 台互斥使用的同类设备，三个并发进程分别需要 3、4、5 台设备，可确保系统不发生死锁的设备数 n 最小为（ ）。</p>
+<p>A. 9</p>
+<p>B. 10</p>
+<p>C. 11</p>
+<p>D. 12</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察 死锁产生的必要条件，三个并发进程分别需要 3、4、5 台设备，当系统只有 (3-1) + (4-1) + (5-1) =9 台设备时，第一个进程分配 2 台，第二个进程分配 3 台，第三个进程分配 4 台。这种情况下，三个进程均无法继续执行下去，发生死锁。当系统中再增加 1 台设备，也就是总共 10 台设备时，这最后 1 台设备分配给任意一个进程都可以顺利执行完成，因此保证系统不发生死锁的最小设备数为 10。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：银行家算法</span>
+</div>
+<div class="exam-stem"><p>下列关于银行家算法的叙述中，正确的是（ ）。</p>
+<p>A. 银行家算法可以预防死锁</p>
+<p>B. 当系统处于安全状态时，系统中一定无死锁进程</p>
+<p>C. 当系统处于不安全状态时，系统中一定会出现死锁进程</p>
+<p>D. 银行家算法破坏了死锁必要条件中的“请求和保持”条件</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>银行家算法 是避免死锁的方法，破坏死锁产生的必要条件是预防死锁的方法。利用银行家算法，系统处于安全状态时就可以避免死锁（即此时必然无死锁）；当系统进入不安全状态后便可能进入死锁状态（但也不是必然）。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：死锁-银行家算法、安全序列</span>
+</div>
+<div class="exam-stem"><p>假设 5 个进程 P0、P1、P2、P3、P4（补全）共享三类资源 R1、R2、R3（补全），这些资源总数分别为 18、6、22。T0 时刻的资源分配情况如下表所示（补全），此时存在的一个安全序列是（）。</p>
+<div class="table-wrap"><table><thead><tr>
+<th>进程</th><th>已分配资源 R1</th><th>已分配资源 R2</th><th>已分配资源 R3</th><th>资源最大需求 R1</th><th>资源最大需求 R2</th><th>资源最大需求 R3</th>
+</tr></thead><tbody>
+<tr><td>P0</td><td>3</td><td>2</td><td>3</td><td>5</td><td>5</td><td>10</td></tr>
+<tr><td>P1</td><td>4</td><td>0</td><td>3</td><td>5</td><td>3</td><td>6</td></tr>
+<tr><td>P2</td><td>4</td><td>0</td><td>5</td><td>4</td><td>0</td><td>11</td></tr>
+<tr><td>P3</td><td>2</td><td>0</td><td>4</td><td>4</td><td>2</td><td>5</td></tr>
+<tr><td>P4</td><td>3</td><td>1</td><td>4</td><td>4</td><td>2</td><td>4</td></tr>
+</tbody></table></div>
+<p>A. P0, P2, P4, P1, P3（补全）</p>
+<p>B. P1, P0, P3, P4, P2（补全）</p>
+<p>C. P2, P1, P0, P3, P4（补全）</p>
+<p>D. P3, P4, P2, P1, P0（补全）</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>首先求得各进程的需求矩阵 Need 与可利用资源矢量 Available：</p>
+<p>资源已分配总数为 (16,3,19)，故 Available = (18,6,22) - (16,3,19) = (2,3,3)。</p>
+<p>- 初始时 Available=(2,3,3) 只能满足 P2、P3、P4，排除 A、C。</p>
+<p>- 尝试给 P1 分配资源，P1 完成后 Available 将变为 (6,3,6)，无法满足 P0 的需求，排除 B。</p>
+<p>- 尝试给 P3 分配资源，P3 完成后 Available 将变为 (4,3,7)，该向量能满足其他所有进程的需求。</p>
+<p>所以，以 P3 开头的所有序列都是安全序列，D 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：死锁-银行家算法、安全序列</span>
+</div>
+<div class="exam-stem"><p>某时刻进程的资源使用情况如下表所示（补全）：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>进程</th><th>已分配资源 R1</th><th>已分配资源 R2</th><th>已分配资源 R3</th><th>尚需分配 R1</th><th>尚需分配 R2</th><th>尚需分配 R3</th><th>可用资源 R1</th><th>可用资源 R2</th><th>可用资源 R3</th>
+</tr></thead><tbody>
+<tr><td>P1</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>2</td><td>1</td></tr>
+<tr><td>P2</td><td>1</td><td>2</td><td>0</td><td>1</td><td>3</td><td>2</td><td></td><td></td><td></td></tr>
+<tr><td>P3</td><td>0</td><td>1</td><td>1</td><td>1</td><td>3</td><td>1</td><td></td><td></td><td></td></tr>
+<tr><td>P4</td><td>0</td><td>0</td><td>1</td><td>2</td><td>0</td><td>0</td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<p>此时的安全序列是（）。</p>
+<p>A. P1, P2, P3, P4（补全）</p>
+<p>B. P1, P4, P3, P2（补全）</p>
+<p>C. P1, P3, P2, P4（补全）</p>
+<p>D. 不存在</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题应采用排除法，逐个代入分析。当剩余资源分配给 P1，待 P1 执行完后，可用资源数为 (2,2,1)，此时仅能满足 P4 的需求，排除 A、B；接着分配给 P4，待 P4 执行完后，可用资源数为 (2,2,2)，此时已无法满足任何进程的需求，排除 C。此外，本题还可以使用银行家算法求解（对于选择题来说，显得过于复杂）。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 25 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：死锁-资源分配与死锁条件（鸽巢原理）</span>
+</div>
+<div class="exam-stem"><p>某计算机系统中有 8 台打印机，由 K 个进程竞争使用，每个进程最多需要 3 台打印机。该系统可能会发生死锁的 K 的最小值是（）。</p>
+<p>A. 2</p>
+<p>B. 3</p>
+<p>C. 4</p>
+<p>D. 5</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>这种题用到组合数学中鸽巢原理的思想。考虑最极端情况，因为每个进程最多需要 3 台打印机，如果每个进程已经占有了 2 台打印机，那么只要还有多的打印机，总能满足一个进程达到 3 台的条件，然后顺利执行，所以将 8 台打印机分给 K 个进程，每个进程有 2 台打印机，这个情况就是极端情况，K 为 4。</p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">死锁的概念</h4>
+<p>在多线程编程中，我们为了防止多线程竞争共享资源而导致数据错乱，都会在操作共享资源之前加上互斥锁，只有成功获得到锁的线程，才能操作共享资源，获取不到锁的线程就只能等待，直到锁被释放。</p>
+<p>那么，当两个线程为了保护两个不同的共享资源而使用了两个互斥锁，那么这两个互斥锁应用不当的时候，可能会造成<strong>两个线程都在等待对方释放锁</strong>，在没有外力的作用下，这些线程会一直相互等待，就没办法继续运行，这种情况就是发生了<strong>死锁</strong>。</p>
+<p>举个例子，小林拿了小美房间的钥匙，而小林在自己的房间里，小美拿了小林房间的钥匙，而小美也在自己的房间里。如果小林要从自己的房间里出去，必须拿到小美手中的钥匙，但是小美要出去，又必须拿到小林手中的钥匙，这就形成了死锁。</p>
+<p>死锁只有<strong>同时满足</strong>以下四个条件才会发生：</p>
+<ul>
+<li><p>互斥条件；</p></li>
+<li><p>持有并等待条件；</p></li>
+<li><p>不可剥夺条件；</p></li>
+<li><p>环路等待条件；</p></li>
+</ul>
+
+<h5 data-number="5.4.1.0.1">互斥条件</h5>
+<p>互斥条件是指<strong>多个线程不能同时使用同一个资源</strong>。</p>
+<p>比如下图，如果线程 A 已经持有的资源，不能再同时被线程 B 持有，如果线程 B 请求获取线程 A 已经占用的资源，那线程 B 只能等待，直到线程 A 释放了资源。</p>
+<figure>
+<img src="../../media/book/file208.png" alt="示意图" loading="lazy">
+</figure>
+
+
+<h5 data-number="5.4.1.0.2">持有并等待条件</h5>
+<p>持有并等待条件是指，当线程 A 已经持有了资源 1，又想申请资源 2，而资源 2 已经被线程 C 持有了，所以线程 A 就会处于等待状态，但是<strong>线程 A 在等待资源 2 的同时并不会释放自己已经持有的资源 1</strong>。 </p>
+<figure>
+<img src="../../media/book/file209.png" alt="示意图" loading="lazy">
+</figure>
+
+
+
+<h5 data-number="5.4.1.0.3">不可剥夺条件</h5>
+<p>不可剥夺条件是指，当线程已经持有了资源 ，<strong>在自己使用完之前不能被其他线程获取</strong>，线程 B 如果也想使用此资源，则只能在线程 A 使用完并释放后才能获取。</p>
+<figure>
+<img src="../../media/book/file210.png" alt="示意图" loading="lazy">
+</figure>
+
+
+<h5 data-number="5.4.1.0.4">环路等待条件</h5>
+<p>环路等待条件指都是，在死锁发生的时候，<strong>两个线程获取资源的顺序构成了环形链</strong>。</p>
+<p>比如，线程 A 已经持有资源 2，而想请求资源 1， 线程 B 已经获取了资源 1，而想请求资源 2，这就形成资源请求等待的环形图。</p>
+<figure>
+<img src="../../media/book/file211.png" alt="示意图" loading="lazy">
+</figure>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">避免死锁问题的发生</h4>
+<p>前面我们提到，产生死锁的四个必要条件是：互斥条件、持有并等待条件、不可剥夺条件、环路等待条件。</p>
+<p>那么避免死锁问题就只需要破环其中一个条件就可以，最常见的并且可行的就是<strong>使用资源有序分配法，来破环环路等待条件</strong>。</p>
+<p>那什么是资源有序分配法呢？</p>
+<p>线程 A 和 线程 B 获取资源的顺序要一样，当线程 A 是先尝试获取资源 A，然后尝试获取资源 B 的时候，线程 B 同样也是先尝试获取资源 A，然后尝试获取资源 B。也就是说，线程 A 和 线程 B 总是以相同的顺序申请自己想要的资源。</p>
+<p>我们使用资源有序分配法的方式来修改前面发生死锁的代码，我们可以不改动线程 A 的代码。</p>
+<p>我们先要清楚线程 A 获取资源的顺序，它是先获取互斥锁 A，然后获取互斥锁 B。</p>
+<p>所以我们只需将线程 B 改成以相同顺序的获取资源，就可以打破死锁了。</p>
+<figure>
+<img src="../../media/book/file212.png" alt="示意图" loading="lazy">
+</figure>
+<p>线程 B 函数改进后的代码如下：</p>
+<div><pre><code><span><span>//线程 B 函数，同线程 A 一样，先获取互斥锁 A，然后获取互斥锁 B</span></span>
+<span><span>void</span> <span>*</span>threadB_proc<span>(</span><span>void</span> <span>*</span>data<span>)</span></span>
+<span><span>{</span></span>
+<span>    printf<span>(</span><span>&quot;thread B waiting get ResourceA </span><span>\n</span><span>&quot;</span><span>);</span></span>
+<span>    pthread_mutex_lock<span>(&amp;</span>mutex_A<span>);</span></span>
+<span>    printf<span>(</span><span>&quot;thread B got ResourceA </span><span>\n</span><span>&quot;</span><span>);</span></span>
+<span>    </span>
+<span>    sleep<span>(</span><span>1</span><span>);</span></span>
+<span>    </span>
+<span>    printf<span>(</span><span>&quot;thread B waiting  get ResourceB </span><span>\n</span><span>&quot;</span><span>);</span></span>
+<span>    pthread_mutex_lock<span>(&amp;</span>mutex_B<span>);</span></span>
+<span>    printf<span>(</span><span>&quot;thread B got ResourceB </span><span>\n</span><span>&quot;</span><span>);</span></span>
+<span>    </span>
+<span>    pthread_mutex_unlock<span>(&amp;</span>mutex_B<span>);</span></span>
+<span>    pthread_mutex_unlock<span>(&amp;</span>mutex_A<span>);</span></span>
+<span>    <span>return</span> <span>(</span><span>void</span> <span>*)</span><span>0</span><span>;</span></span>
+<span><span>}</span></span></code></pre></div>
+<p>执行结果如下，可以看，没有发生死锁。</p>
+<pre><code>thread B waiting get ResourceA 
+thread B got ResourceA 
+thread A waiting get ResourceA 
+thread B waiting  get ResourceB 
+thread B got ResourceB 
+thread A got ResourceA 
+thread A waiting get ResourceB 
+thread A got ResourceB
+exit</code></pre>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">利用工具排查死锁问题</h4>
+<p>如果你想排查你的 Java 程序是否死锁，则可以使用 <code>jstack</code> 工具，它是 jdk 自带的线程堆栈分析工具。</p>
+<p>由于小林的死锁代码例子是 C 写的，在 Linux 下，我们可以使用 <code>pstack</code> + <code>gdb</code> 工具来定位死锁问题。</p>
+<p>pstack 命令可以显示每个线程的栈跟踪信息（函数调用过程），它的使用方式也很简单，只需要 <code>pstack &lt;pid&gt;</code> 就可以了。</p>
+<p>那么，在定位死锁问题时，我们可以多次执行 pstack 命令查看线程的函数调用过程，多次对比结果，确认哪几个线程一直没有变化，且是因为在等待锁，那么大概率是由于死锁问题导致的。</p>
+<p>我用 pstack 输出了我前面模拟死锁问题的进程的所有线程的情况，我多次执行命令后，其结果都一样，如下：</p>
+<pre><code>$ pstack 87746
+Thread 3 (Thread 0x7f60a610a700 (LWP 87747)):
+#0  0x0000003720e0da1d in __lll_lock_wait () from /lib64/libpthread.so.0
+#1  0x0000003720e093ca in _L_lock_829 () from /lib64/libpthread.so.0
+#2  0x0000003720e09298 in pthread_mutex_lock () from /lib64/libpthread.so.0
+#3  0x0000000000400725 in threadA_proc ()
+#4  0x0000003720e07893 in start_thread () from /lib64/libpthread.so.0
+#5  0x00000037206f4bfd in clone () from /lib64/libc.so.6
+Thread 2 (Thread 0x7f60a5709700 (LWP 87748)):
+#0  0x0000003720e0da1d in __lll_lock_wait () from /lib64/libpthread.so.0
+#1  0x0000003720e093ca in _L_lock_829 () from /lib64/libpthread.so.0
+#2  0x0000003720e09298 in pthread_mutex_lock () from /lib64/libpthread.so.0
+#3  0x0000000000400792 in threadB_proc ()
+#4  0x0000003720e07893 in start_thread () from /lib64/libpthread.so.0
+#5  0x00000037206f4bfd in clone () from /lib64/libc.so.6
+Thread 1 (Thread 0x7f60a610c700 (LWP 87746)):
+#0  0x0000003720e080e5 in pthread_join () from /lib64/libpthread.so.0
+#1  0x0000000000400806 in main ()
+
+....
+
+$ pstack 87746
+Thread 3 (Thread 0x7f60a610a700 (LWP 87747)):
+#0  0x0000003720e0da1d in __lll_lock_wait () from /lib64/libpthread.so.0
+#1  0x0000003720e093ca in _L_lock_829 () from /lib64/libpthread.so.0
+#2  0x0000003720e09298 in pthread_mutex_lock () from /lib64/libpthread.so.0
+#3  0x0000000000400725 in threadA_proc ()
+#4  0x0000003720e07893 in start_thread () from /lib64/libpthread.so.0
+#5  0x00000037206f4bfd in clone () from /lib64/libc.so.6
+Thread 2 (Thread 0x7f60a5709700 (LWP 87748)):
+#0  0x0000003720e0da1d in __lll_lock_wait () from /lib64/libpthread.so.0
+#1  0x0000003720e093ca in _L_lock_829 () from /lib64/libpthread.so.0
+#2  0x0000003720e09298 in pthread_mutex_lock () from /lib64/libpthread.so.0
+#3  0x0000000000400792 in threadB_proc ()
+#4  0x0000003720e07893 in start_thread () from /lib64/libpthread.so.0
+#5  0x00000037206f4bfd in clone () from /lib64/libc.so.6
+Thread 1 (Thread 0x7f60a610c700 (LWP 87746)):
+#0  0x0000003720e080e5 in pthread_join () from /lib64/libpthread.so.0
+#1  0x0000000000400806 in main ()</code></pre>
+<p>可以看到，Thread 2 和 Thread 3 一直阻塞获取锁（<em>pthread<em>mutex</em>lock</em>）的过程，而且 pstack 多次输出信息都没有变化，那么可能大概率发生了死锁。</p>
+<p>但是，还不能够确认这两个线程是在互相等待对方的锁的释放，因为我们看不到它们是等在哪个锁对象，于是我们可以使用 gdb 工具进一步确认。</p>
+<p>整个 gdb 调试过程，如下：</p>
+<pre><code>// gdb 命令
+$ gdb -p 87746
+
+// 打印所有的线程信息
+(gdb) info thread
+  3 Thread 0x7f60a610a700 (LWP 87747)  0x0000003720e0da1d in __lll_lock_wait () from /lib64/libpthread.so.0
+  2 Thread 0x7f60a5709700 (LWP 87748)  0x0000003720e0da1d in __lll_lock_wait () from /lib64/libpthread.so.0
+* 1 Thread 0x7f60a610c700 (LWP 87746)  0x0000003720e080e5 in pthread_join () from /lib64/libpthread.so.0
+//最左边的 * 表示 gdb 锁定的线程，切换到第二个线程去查看
+
+// 切换到第2个线程
+(gdb) thread 2
+[Switching to thread 2 (Thread 0x7f60a5709700 (LWP 87748))]#0  0x0000003720e0da1d in __lll_lock_wait () from /lib64/libpthread.so.0 
+
+// bt 可以打印函数堆栈，却无法看到函数参数，跟 pstack 命令一样 
+(gdb) bt
+#0  0x0000003720e0da1d in __lll_lock_wait () from /lib64/libpthread.so.0
+#1  0x0000003720e093ca in _L_lock_829 () from /lib64/libpthread.so.0
+#2  0x0000003720e09298 in pthread_mutex_lock () from /lib64/libpthread.so.0
+#3  0x0000000000400792 in threadB_proc (data=0x0) at dead_lock.c:25
+#4  0x0000003720e07893 in start_thread () from /lib64/libpthread.so.0
+#5  0x00000037206f4bfd in clone () from /lib64/libc.so.6
+
+// 打印第三帧信息，每次函数调用都会有压栈的过程，而 frame 则记录栈中的帧信息
+(gdb) frame 3
+#3  0x0000000000400792 in threadB_proc (data=0x0) at dead_lock.c:25
+27    printf(&quot;thread B waiting get ResourceA \n&quot;);
+28    pthread_mutex_lock(&amp;mutex_A);
+
+// 打印mutex_A的值 ,  __owner表示gdb中标示线程的值，即LWP
+(gdb) p mutex_A
+$1 = {__data = {__lock = 2, __count = 0, __owner = 87747, __nusers = 1, __kind = 0, __spins = 0, __list = {__prev = 0x0, __next = 0x0}}, 
+  __size = &quot;\002\000\000\000\000\000\000\000\303V\001\000\001&quot;, &#39;\000&#39; &lt;repeats 26 times&gt;, __align = 2}
+
+// 打印mutex_B的值 ,  __owner表示gdb中标示线程的值，即LWP
+(gdb) p mutex_B
+$2 = {__data = {__lock = 2, __count = 0, __owner = 87748, __nusers = 1, __kind = 0, __spins = 0, __list = {__prev = 0x0, __next = 0x0}}, 
+  __size = &quot;\002\000\000\000\000\000\000\000\304V\001\000\001&quot;, &#39;\000&#39; &lt;repeats 26 times&gt;, __align = 2}  </code></pre>
+<p>我来解释下，上面的调试过程：</p>
+<ol type="1">
+<li><p>通过 <code>info thread</code> 打印了所有的线程信息，可以看到有 3 个线程，一个是主线程（LWP 87746），另外两个都是我们自己创建的线程（LWP 87747 和 87748）；</p></li>
+<li><p>通过 <code>thread 2</code>，将切换到第 2 个线程（LWP 87748）；</p></li>
+<li><p>通过 <code>bt</code>，打印线程的调用栈信息，可以看到有 threadB_proc 函数，说明这个是线程 B 函数，也就说 LWP 87748 是线程 B;</p></li>
+<li><p>通过 <code>frame 3</code>，打印调用栈中的第三个帧的信息，可以看到线程 B 函数，在获取互斥锁 A 的时候阻塞了；</p></li>
+<li><p>通过 <code>p mutex_A</code>，打印互斥锁 A 对象信息，可以看到它被 LWP 为 87747（线程 A） 的线程持有着；</p></li>
+<li><p>通过 <code>p mutex_B</code>，打印互斥锁 A 对象信息，可以看到他被 LWP 为 87748 （线程 B） 的线程持有着；</p></li>
+</ol>
+<p>因为线程 B 在等待线程 A 所持有的 mutex<em>A, 而同时线程 A 又在等待线程 B 所拥有的mutex</em>B, 所以可以断定该程序发生了死锁。</p>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian">
+<div class="panel">
+<h2 class="sec">死锁 · 真实系统实现</h2>
+<nav class="tabbar tabbar-os" role="tablist">
+<button type="button" class="tab on" data-os="linux" role="tab" aria-selected="true">Linux</button>
+<button type="button" class="tab" data-os="windows" role="tab" aria-selected="false">Windows</button>
+<button type="button" class="tab" data-os="harmony" role="tab" aria-selected="false">HarmonyOS</button>
+<button type="button" class="tab" data-os="android" role="tab" aria-selected="false">Android</button>
+<button type="button" class="tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
+</nav>
+<div class="os-board">
+
+
+<div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · lockdep 锁依赖验证器</h3>
+<p>Linux 内核用 <strong>lockdep</strong>（lock validator，编译开关 <code>CONFIG_LOCKDEP</code>）在运行时验证锁的获取顺序。它把每次加锁建模成"锁类"之间的依赖边，一旦发现闭环就报告"possible circular locking dependency detected"，从而在死锁真正发生前暴露 AB-BA 锁顺序反转、重复加锁、加锁不平衡等问题。检测信息可通过 <code>/proc/lockdep</code>、<code>/proc/lockdep_stats</code> 查看。</p>
+<pre><code><span class="cm"># 确认内核启用了 lockdep，并查看锁依赖统计</span>
+grep CONFIG_LOCKDEP /boot/config-$(uname -r)
+cat /proc/lockdep_stats
+cat /proc/lockdep
+
+<span class="cm"># 锁顺序告警会打印到内核日志</span>
+dmesg | grep -i "circular locking"
+dmesg | grep -i "lockdep"</code></pre>
+<div class="grid">
+  <div class="card"><h5>检测手段 <span class="tag">运行期</span></h5><p>每次加锁时检查是否形成锁依赖环，命中则把警告写入内核日志，可用 <code>dmesg</code> 查看。</p></div>
+  <div class="card"><h5>断言辅助 <span class="tag g">调试</span></h5><p><code>lockdep_assert_held()</code> 可断言调用路径已持有指定锁，帮助维护内核锁定规则。</p></div>
+</div>
+
+</div><div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · OOM killer 与资源耗尽</h3>
+<p>当系统内存耗尽、无法为进程分配页框时，内核走 <strong>OOM</strong>（Out Of Memory）路径：<code>out_of_memory()</code> 调用 <code>select_bad_process()</code> 与 <code>oom_badness()</code> 为每个进程打分，选出"最不值得保留"的进程发送 <code>SIGKILL</code> 回收其内存。这是内存资源枯竭时的最后手段。</p>
+<pre><code><span class="cm"># 调低自身被 OOM killer 选中的概率（-1000 表示永不选中）</span>
+echo -1000 &gt; /proc/self/oom_score_adj
+cat /proc/self/oom_score_adj
+
+<span class="cm"># 查看 OOM 记录与当前打分</span>
+dmesg | grep -i "out of memory"
+cat /proc/self/oom_score
+
+<span class="cm"># 内存耗尽时直接杀掉触发分配的进程</span>
+sysctl vm.oom_kill_allocating_task=1</code></pre>
+<div class="note"><span class="label">定位区分</span><br><code>lockdep</code> 针对的是<strong>锁顺序死锁</strong>（互斥与循环等待），OOM killer 针对的是<strong>内存耗尽</strong>。二者都不使用银行家算法：通用操作系统不做"预知最大需求"的死锁避免，而是靠锁顺序约定、运行期检测与回收机制应对。</div>
+
+</div><div class="os-pane" data-os="windows" role="tabpanel"><h3 class="sub">Windows · 等待链遍历与卡死诊断</h3>
+<p>Windows 提供 <strong>WCT</strong>（Wait Chain Traversal，等待链遍历）API，从线程出发遍历它等待的同步对象（关键段、互斥体、事件、线程/进程句柄等），构造等待图并识别环路，从而定位死锁。任务管理器与资源监视器中的"分析等待链"正是基于该机制。它与 lockdep 互为补充：一个在加锁时预防式检测，一个在卡住后诊断式分析。</p>
+<pre><code><span class="cm">:: 查看进程与线程，先定位无响应的目标进程</span>
+tasklist
+tasklist /v
+
+<span class="cm">:: PowerShell：按工作集排序观察内存占用</span>
+Get-Process | Sort-Object WS -Descending | Select-Object -First 10 Id, ProcessName, WS
+
+<span class="cm">:: 打开资源监视器，用"分析等待链"查看阻塞关系</span>
+resmon
+
+<span class="cm">:: 必要时强制结束卡死进程以打破等待环</span>
+taskkill /PID 1234 /F</code></pre>
+<div class="trap"><span class="label">易错点</span><br>死锁检测与解除是两回事：lockdep、WCT 只负责"发现"，真正的"解除"仍需外部干预（如终止线程、重启服务）。教科书中的银行家算法属于<strong>避免</strong>策略，在主流通用内核中并未作为死锁处理机制落地。</div>
+
+</div><div class="os-pane" data-os="harmony" role="tabpanel"><h3 class="sub">HarmonyOS · 轻量内核的同步与防阻塞设计</h3>
+<p>HarmonyOS 的轻量内核 <strong>LiteOS</strong> 以实时性为目标，互斥锁 <code>LOS_MuxPend</code> / <code>LOS_MuxPost</code> 支持传入超时时间，使任务不会无限期阻塞在锁上；创建互斥锁时可启用 <code>LOS_MUX_PRIO_INHERIT</code> 优先级继承，抑制因高优先级任务等待低优先级任务持锁而产生的优先级反转。</p>
+<p>对于 AB-BA 这类循环等待，轻量内核一般不内置类似 Linux lockdep 的通用运行期锁依赖环检测，而是依靠统一的加锁顺序约定、避免跨层嵌套持锁，以及"临界区内不调用可能阻塞的接口"等编码纪律来预防；发生卡死时主要靠看门狗与超时恢复机制兜底。</p>
+
+</div><div class="os-pane" data-os="android" role="tabpanel"><h3 class="sub">Android · Java 层与 Native 层的死锁治理</h3>
+<p>Android 在 Native 层沿用 Linux 的 <code>pthread_mutex</code> 与 futex；Java/Kotlin 层的 <code>synchronized</code> 由 ART 虚拟机的 Monitor（互斥量加条件变量）实现，<code>ReentrantLock</code> 等基于 AQS 的锁最终也落到 futex 等待。Binder 调用中若服务端持锁回调客户端，容易与客户端的锁顺序形成环路，因此 Binder 与系统服务强调固定的锁层级，并避免在持锁时跨进程回调。</p>
+<p>system_server 内置 <strong>Watchdog</strong>：它周期性检查关键锁是否被长时间持有，一旦判定死锁就主动结束 system_server，由 init 重启以恢复系统；应用主线程阻塞过久则触发 ANR，属于用户体验层面的卡死检测而非真正的死锁解除。</p>
+
+</div><div class="os-pane" data-os="macos" role="tabpanel"><h3 class="sub">macOS · XNU 的锁与优先级反转抑制</h3>
+<p>macOS 的 XNU 内核提供 <code>os_unfair_lock</code>、<code>pthread_mutex</code> 等同步原语。早期的 <code>OSSpinLock</code> 因在优先级反转场景下会浪费大量 CPU 而被废弃，取而代之的 <code>os_unfair_lock</code> 在等待时进入内核阻塞，不再空转。</p>
+<p>XNU 用 <strong>turnstile</strong>（旋转门）机制在持有锁的任务之间传递优先级：当高优先级线程等待低优先级线程持有的锁时，后者临时继承高优先级，尽快释放锁，从而降低优先级反转与由此引发的间接阻塞。对卡死线程，可用 <code>sample</code>、<code>spindump</code> 采样调用栈，观察哪些线程停在锁等待上。</p>
+<div class="note"><span class="label">横向对照</span><br>四条路线各有侧重：Linux lockdep 在加锁时预防式发现环路，Windows WCT 在卡住后诊断等待链，Android 用 Watchdog 超时重启兜底，macOS 用 turnstile 抑制优先级反转。它们都不采用银行家算法式的死锁避免。</div>
+</div>
+</div>
+</div>
+</div>
+<div class="pager"><a href="../ch2-3/index.html"><span class="d">← 上一知识点</span><span class="t">同步与互斥</span></a><a class="nx" href="../ch3-1/index.html"><span class="d">下一知识点 →</span><span class="t">内存管理基础</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · 死锁</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>

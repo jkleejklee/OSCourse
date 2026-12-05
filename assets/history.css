@@ -1,0 +1,101 @@
+/* 计算机发展史图片浏览页：沿用全站配色与卡片风格 */
+.hist-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.hist-chip{
+  display:inline-block;font-size:13px;line-height:1.3;padding:8px 14px;
+  color:var(--ink-soft);background:var(--paper);border:1px solid var(--line);
+  border-radius:999px;white-space:nowrap;
+}
+.hist-chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);text-decoration:none}
+.hist-chip.on{color:#fff;background:var(--accent);border-color:var(--accent);font-weight:700}
+
+.hist-stage{display:none}
+.hist-stage.on{display:block}
+.hist-stage h2.sec{margin-bottom:12px}
+.hist-era{
+  font-size:12px;color:var(--accent);background:var(--accent-soft);
+  border-radius:6px;padding:2px 9px;margin-left:8px;vertical-align:middle;font-weight:700;
+}
+.hist-context{font-size:14.5px;color:var(--ink-soft);margin-bottom:18px}
+.hist-context p{margin-bottom:10px}
+.hist-context strong{color:var(--accent-deep)}
+
+.hist-decade{
+  font-family:var(--serif);font-size:16px;font-weight:700;color:var(--accent-deep);
+  margin:22px 0 10px;padding-bottom:6px;border-bottom:1px dashed var(--line);
+}
+.hist-decade:first-child{margin-top:4px}
+.hist-decade small{font-family:inherit;font-size:12px;font-weight:400;color:var(--ink-faint);margin-left:6px}
+.hist-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+  gap:14px;
+}
+.hist-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;cursor:zoom-in;transition:border-color .15s,box-shadow .15s;
+  display:flex;flex-direction:column;
+}
+.hist-card:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(31,92,153,.10)}
+.hist-card:focus{outline:2px solid var(--accent);outline-offset:2px}
+.hist-card img{
+  display:block;width:100%;height:150px;object-fit:cover;
+  background:var(--bg);border-bottom:1px solid var(--line);
+}
+.hist-card figcaption{
+  font-size:12.5px;color:var(--ink-soft);line-height:1.6;
+  padding:9px 10px 11px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.hist-year{
+  display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;
+  color:var(--accent);background:var(--accent-soft);border-radius:5px;
+  padding:0 6px;margin-right:6px;
+}
+.hist-src{
+  font-size:11px;color:var(--ink-faint);padding:0 10px 9px;
+  overflow-wrap:anywhere;margin-top:auto;
+}
+
+.hist-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px}
+.hist-nav a{
+  flex:1;min-width:180px;background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--radius);padding:11px 15px;font-size:13.5px;color:var(--ink-soft);
+}
+.hist-nav a:hover{border-color:var(--accent);background:var(--accent-soft);text-decoration:none}
+.hist-nav .nx{text-align:right}
+.hist-nav .d{font-size:12px;color:var(--ink-faint);display:block}
+.hist-nav .t{font-weight:700;color:var(--accent-deep)}
+.hist-back{
+  display:inline-block;margin:0 0 16px;padding:9px 16px;
+  background:var(--accent);color:#fff;border-radius:8px;font-size:13.5px;font-weight:700;
+}
+.hist-back:hover{background:var(--accent-deep);color:#fff;text-decoration:none}
+.hist-back.subtle{background:transparent;color:var(--accent);border:1px solid var(--line);font-weight:400;margin:0 6px}
+.hist-back.subtle:hover{background:var(--accent-soft)}
+
+/* 点击图片后的大图浮层 */
+.hist-lightbox{
+  position:fixed;inset:0;z-index:1000;background:rgba(16,24,34,.86);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+}
+.hist-lightbox[hidden]{display:none}
+.hist-lb-box{
+  position:relative;background:var(--paper);border-radius:var(--radius);
+  max-width:min(960px,100%);max-height:92vh;overflow:auto;padding:18px;
+}
+.hist-lb-box img{display:block;max-width:100%;max-height:70vh;object-fit:contain;margin:0 auto;background:var(--bg)}
+.hist-lb-cap{font-size:14px;color:var(--ink);margin-top:12px;line-height:1.7}
+.hist-lb-meta{font-size:12px;color:var(--ink-faint);margin-top:6px;overflow-wrap:anywhere}
+.hist-lb-close{
+  position:absolute;top:8px;right:8px;width:32px;height:32px;border:none;
+  border-radius:50%;background:var(--bg);color:var(--ink);font-size:21px;line-height:1;cursor:pointer;
+}
+.hist-lb-close:hover{background:var(--warn-bg);color:var(--trap-line)}
+
+@media (max-width:720px){
+  .hist-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .hist-card img{height:115px}
+  .hist-chip{font-size:12.5px;padding:7px 11px}
+  .hist-nav a{min-width:100%}
+  .hist-lightbox{padding:10px}
+  .hist-lb-box{padding:12px}
+}

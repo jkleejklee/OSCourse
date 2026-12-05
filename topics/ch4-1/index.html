@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文件系统基础 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item on" href="../ch4-1/index.html" aria-current="true"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第4章 文件管理</span><span class="sep">/</span><span class="cur">文件系统基础</span></div>
+<span class="eyebrow">第4章 · 文件管理</span>
+<h1>文件系统基础</h1>
+<p class="lead">文件概念、操作、逻辑与物理结构、共享与保护</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <div class="def">
+    <div class="label">文件</div>
+    文件是具有名字的一组相关信息的集合，存放在外存上；其属性（元数据）保存在 inode（文件控制块）中，与文件数据分开存放。
+  </div>
+
+  <h4 class="sub-title">基本操作</h4>
+  <ul>
+    <li>创建、删除、打开、关闭、读、写、定位。</li>
+    <li><strong>打开(open)</strong>：把文件属性与索引信息调入内存打开文件表，返回文件描述符 fd；后续读写通过 fd 进行，避免每次重复检索目录。</li>
+    <li><strong>关闭(close)</strong>：回收打开表项，必要时把元数据写回外存。</li>
+  </ul>
+
+  <h4 class="sub-title">文件结构</h4>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>层次</th><th>分类</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="2"><strong>逻辑结构</strong></td><td>无结构流式文件</td><td>由字节流组成，如 Unix 文件</td></tr>
+        <tr><td>有结构记录式文件</td><td>由若干记录组成</td></tr>
+        <tr><td rowspan="3"><strong>物理结构</strong></td><td>连续分配</td><td>占连续盘块，顺序访问快，易有外部碎片</td></tr>
+        <tr><td>链接分配</td><td>盘块链接成链；隐式链接存于块内，显式链接用 FAT 表</td></tr>
+        <tr><td>索引分配</td><td>索引块记录数据块地址；分单级、多级、混合索引</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4 class="sub-title">文件共享与保护</h4>
+  <ul>
+    <li><strong>硬链接</strong>：多个目录项指向同一个 inode，inode 维护链接计数；删除目录项只减计数，计数为 0 才真正释放数据。</li>
+    <li><strong>软链接（符号链接）</strong>：链接文件中保存目标文件的路径；目标删除后链接失效（悬空链接）。</li>
+    <li>保护手段：访问控制权限位、访问控制表、口令、加密等。</li>
+  </ul></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 一图解构"按名存取"</h2>
+
+<figure>
+<svg viewBox="0 0 860 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="文件名经目录项找到 inode 再定位数据块的过程">
+  <defs>
+    <marker id="d1a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+    <marker id="d1b" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#3E8E5A"/></marker>
+  </defs>
+  <rect width="860" height="320" fill="#fff"/>
+  <text x="430" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">用户给出文件名，系统如何找到文件内容？</text>
+
+  <rect x="25" y="70" width="215" height="170" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="132" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#16467A">目录项（文件名 → 编号）</text>
+  <g font-size="13" fill="#4A5568">
+    <text x="45" y="128">文件名　　test.c</text>
+    <text x="45" y="158">inode 号　　251</text>
+    <text x="45" y="196" fill="#7A8699">目录内容 = 一组目录项</text>
+    <text x="45" y="220" fill="#7A8699">"名字 + inode 号"</text>
+  </g>
+
+  <rect x="315" y="70" width="235" height="170" rx="10" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="2"/>
+  <text x="432" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#2E6E43">inode #251（元数据 / FCB）</text>
+  <g font-size="12.5" fill="#4A5568">
+    <text x="335" y="126">类型 / 权限　　rwxr-xr-x</text>
+    <text x="335" y="152">长度 / 时间　　4096 B / ...</text>
+    <text x="335" y="178">链接计数　　　2</text>
+    <text x="335" y="206" fill="#2E6E43" font-weight="700">i_block[] → 数据块地址</text>
+  </g>
+
+  <rect x="625" y="70" width="210" height="170" rx="10" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/>
+  <text x="730" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#A96A17">数据区（文件数据块）</text>
+  <g font-size="12" fill="#4A5568" text-anchor="middle">
+    <rect x="645" y="112" width="52" height="40" rx="5" fill="#fff" stroke="#E8A33D"/><text x="671" y="137">块 1200</text>
+    <rect x="705" y="112" width="52" height="40" rx="5" fill="#fff" stroke="#E8A33D"/><text x="731" y="137">块 1201</text>
+    <rect x="755" y="112" width="52" height="40" rx="5" fill="#fff" stroke="#E8A33D"/><text x="781" y="137">块 1205</text>
+    <text x="730" y="190">散落存放，靠 inode 中的</text>
+    <text x="730" y="212">地址项定位并读出</text>
+  </g>
+
+  <path d="M240 155 L310 155" stroke="#1F5C99" stroke-width="2" marker-end="url(#d1a)" fill="none"/>
+  <path d="M550 155 L620 155" stroke="#3E8E5A" stroke-width="2" marker-end="url(#d1b)" fill="none"/>
+  <text x="275" y="145" text-anchor="middle" font-size="11.5" fill="#1F5C99">查目录</text>
+  <text x="585" y="145" text-anchor="middle" font-size="11.5" fill="#3E8E5A">按地址读</text>
+
+  <rect x="25" y="262" width="810" height="38" rx="8" fill="#F7F9FC" stroke="#E2E7EE"/>
+  <text x="430" y="286" text-anchor="middle" font-size="13" fill="#4A5568">文件名与属性分离：目录项只管"名字 → inode 号"，属性与数据块地址集中在 inode，检索目录更快</text>
+</svg>
+<figcaption>按名存取的完整链条：目录项 → inode → 数据块</figcaption>
+</figure>
+
+<div class="def">
+  <div class="label">文件与 inode</div>
+  <strong>文件</strong>是具有名字的一组相关信息的集合，是系统对外存数据的基本抽象。<strong>inode（索引结点，又称文件控制块 FCB）</strong>保存文件的元数据：类型、权限、长度、时间、数据块地址、链接计数等。Unix 类系统把"文件名"与"元数据"分开：文件名放在目录项里，元数据放在 inode 里。
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h5>文件数据 <span class="tag">内容</span></h5>
+    <p>真正的字节流，存放在若干磁盘数据块中，由 inode 的地址项定位。</p>
+  </div>
+  <div class="card">
+    <h5>文件属性 <span class="tag g">元数据</span></h5>
+    <p>文件名、类型、权限、长度、时间戳、数据块地址、链接计数等，构成文件的"档案"。</p>
+  </div>
+  <div class="card">
+    <h5>inode <span class="tag r">索引结点</span></h5>
+    <p>元数据单独成结构、按编号存放；目录项只留"文件名 + inode 号"，是快速检索的关键。</p>
+  </div>
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">文件的逻辑结构与物理结构</h2>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>层次</th><th>分类</th><th>要点</th></tr></thead>
+<tbody>
+<tr><td rowspan="2"><strong>逻辑结构</strong><br>用户视角</td><td>无结构流式文件</td><td>字节流，无记录边界；读写以字节为单位，如 Unix 普通文件</td></tr>
+<tr><td>有结构记录式文件</td><td>由若干逻辑记录组成，可按记录存取（定长记录 / 变长记录）</td></tr>
+<tr><td rowspan="3"><strong>物理结构</strong><br>磁盘视角</td><td>连续分配</td><td>占用一组连续盘块；顺序访问与随机访问都快，但产生外部碎片、文件不易增长</td></tr>
+<tr><td>链接分配</td><td>隐式链接：块内存放下一块指针，只能顺序访问；显式链接：用 FAT 表集中存指针，可随机访问但要查表</td></tr>
+<tr><td>索引分配</td><td>为每个文件建索引块存数据块地址；支持随机访问、无外部碎片，大文件用多级 / 混合索引，索引块有空间开销</td></tr>
+</tbody>
+</table>
+</div>
+
+<figure>
+<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="连续分配、链接分配、索引分配三种物理结构对比">
+  <defs>
+    <marker id="d2a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#C25450"/></marker>
+    <marker id="d2b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="300" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">三种物理分配方式：同一个 4 块文件如何存放</text>
+
+  <rect x="20" y="42" width="265" height="34" rx="7" fill="#1F5C99"/>
+  <text x="152" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">连续分配</text>
+  <g fill="#E8F1F9" stroke="#1F5C99" stroke-width="1.5">
+    <rect x="30" y="100" width="52" height="48" rx="5"/><rect x="88" y="100" width="52" height="48" rx="5"/>
+    <rect x="146" y="100" width="52" height="48" rx="5"/><rect x="204" y="100" width="52" height="48" rx="5"/>
+  </g>
+  <g font-size="12.5" fill="#16467A" text-anchor="middle">
+    <text x="56" y="129">10</text><text x="114" y="129">11</text><text x="172" y="129">12</text><text x="230" y="129">13</text>
+  </g>
+  <g font-size="12.5" fill="#4A5568">
+    <text x="30" y="185">盘块号连续，顺序 / 随机访问都快</text>
+    <text x="30" y="212" fill="#C25450">外部碎片多，文件不易动态增长</text>
+  </g>
+
+  <rect x="298" y="42" width="265" height="34" rx="7" fill="#C25450"/>
+  <text x="430" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">链接分配（隐式）</text>
+  <g font-size="12" fill="#fff" text-anchor="middle">
+    <rect x="306" y="100" width="48" height="44" rx="5" fill="#C25450"/><text x="330" y="127">块10</text>
+    <rect x="380" y="100" width="48" height="44" rx="5" fill="#C25450"/><text x="404" y="127">块25</text>
+    <rect x="454" y="100" width="48" height="44" rx="5" fill="#C25450"/><text x="478" y="127">块7</text>
+    <rect x="528" y="100" width="28" height="44" rx="5" fill="#C25450"/>
+  </g>
+  <text x="542" y="127" text-anchor="middle" font-size="11" fill="#fff">…</text>
+  <path d="M354 122 L376 122" stroke="#C25450" stroke-width="2" marker-end="url(#d2a)" fill="none"/>
+  <path d="M428 122 L450 122" stroke="#C25450" stroke-width="2" marker-end="url(#d2a)" fill="none"/>
+  <path d="M502 122 L524 122" stroke="#C25450" stroke-width="2" marker-end="url(#d2a)" fill="none"/>
+  <g font-size="12.5" fill="#4A5568">
+    <text x="306" y="185">块内藏指针，无碎片、易增长</text>
+    <text x="306" y="212" fill="#C25450">只能顺序访问；显式链接靠 FAT 表</text>
+  </g>
+
+  <rect x="576" y="42" width="264" height="34" rx="7" fill="#3E8E5A"/>
+  <text x="708" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">索引分配</text>
+  <rect x="586" y="98" width="96" height="52" rx="6" fill="#FBEFEF" stroke="#C25450" stroke-width="1.5"/>
+  <text x="634" y="120" text-anchor="middle" font-size="12" font-weight="700" fill="#C25450">索引块</text>
+  <text x="634" y="139" text-anchor="middle" font-size="11" fill="#7A8699">地址表</text>
+  <g font-size="11.5" fill="#fff" text-anchor="middle">
+    <rect x="724" y="88" width="106" height="24" rx="4" fill="#3E8E5A"/><text x="777" y="105">→ 块 10</text>
+    <rect x="724" y="118" width="106" height="24" rx="4" fill="#3E8E5A"/><text x="777" y="135">→ 块 25</text>
+    <rect x="724" y="148" width="106" height="24" rx="4" fill="#3E8E5A"/><text x="777" y="165">→ 块 7</text>
+    <rect x="724" y="178" width="106" height="24" rx="4" fill="#3E8E5A"/><text x="777" y="195">→ 块 18</text>
+  </g>
+  <path d="M682 108 L720 100" stroke="#1F5C99" stroke-width="1.6" marker-end="url(#d2b)" fill="none"/>
+  <path d="M682 118 L720 130" stroke="#1F5C99" stroke-width="1.6" marker-end="url(#d2b)" fill="none"/>
+  <path d="M682 130 L720 160" stroke="#1F5C99" stroke-width="1.6" marker-end="url(#d2b)" fill="none"/>
+  <path d="M682 140 L720 190" stroke="#1F5C99" stroke-width="1.6" marker-end="url(#d2b)" fill="none"/>
+  <g font-size="12.5" fill="#4A5568">
+    <text x="586" y="232">索引项即块地址，支持随机访问</text>
+    <text x="586" y="258" fill="#2E6E43">多级 / 混合索引解决大文件容量</text>
+  </g>
+
+  <rect x="20" y="272" width="820" height="22" rx="6" fill="#F7F9FC" stroke="#E2E7EE"/>
+  <text x="430" y="287" text-anchor="middle" font-size="12" fill="#7A8699">连续最快但碎片化；链接省空间却难随机访问；索引折中，是现代文件系统（inode 地址项）的主流</text>
+</svg>
+<figcaption>连续、链接、索引三种物理分配方式的可视化对比</figcaption>
+</figure>
+
+<div class="note">
+  <span class="label">混合索引</span><br>
+  小文件只用 inode 内的<strong>直接地址</strong>即可定位，零额外开销；文件变大时依次启用<strong>一级、二级、三级间接索引</strong>（索引块里再存地址），既保证小文件高效，又能表示很大的文件。这是 Unix / Linux inode 地址结构的经典设计。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">open / close：为什么需要"打开文件表"</h2>
+<ol class="steps">
+  <li><strong>open(路径名)</strong>：按路径逐层检索目录，找到目标目录项，取出 inode 号。</li>
+  <li><strong>装入内存</strong>：把该 inode 的元数据复制到内存，建立<strong>系统打开文件表</strong>表项（也称"打开文件描述"），记录 inode 引用、当前读写位移、状态标志与引用计数。</li>
+  <li><strong>返回 fd</strong>：在<strong>进程打开文件表</strong>中分配一项指向上述表项，返回的下标就是文件描述符 fd；此后 read / write / lseek 只用 fd，不必再查目录。</li>
+  <li><strong>close(fd)</strong>：释放进程表项，系统表项引用计数减一；减到 0 时才把元数据写回外存 inode 并撤销表项。</li>
+</ol>
+
+<figure>
+<svg viewBox="0 0 860 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="进程打开文件表、系统打开文件表与 inode 的关系">
+  <defs>
+    <marker id="d3a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1F5C99"/></marker>
+    <marker id="d3b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3E8E5A"/></marker>
+  </defs>
+  <rect width="860" height="290" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">fd 只是"索引"，真正的文件状态在系统打开文件表</text>
+
+  <rect x="20" y="52" width="215" height="170" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="128" y="78" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16467A">进程打开文件表</text>
+  <g font-size="12.5" fill="#4A5568">
+    <rect x="36" y="96" width="182" height="34" rx="5" fill="#fff" stroke="#E2E7EE"/><text x="46" y="118">fd 3　→　表项 ①</text>
+    <rect x="36" y="140" width="182" height="34" rx="5" fill="#fff" stroke="#E2E7EE"/><text x="46" y="162">fd 4　→　表项 ②</text>
+    <rect x="36" y="184" width="182" height="26" rx="5" fill="#E8F1F9"/><text x="46" y="202" font-size="11.5" fill="#7A8699">fd 0/1/2：标准输入/输出/错</text>
+  </g>
+
+  <rect x="305" y="52" width="270" height="170" rx="10" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/>
+  <text x="440" y="78" text-anchor="middle" font-size="13.5" font-weight="700" fill="#A96A17">系统打开文件表（系统全局）</text>
+  <g font-size="12" fill="#4A5568">
+    <rect x="320" y="94" width="240" height="54" rx="6" fill="#fff" stroke="#E8A33D"/>
+    <text x="332" y="114" font-weight="700" fill="#A96A17">① inode 251　位移 0　count=2</text>
+    <text x="332" y="136" fill="#7A8699">dup / fork 后多个 fd 共享此表项</text>
+    <rect x="320" y="158" width="240" height="54" rx="6" fill="#fff" stroke="#E8A33D"/>
+    <text x="332" y="178" font-weight="700" fill="#A96A17">② inode 251　位移 4096　count=1</text>
+    <text x="332" y="200" fill="#7A8699">再次 open → 独立表项、独立位移</text>
+  </g>
+
+  <rect x="650" y="72" width="190" height="130" rx="10" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="2"/>
+  <text x="745" y="98" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2E6E43">内存中的 inode 251</text>
+  <g font-size="12" fill="#4A5568">
+    <text x="668" y="126">权限 / 大小 / 时间</text>
+    <text x="668" y="150">数据块地址表</text>
+    <text x="668" y="176" fill="#2E6E43">close 时写回外存 inode</text>
+  </g>
+
+  <path d="M235 113 L300 121" stroke="#1F5C99" stroke-width="2" marker-end="url(#d3a)" fill="none"/>
+  <path d="M235 157 L300 185" stroke="#1F5C99" stroke-width="2" marker-end="url(#d3a)" fill="none"/>
+  <path d="M575 121 L645 126" stroke="#3E8E5A" stroke-width="2" marker-end="url(#d3b)" fill="none"/>
+  <path d="M575 185 L645 154" stroke="#3E8E5A" stroke-width="2" marker-end="url(#d3b)" fill="none"/>
+
+  <rect x="20" y="240" width="820" height="36" rx="8" fill="#F7F9FC" stroke="#E2E7EE"/>
+  <text x="430" y="263" text-anchor="middle" font-size="12.5" fill="#4A5568">考点：两次 open 同一文件得到两个表项、读写位移各自独立；dup / fork 共享同一表项与同一位移</text>
+</svg>
+<figcaption>进程表 → 系统表 → inode：fd 只是进程表内的下标</figcaption>
+</figure>
+</div>
+
+<div class="panel">
+<h2 class="sec">文件共享与保护</h2>
+
+<figure>
+<svg viewBox="0 0 860 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="硬链接与软链接的本质区别">
+  <defs>
+    <marker id="d4a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1F5C99"/></marker>
+    <marker id="d4b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#C25450"/></marker>
+  </defs>
+  <rect width="860" height="275" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">硬链接 vs 软链接：删除原文件后谁还能访问？</text>
+
+  <rect x="20" y="44" width="400" height="205" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="220" y="70" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16467A">硬链接：多个文件名 → 同一个 inode</text>
+  <g font-size="12.5" fill="#fff" text-anchor="middle">
+    <rect x="40" y="92" width="105" height="32" rx="5" fill="#1F5C99"/><text x="92" y="113">a.c（原名）</text>
+    <rect x="40" y="160" width="105" height="32" rx="5" fill="#1F5C99"/><text x="92" y="181">b.c（硬链接）</text>
+  </g>
+  <rect x="200" y="110" width="120" height="64" rx="7" fill="#fff" stroke="#1F5C99" stroke-width="1.5"/>
+  <text x="260" y="135" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16467A">inode 251</text>
+  <text x="260" y="158" text-anchor="middle" font-size="11.5" fill="#C25450">链接计数 = 2</text>
+  <rect x="355" y="120" width="46" height="44" rx="5" fill="#fff" stroke="#1F5C99"/>
+  <text x="378" y="147" text-anchor="middle" font-size="10.5" fill="#4A5568">数据块</text>
+  <path d="M145 108 L196 130" stroke="#1F5C99" stroke-width="2" marker-end="url(#d4a)" fill="none"/>
+  <path d="M145 176 L196 152" stroke="#1F5C99" stroke-width="2" marker-end="url(#d4a)" fill="none"/>
+  <path d="M320 142 L351 142" stroke="#1F5C99" stroke-width="2" marker-end="url(#d4a)" fill="none"/>
+  <text x="220" y="226" text-anchor="middle" font-size="12" fill="#4A5568">删 a.c：计数 2→1，数据仍可经 b.c 访问</text>
+
+  <rect x="440" y="44" width="400" height="205" rx="10" fill="#FBEFEF" stroke="#C25450" stroke-width="2"/>
+  <text x="640" y="70" text-anchor="middle" font-size="13.5" font-weight="700" fill="#C25450">软链接：独立文件，内容 = 目标路径</text>
+  <g font-size="12.5" fill="#fff" text-anchor="middle">
+    <rect x="460" y="92" width="105" height="32" rx="5" fill="#C25450"/><text x="512" y="113">s.c（链接文件）</text>
+  </g>
+  <rect x="610" y="84" width="205" height="50" rx="7" fill="#fff" stroke="#C25450" stroke-width="1.5"/>
+  <text x="712" y="105" text-anchor="middle" font-size="12" font-weight="700" fill="#C25450">inode 300（独立）</text>
+  <text x="712" y="125" text-anchor="middle" font-size="11.5" fill="#7A8699">内容：/home/u/a.c</text>
+  <rect x="610" y="170" width="205" height="40" rx="7" fill="#fff" stroke="#1F5C99" stroke-dasharray="5 3"/>
+  <text x="712" y="195" text-anchor="middle" font-size="12" fill="#1F5C99">目标 a.c（可能被删除）</text>
+  <path d="M565 108 L606 108" stroke="#C25450" stroke-width="2" marker-end="url(#d4b)" fill="none"/>
+  <path d="M712 134 L712 166" stroke="#C25450" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#d4b)" fill="none"/>
+  <text x="640" y="232" text-anchor="middle" font-size="12" fill="#4A5568">删目标：路径失效，s.c 成为"悬空链接"</text>
+</svg>
+<figcaption>硬链接共享 inode；软链接保存路径，目标删除后悬空</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>对比项</th><th>硬链接</th><th>软链接（符号链接）</th></tr></thead>
+<tbody>
+<tr><td><strong>本质</strong></td><td>多个目录项指向同一 inode，无独立文件</td><td>独立文件，有自己的 inode，内容为目标路径字符串</td></tr>
+<tr><td><strong>删除原文件</strong></td><td>链接数减一，减到 0 才释放数据，仍可访问</td><td>链接悬空，指向无效路径，访问失败</td></tr>
+<tr><td><strong>跨文件系统</strong></td><td>一般不能（inode 号只在所属文件系统内唯一）</td><td>可以（路径可跨分区、跨主机）</td></tr>
+<tr><td><strong>目录</strong></td><td>通常不允许对目录建立（防止成环）</td><td>可以指向目录</td></tr>
+<tr><td><strong>空间开销</strong></td><td>仅增加一个目录项</td><td>额外占用一个 inode 与存放路径的数据块</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="trap">
+  <span class="label">易错点</span><br>
+  硬链接"增加链接计数"而<strong>不复制数据</strong>；软链接拥有<strong>独立 inode</strong>，所以删除软链接本身不影响目标，删除目标才会让软链接悬空。判断"删了原文件还能不能访问"是最高频考点。
+</div>
+
+<div class="ok">
+  <span class="label">要点</span><br>
+  文件保护常用手段：<strong>访问控制权限位</strong>（Unix 用 rwx 三位 × 属主/同组/其他）、<strong>访问控制表 ACL</strong>（为不同用户/组分别授权）、口令与加密。打开文件时先做权限检查，通过后才返回 fd。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27840" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》8.1 文件和文件系统</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27840" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27840</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/11_FileSystemInterface.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 11 章 文件系统接口</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/11_FileSystemInterface.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/11_FileSystemInterface.html</a><p class="ref-d">文件的逻辑结构（顺序、索引、散列）、访问方式、目录结构与文件共享保护，是本节的主要参考。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf" target="_blank" rel="noopener">OSTEP · 第 39 章 Files and Directories</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf</a><p class="ref-d">从「文件就是一个字节数组」出发，讲文件与目录的抽象、以及 open/read/write 背后的语义。</p></li><li class="ref-item"><a class="ref-t" href="https://learn.microsoft.com/en-us/windows/win32/fileio/file-systems" target="_blank" rel="noopener">Microsoft Learn · 文件系统</a><a class="ref-u" href="https://learn.microsoft.com/en-us/windows/win32/fileio/file-systems" target="_blank" rel="noopener">https://learn.microsoft.com/en-us/windows/win32/fileio/file-systems</a><p class="ref-d">Windows 的文件系统官方文档，可对照看 NTFS 的卷、目录、文件属性与访问控制实现。</p></li><li class="ref-item"><a class="ref-t" href="https://www.kernel.org/doc/html/latest/filesystems/index.html" target="_blank" rel="noopener">Linux 内核文档 · 文件系统</a><a class="ref-u" href="https://www.kernel.org/doc/html/latest/filesystems/index.html" target="_blank" rel="noopener">https://www.kernel.org/doc/html/latest/filesystems/index.html</a><p class="ref-d">Linux 内核文件系统子系统文档索引，了解 VFS 与各具体文件系统的组织方式。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch4-1.js">
+<div class="panel viz-panel">
+<style>
+.f1-body{display:grid;grid-template-columns:1.7fr 1fr;gap:16px}
+.f1-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.f1-blk{min-height:60px;border:1px solid var(--line);border-radius:8px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:.18s;text-align:center;padding:4px}
+.f1-bno{font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
+.f1-btxt{font-size:11px;font-weight:600;color:var(--ink-soft);line-height:1.25}
+.f1-blk.t1{background:#E8F1F9;border-color:#A9C9E8}
+.f1-blk.t1 .f1-btxt{color:var(--accent-deep)}
+.f1-blk.t2{background:#F1ECF8;border-color:#CDBBE6}
+.f1-blk.t2 .f1-btxt{color:#6A4BA0}
+.f1-blk.t3{background:#FFF6DF;border-color:#EBD391}
+.f1-blk.t3 .f1-btxt{color:#926500}
+.f1-blk.hi{border-width:2px;border-color:#C25450;background:#FDECEA;box-shadow:0 0 0 3px rgba(194,84,80,.16);transform:translateY(-2px)}
+.f1-blk.hi .f1-btxt{color:#A5322E}
+.f1-side{display:flex;flex-direction:column;gap:12px}
+.f1-card{border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:12px}
+.f1-kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.f1-kv:last-child{border-bottom:none}
+.f1-kv span{color:var(--ink-faint)}
+.f1-kv b{color:var(--accent-deep);font-family:var(--mono)}
+.f1-idx-title{font-size:11.5px;color:var(--ink-faint);margin-bottom:8px}
+.f1-idx-row{display:flex;flex-wrap:wrap;gap:6px}
+.f1-idx-cell{border:1px solid #EBD391;background:#FFF9E8;border-radius:7px;padding:5px 8px;font-size:11px;color:#926500;font-family:var(--mono)}
+.f1-idx-cell b{font-size:12.5px;margin-left:4px;color:#7A5400}
+.f1-idx-none{font-size:12px;color:var(--ink-faint);font-style:italic}
+.f1-access{border-top:1px solid var(--line);background:var(--paper);padding:12px 16px}
+.f1-ac-head{font-size:12.5px;color:var(--ink-soft);margin-bottom:8px}
+.f1-ac-head b{color:var(--accent-deep)}
+.f1-path{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.f1-hop{border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:12px;font-family:var(--mono);color:var(--ink-soft);background:var(--bg)}
+.f1-hop.hit{background:#5AD8A6;border-color:#3E8E5A;color:#fff;font-weight:700}
+.f1-arrow{color:var(--ink-faint);font-size:13px}
+.f1-how{font-size:12px;color:var(--ink-faint);line-height:1.6}
+.f1-muted{font-size:12px;color:var(--ink-faint);font-style:italic}
+.f1-params{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+@media (max-width:820px){.f1-body{grid-template-columns:1fr}.f1-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+  <h2 class="sec">文件系统基础 · 文件物理结构 · 交互式动画演示</h2>
+  <p class="viz-intro">文件的数据最终要落到磁盘块上。“物理结构”决定逻辑块如何映射到物理块。这里演示<strong>连续分配、链接分配、索引分配</strong>三种方式：先看一个 5 块的文件怎样被放入磁盘，再按随机顺序读取第 3、0、4 块，观察每一步高亮的物理块和定位路径，直接比较随机访问效率与扩展开销。</p>
+
+  <div class="viz-toolbar">
+    <div class="algo-tabs" role="tablist">
+      <button type="button" class="algo-tab on" data-algo="contig">连续分配</button>
+      <button type="button" class="algo-tab" data-algo="linked">链接分配</button>
+      <button type="button" class="algo-tab" data-algo="indexed">索引分配</button>
+    </div>
+  </div>
+
+  <div class="viz-inputs">
+    <div class="viz-inputs-head"><span class="ic">⚙</span> 演示参数（固定示例）</div>
+    <div class="f1-params">
+      <div class="pi-row">文件 <b>test.dat</b> · <b>5</b> 个逻辑块 · 磁盘 <b>12</b> 个物理块（0~11）</div>
+      <div class="pi-row">随机访问序列：逻辑块 <b>3 → 0 → 4</b>，观察三种方式的定位过程</div>
+    </div>
+    <div class="viz-note">块内文字表示存放的内容；<strong>红色高亮</strong>表示本步正在访问的物理块。连续分配用“起始块 + i”直接计算，链接分配沿指针链逐块后移，索引分配先查索引块再取数据块。</div>
+  </div>
+
+  <div class="viz-stage">
+    <div class="stage-head">
+      <span class="policy-name" id="allocName">连续分配 Contiguous</span>
+      <span class="clock">阶段 <b id="fsPhase">准备</b> · 磁盘I/O <b id="ioCount">0</b></span>
+    </div>
+    <div class="f1-body">
+      <div>
+        <div style="padding:12px 16px 6px"><div class="col-title">磁盘块 Disk Blocks（每块 1KB）</div></div>
+        <div id="diskGrid" class="f1-grid" style="padding:0 16px 14px"></div>
+      </div>
+      <div class="f1-side" style="padding:12px 16px">
+        <div class="f1-card">
+          <div class="col-title">文件控制块 FCB / 目录项</div>
+          <div id="fcbBox"></div>
+        </div>
+        <div class="f1-card">
+          <div class="col-title">索引块 Index Block</div>
+          <div id="idxBox"></div>
+        </div>
+      </div>
+    </div>
+    <div class="f1-access" id="fsAccess"></div>
+  </div>
+
+  <div class="viz-controls">
+    <span class="step-info">步骤 <b id="stepCur">1</b> / <b id="stepTotal">1</b></span>
+    <button type="button" class="ctrl-btn" id="btnReset" title="重置">⟲</button>
+    <button type="button" class="ctrl-btn" id="btnPrev" title="上一步">◀</button>
+    <button type="button" class="ctrl-btn play" id="btnPlay" title="播放/暂停">▶</button>
+    <button type="button" class="ctrl-btn" id="btnNext" title="下一步">▶|</button>
+    <div class="speed-ctrl">
+      <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+      <button type="button" class="speed-btn on" data-speed="1">1×</button>
+      <button type="button" class="speed-btn" data-speed="2">2×</button>
+    </div>
+  </div>
+
+  <div class="viz-stats">
+    <div class="stats-title">本步状态说明</div>
+    <div class="step-desc" id="stepDesc">点击播放或下一步开始演示。</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>项目</th><th>当前值</th><th>说明</th></tr></thead>
+        <tbody id="statBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="compare-area">
+    <div class="stats-title">三种物理结构对比</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>对比项</th><th>连续分配</th><th>链接分配</th><th>索引分配</th></tr></thead>
+        <tbody>
+          <tr><td>随机访问第 i 块</td><td>1 次 I/O，直接算出地址</td><td>i+1 次 I/O，必须沿链走</td><td>2 次 I/O，先查索引再取数</td></tr>
+          <tr><td>存放位置</td><td>必须连续的一整片</td><td>任意空闲块均可</td><td>任意空闲块均可</td></tr>
+          <tr><td>额外空间开销</td><td>无</td><td>每块一个指针</td><td>需要专门的索引块</td></tr>
+          <tr><td>文件扩展</td><td>困难，需连续空间，易产生外部碎片</td><td>容易，找到空闲块即可接入链尾</td><td>容易，索引项溢出时可再加索引块</td></tr>
+          <tr><td>支持直接存取</td><td>支持</td><td>不支持</td><td>支持</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="compare-note">
+      <div class="cn ok"><b>连续分配</b>访问最快，但要求整块连续空间，文件增长时往往需要整体搬迁，且会产生外部碎片。</div>
+      <div class="cn"><b>链接分配</b>空间利用率高、扩展方便，但只能顺序访问，随机读第 i 块要读 i+1 次磁盘，且指针占去少量块空间。</div>
+      <div class="cn"><b>索引分配</b>兼顾离散存放与直接访问，代价是多一次读索引块的 I/O 以及索引块本身的空间开销。</div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 15 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：目录、inode</span>
+</div>
+<div class="exam-stem"><p>某文件系统的目录项由文件名和索引结点号构成。若每个目录项长度为 64 字节，其中 4 字节存放索引结点号，60 字节存放文件名。文件名由小写英文字母构成，则该文件系统能创建的文件数量的上限为（ ）。</p>
+<p>A. 2^26</p>
+<p>B. 2^32</p>
+<p>C. 2^60</p>
+<p>D. 2^64</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在总长为 64 字节的目录项中，索引结点占 4 字节，即 32 位。不同目录下的文件的文件名可以相同，所以在考虑系统创建最多文件数量时，只需考虑索引结点的个数，即创建文件数量上限 = 索引结点数量上限。整个系统中最多存储 2^32 个索引结点，因此整个系统最多可以表示 2^32 个文件，选项 B 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件物理结构</span>
+</div>
+<div class="exam-stem"><p>下列选项中，支持文件长度可变、随机访问的磁盘存储空间分配方式是（ ）。</p>
+<p>A. 索引分配</p>
+<p>B. 链接分配</p>
+<p>C. 连续分配</p>
+<p>D. 动态分区分配</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>索引分配 支持变长的文件，同时可以随机访问文件的指定数据块，选项 A 正确。链接分配 不支持随机访问，需要依靠指针依次访问，选项 B 错误。连续分配的文件长度固定，不支持 可变文件长度（连续分配的文件长度虽然也可变，但是需大量移动数据，代价较大，相比之 下不太合适），选项 C 错误。动态分区分配是内存管理方式，不是磁盘空间的管理方式，选 项 D 错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：外存空间管理</span>
+</div>
+<div class="exam-stem"><p>下列选项中，可用于文件系统管理空闲磁盘块的数据结构是（ ）。</p>
+<p>Ⅰ. 位图</p>
+<p>Ⅱ. 索引结点</p>
+<p>Ⅲ. 空闲磁盘块链</p>
+<p>Ⅳ. 文件分配表 (FAT)</p>
+<p>A. 仅Ⅰ、Ⅱ</p>
+<p>B. 仅Ⅰ、Ⅲ、Ⅳ</p>
+<p>C. 仅Ⅰ、Ⅲ</p>
+<p>D. 仅Ⅱ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>传统的文件系统 管理空间磁盘的方法 包括空闲表法、空闲链表法、位示图和成组链接法，Ⅰ、Ⅲ 正确。文件分配表（FAT）的表项与物理磁盘块一一对应，并且可以用一个特殊的数字 -1 表示文件的最后一块，用 -2 表示这个磁盘块是空闲的（当然，规定用 -3、-4 来表示也是可行的）。因此文件分配表（FAT）不仅记录了文件中各个块的先后链接关系，同时还标记了空闲的磁盘块，操作系统可以通过 FAT 对文件存储空间进行管理，Ⅳ正确。索引结点是操作系统为了实现文件名与文件信息分开而设计的数据结构，存储了文件描述信息，索引结点属于文件目录管理部分的内容，Ⅱ错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：文件系统、文件物理结构</span>
+</div>
+<div class="exam-stem"><p>某文件系统采用索引节点存放文件的属性和地址信息，簇大小为 4KB。每个文件索引节点占 64B，有 11 个地址项，其中直接地址项 8 个，一级、二级和三级间接地址项各 1 个，每个地址项长度为 4B。请回答下列问题。</p>
+<p>(1) 该文件系统能支持的最大文件长度是多少？（给出计算表达式即可）</p>
+<p>(2) 文件系统用 1M（1M= 2^20 ）个簇存放文件索引节点，用 512M 个簇存放文件数据。若一个图像文件的大小为 5600B，则该文件系统最多能存放多少个这样的图像文件？</p>
+<p>(3) 若文件 F1 的大小为 6KB，文件 F2 的大小为 40KB，则该文件系统获取 F1 和 F2 最后一个簇的簇号需要的时间是否相同？为什么？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）簇大小为 4KB，每个地址项长度为 4B，故每簇有 4KB/4B = 1024 个地址项。最大文件的物理块数可达</p>
+<p>8+1×1024+1×1024²+1×1024³</p>
+<p>，每个物理块（簇）大小为 4KB，故最大文件长度为</p>
+<p>(8+1×1024+1×1024²+1×1024³)×4KB=32KB+4MB+4GB+4TB</p>
+<p>。</p>
+<p>2）文件索引节点总个数为 1M×4KB/64B=64M，5600B 的文件占 2 个簇，512M 个簇可存放的文件总个数为 512M/2=256M。可表示的文件总个数受限于文件索引节点总个数，故能存储 64M 个大小为 5600B 的图像文件。</p>
+<p>3）文件 F1 的大小为</p>
+<p>6KB&lt;4KB×8=32KB</p>
+<p>，故获取文件 F1 的最后一个簇的簇号只需要访问索引节点的直接地址项。文件 F2 的大小为 40KB，</p>
+<p>4KB×8&lt;40KB&lt;4KB×8+4KB×1024</p>
+<p>，故获取 F2 的最后一个簇的簇号还需要读一级索引表。综上，需要的时间不相同。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：inode、文件链接</span>
+</div>
+<div class="exam-stem"><p>若文件 f1 的硬链接为 f2，两个进程分别打开 f1 和 f2，获得对应的文件描述符为 fd1 和 fd2，则下列叙述中，正确的是（ ）。</p>
+<p>Ⅰ. f1 和 f2 的读写指针位置保持相同</p>
+<p>Ⅱ. f1 和 f2 共享同一个内存索引结点</p>
+<p>Ⅲ. fd1 和 fd2 分别指向各自的用户打开文件表中的一项</p>
+<p>A. 仅Ⅲ</p>
+<p>B. 仅Ⅱ、Ⅲ</p>
+<p>C. 仅Ⅰ、Ⅱ</p>
+<p>D. Ⅰ、Ⅱ和Ⅲ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>背景知识：</p>
+<p>硬链接：f1 和 f2 是同一个 inode 的两个目录项（即它们指向同一个文件的 inode），共享 相同的索引节点（inode） 和数据块。</p>
+<p>打开文件的过程：</p>
+<p>每个进程在打开文件时会创建：</p>
+<p>一个对应的 用户级打开文件表项（即 fd 指向它）</p>
+<p>用户打开文件表项再指向 系统级打开文件表项（Open File Table）</p>
+<p>系统级表项包含文件的读写偏移量（读写指针）和对 inode 的引用</p>
+<p>分析选项：</p>
+<p>Ⅰ. f1 和 f2 的读写指针位置保持相同</p>
+<p>❌ 错误。</p>
+<p>虽然 f1 和 f2 是同一个文件（硬链接），但两个进程分别打开它们时，会在系统级打开文件表中生成两个不同的表项，每个表项维护独立的文件偏移量（读写指针），所以互不影响。</p>
+<p>Ⅱ. f1 和 f2 共享同一个内存索引结点</p>
+<p>✅ 正确。</p>
+<p>硬链接的本质就是多个目录项共享同一个 inode。即使路径不同（f1 和 f2），它们最终指向的是同一个 inode。</p>
+<p>Ⅲ. fd1 和 fd2 分别指向各自的用户打开文件表中的一项</p>
+<p>✅ 正确。</p>
+<p>每个进程维护自己的文件描述符表（用户级文件表），fd1 和 fd2 分别是两个不同进程打开文件得到的描述符，它们自然是指向各自进程的用户打开文件表项。</p>
+<p>Ⅱ 和 Ⅲ 正确，因此，正确答案为 B。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：inode</span>
+</div>
+<div class="exam-stem"><p>某文件系统中，针对每个文件，用户类别分为 4 类：安全管理员、文件主、文件主的伙伴、其他用户；访问权限分为 5 种：完全控制、执行、修改、读取、写入。若文件控制块中用二进制位串表示文件权限，为表示不同类别用户对一个文件的访问权限，则描述文件权限的位数至少应为（ ）。</p>
+<p>A. 5</p>
+<p>B. 9</p>
+<p>C. 12</p>
+<p>D. 20</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>可以把用户访问权限抽象为一个矩阵，行代表用户，列代表访问权限。这个矩阵有 4 行 5 列，1 代表 true，0 代表 false，所以需要 20 位，选 D。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件物理结构</span>
+</div>
+<div class="exam-stem"><p>在文件的索引节点中存放直接索引指针 10 个，一级和二级索引指针各 1 个。磁盘块大小为 1KB，每个索引指针占 4 个字节。若某文件的索引节点已在内存中，则把该文件偏移量（按字节编址）为 1234 和 307400 处所在的磁盘块读入内存，需访问的磁盘块个数分别是（ ）。</p>
+<p>A. 1、2</p>
+<p>B. 1、3</p>
+<p>C. 2、3</p>
+<p>D. 2、4</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察 混合索引：</p>
+<p>其中 10 个直接索引指针指向的数据块大小为 10×1KB = 10KB。</p>
+<p>每个索引指针占 4B，则每个磁盘块可存放 1KB/4B = 256 个索引指针，一级索引指针指向的数据块大小为 256×1KB = 256KB，二级索引指针指向的数据块大小为 256×256×1KB = 216KB = 64MB。</p>
+<p>按字节编址，偏移量为 1234 时，因 1234B &lt; 10KB，则由直接索引指针可得到其所在的磁盘块地址。文件的索引结点已在内存中，则地址可直接得到，故仅需 1 次访盘即可。</p>
+<p>偏移量为 307400 时，因 10KB+256KB &lt; 307400B &lt; 64MB，可知该偏移量的内容在二级索引指针所指向的某个磁盘块中，索引结点已在内存中，故先访盘 2 次得到文件所在的磁盘块地址，再访盘 1 次即可读出内容，故共需 3 次访盘。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：文件物理结构</span>
+</div>
+<div class="exam-stem"><p>文件 F 由 200 条记录组成，记录从 1 开始编号。用户打开文件后，欲将内存中的一条记录插入文件 F 中，作为其第 30 条记录。请回答下列问题，并说明理由。</p>
+<p>(1) 若文件系统采用连续分配方式，每个磁盘块存放一条记录，文件 F 存储区域前后均有足够的空闲磁盘空间，则完成上述插入操作最少需要访问多少次磁盘块？F 的文件控制块内容会发生哪些改变？</p>
+<p>(2) 若文件系统采用链接分配方式，每个磁盘块存放一条记录和一个链接指针，则完成上述插入操作需要访问多少次磁盘块？若每个存储块大小为 1KB，其中 4B 存放链接指针，则该文件系统支持的文件最大长度是多少？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）系统采用顺序分配方式时，插入记录需要移动其他的记录块，整个文件共有 200 条记录，要插入新记录作为第 30 条，而存储区前后均有足够的磁盘空间，且要求最少的访问存储块数，则要把文件前 29 条记录前移，若算访盘次数移动一条记录读出和存回磁盘各是一次访盘，29 条记录共访盘 58 次，存回第 30 条记录访盘 1 次，共访盘 59 次。（1 分）</p>
+<p>F 的文件控制区的起始块号和文件长度的内容会因此改变。（1 分）</p>
+<p>2）文件系统采用链接分配方式时，插入记录并不用移动其他记录，只需找到相应的记录，修改指针即可。插入的记录为其第 30 条记录，那么 需要找到文件系统的第 29 块，一共需要访盘 29 次，然后把第 29 块的下块地址部分赋给新块，把新块存回内存会访盘 1 次，然后修改内存中第 29 块的下块地址字段，再存回磁盘（1 分），一共访盘 31 次。（1 分）</p>
+<p>4 字节共 32 位，可以寻址 232=4G 块存储块，每块的大小为 1KB，即 1024B，其中下块地址部分占 4B，数据部分占 1020B，那么该系统的文件最大长度是 4G×1020B=4080GB。（2 分）</p>
+<p>【评分说明】</p>
+<p>①第 1 小题的第 2 小问，若答案中不包含文件的起始地址和文件大小，则不给分。</p>
+<p>②若按 1024×232B=4096GB 计算最大长度，给 1 分。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：inode</span>
+</div>
+<div class="exam-stem"><p>在一个文件被用户进程首次打开的过程中，操作系统需要做的是（ ）。</p>
+<p>A. 将文件内容读到内存中</p>
+<p>B. 将文件控制块读到内存中</p>
+<p>C. 修改文件控制块中的读写权限</p>
+<p>D. 将文件的数据缓冲区首指针返回给用户进程</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>一个文件被用户进程首次打开即被执行了 open 操作，会把文件的 FCB 调入内存，而不会把文件内容读到内存中，只有进程希望获取文件内容的时候才会读入文件内容；C、D 明显错误，选 B。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：inode</span>
+</div>
+<div class="exam-stem"><p>若某文件系统索引结点 (inode) 中有直接地址项和间接地址项，则下列选项中，与单个文件长度无关的因素是（ ）。</p>
+<p>A. 索引结点的总数</p>
+<p>B. 间接地址索引的级数</p>
+<p>C. 地址项的个数</p>
+<p>D. 文件块大小</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>四个选项中，只有 A 选项是与单个文件长度无关的。索引结点 的总数即文件的总数，与单个文件的长度无关；间接地址级数越多、地址项数越多、文件块越大，单个文件的长度就会越大。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件物理结构</span>
+</div>
+<div class="exam-stem"><p>为支持 CD-ROM 中视频文件的快速随机播放，播放性能最好的文件数据块组织方式是（ ）。</p>
+<p>A. 连续结构</p>
+<p>B. 链式结构</p>
+<p>C. 直接索引结构</p>
+<p>D. 多级索引结构</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>为了实现快速随机播放，要保证最短的查询时间，即不能选取链表和索引结构，因此 连续分配方案 最优。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：inode</span>
+</div>
+<div class="exam-stem"><p>用户在删除某文件的过程中，操作系统不可能执行的操作是（ ）。</p>
+<p>A. 删除此文件所在的目录</p>
+<p>B. 删除与此文件关联的目录项</p>
+<p>C. 删除与此文件对应的文件控制块</p>
+<p>D. 释放与此文件关联的内存缓冲区</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>此文件所在目录下可能还存在其他文件，因此删除文件时不能（也不需要）删除文件所在的目录，而与此文件关联的目录项和文件控制块需要随着文件一同删除，同时释放文件关联的内存缓冲区。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件系统-混合索引结构</span>
+</div>
+<div class="exam-stem"><p>设文件索引结点中有 7 个地址项，其中 4 个地址项是直接地址索引，2 个地址项是一级间接地址索引，1 个地址项是二级间接地址索引，每个地址项大小为 4B，若磁盘索引块和磁盘数据块大小均为 256B，则可表示的单个文件最大长度是（）。</p>
+<p>A. 33KB</p>
+<p>B. 519KB</p>
+<p>C. 1057KB</p>
+<p>D. 1651KB</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>每个磁盘索引块和磁盘数据块大小均为 256B，每个磁盘索引块有 256/4=64 个地址项。因此，4 个直接地址索引指向的数据块大小为 4×256B；2 个一级间接索引包含的直接地址索引数为 2×(256/4)，即其指向的数据块大小为 2×(256/4)×256B。1 个二级间接索引所包含的直接地址索引数为 (256/4)×(256/4)，即其所指向的数据块大小为 (256/4)×(256/4)×256B。即 7 个地址项所指向的数据块总大小为 4×256+2×(256/4)×256+(256/4)×(256/4)×256=1082368B=1057KB。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件系统-软链接与硬链接（引用计数）</span>
+</div>
+<div class="exam-stem"><p>设文件 F1 的当前引用计数值为 1，先建立 F1 的符号链接（软链接）文件 F2，再建立 F1 的硬链接文件 F3，然后删除 F1。此时，F2 和 F3 的引用计数值分别是（）。</p>
+<p>A. 0、1</p>
+<p>B. 1、1</p>
+<p>C. 1、2</p>
+<p>D. 2、1</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>符号链接是一个单独的文件，创建时它的引用计数值为 1；建立硬链接时，源文件引用计数值加 1。删除文件时，删除操作对于符号链接是不可见的，这并不影响文件系统，当以后再通过符号链接访问时，发现文件不存在，直接删除符号链接；但对于硬链接则不可以直接删除，引用计数值减 1，若值不为 0，则不能删除此文件，因为还有其他硬链接指向此文件。</p>
+<p>当建立 F2 时，F1 和 F2 的引用计数值都为 1。当再建立 F3 时，F1 和 F3 的引用计数值就都变成了 2。当后来删除 F1 时，F3 的引用计数值为 2-1 = 1，F2 的引用计数值一直不变。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件系统-物理结构（索引结构）</span>
+</div>
+<div class="exam-stem"><p>下列文件物理结构中，适合随机访问且易于文件扩展的是（）。</p>
+<p>A. 连续结构</p>
+<p>B. 索引结构</p>
+<p>C. 链式结构且磁盘块定长</p>
+<p>D. 链式结构且磁盘块变长</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>文件的物理结构包括连续、链式、索引三种，其中链式结构不能实现随机访问，连续结构的文件不易于扩展。因此随机访问且易于扩展是索引结构的特性。</p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">文件系统的基本组成</h4>
+<p>文件系统是操作系统中负责管理持久数据的子系统，说简单点，就是负责把用户的文件存到磁盘硬件中，因为即使计算机断电了，磁盘里的数据并不会丢失，所以可以持久化的保存文件。</p>
+<p>文件系统的基本数据单位是文件，它的目的是对磁盘上的文件进行组织管理，那组织的方式不同，就会形成不同的文件系统。</p>
+<p>Linux 最经典的一句话是：「<strong>一切皆文件</strong>」，不仅普通的文件和目录，就连块设备、管道、socket 等，也都是统一交给文件系统管理的。</p>
+<p>Linux 文件系统会为每个文件分配两个数据结构：<strong>索引节点（<em>index node</em>）和目录项（<em>directory entry</em>）</strong>，它们主要用来记录文件的元信息和目录层次结构。</p>
+<ul>
+<li><p>索引节点，也就是 <em>inode</em>，用来记录文件的元信息，比如 inode 编号、文件大小、访问权限、创建时间、修改时间、<strong>数据在磁盘的位置</strong>等等。索引节点是文件的<strong>唯一</strong>标识，它们之间一一对应，也同样都会被存储在硬盘中，所以<strong>索引节点同样占用磁盘空间</strong>。</p></li>
+<li><p>目录项，也就是 <em>dentry</em>，用来记录文件的名字、<strong>索引节点指针</strong>以及与其他目录项的层级关联关系。多个目录项关联起来，就会形成目录结构，但它与索引节点不同的是，<strong>目录项是由内核维护的一个数据结构，不存放于磁盘，而是缓存在内存</strong>。</p></li>
+</ul>
+<p>由于索引节点唯一标识一个文件，而目录项记录着文件的名，所以目录项和索引节点的关系是多对一，也就是说，一个文件可以有多个别字。比如，硬链接的实现就是多个目录项中的索引节点指向同一个文件。</p>
+<p>注意，目录也是文件，也是用索引节点唯一标识，和普通文件不同的是，普通文件在磁盘里面保存的是文件数据，而目录文件在磁盘里面保存子目录或文件。</p>
+<blockquote>
+<p>目录项和目录是一个东西吗？</p>
+</blockquote>
+<p>虽然名字很相近，但是它们不是一个东西，目录是个文件，持久化存储在磁盘，而目录项是内核一个数据结构，缓存在内存。</p>
+<p>如果查询目录频繁从磁盘读，效率会很低，所以内核会把已经读过的目录用目录项这个数据结构缓存在内存，下次再次读到相同的目录时，只需从内存读就可以，大大提高了文件系统的效率。</p>
+<p>注意，目录项这个数据结构不只是表示目录，也是可以表示文件的。</p>
+<blockquote>
+<p>那文件数据是如何存储在磁盘的呢？</p>
+</blockquote>
+<p>磁盘读写的最小单位是<strong>扇区</strong>，扇区的大小只有 <code>512B</code> 大小，很明显，如果每次读写都以这么小为单位，那这读写的效率会非常低。</p>
+<p>所以，文件系统把多个扇区组成了一个<strong>逻辑块</strong>，每次读写的最小单位就是逻辑块（数据块），Linux 中的逻辑块大小为 <code>4KB</code>，也就是一次性读写 8 个扇区，这将大大提高了磁盘的读写的效率。</p>
+<p>以上就是索引节点、目录项以及文件数据的关系，下面这个图就很好的展示了它们之间的关系：</p>
+<figure>
+<img src="../../media/book/file234.png" alt="示意图" loading="lazy">
+</figure>
+<p>索引节点是存储在硬盘上的数据，那么为了加速文件的访问，通常会把索引节点加载到内存中。</p>
+<p>另外，磁盘进行格式化的时候，会被分成三个存储区域，分别是超级块、索引节点区和数据块区。</p>
+<ul>
+<li><p><em>超级块</em>，用来存储文件系统的详细信息，比如块个数、块大小、空闲块等等。</p></li>
+<li><p><em>索引节点区</em>，用来存储索引节点；</p></li>
+<li><p><em>数据块区</em>，用来存储文件或目录数据；</p></li>
+</ul>
+<p>我们不可能把超级块和索引节点区全部加载到内存，这样内存肯定撑不住，所以只有当需要使用的时候，才将其加载进内存，它们加载进内存的时机是不同的：</p>
+<ul>
+<li><p>超级块：当文件系统挂载时进入内存；</p></li>
+<li><p>索引节点区：当文件被访问时进入内存；</p></li>
+</ul>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">文件的存储</h4>
+<p>文件的数据是要存储在硬盘上面的，数据在磁盘上的存放方式，就像程序在内存中存放的方式那样，有以下两种：</p>
+<ul>
+<li><p>连续空间存放方式</p></li>
+<li><p>非连续空间存放方式</p></li>
+</ul>
+<p>其中，非连续空间存放方式又可以分为「链表方式」和「索引方式」。</p>
+<p>不同的存储方式，有各自的特点，重点是要分析它们的存储效率和读写性能，接下来分别对每种存储方式说一下。</p>
+
+<h4 data-number="7.1.4.1">连续空间存放方式</h4>
+<p>连续空间存放方式顾名思义，<strong>文件存放在磁盘「连续的」物理空间中</strong>。这种模式下，文件的数据都是紧密相连，<strong>读写效率很高</strong>，因为一次磁盘寻道就可以读出整个文件。</p>
+<p>使用连续存放的方式有一个前提，必须先知道一个文件的大小，这样文件系统才会根据文件的大小在磁盘上找到一块连续的空间分配给文件。</p>
+<p>所以，<strong>文件头里需要指定「起始块的位置」和「长度」</strong>，有了这两个信息就可以很好的表示文件存放方式是一块连续的磁盘空间。</p>
+<p>注意，此处说的文件头，就类似于 Linux 的 inode。</p>
+<figure>
+<img src="../../media/book/file238.png" alt="示意图" loading="lazy">
+</figure>
+<p>连续空间存放的方式虽然读写效率高，<strong>但是有「磁盘空间碎片」和「文件长度不易扩展」的缺陷。</strong></p>
+<p>如下图，如果文件 B 被删除，磁盘上就留下一块空缺，这时，如果新来的文件小于其中的一个空缺，我们就可以将其放在相应空缺里。但如果该文件的大小大于所有的空缺，但却小于空缺大小之和，则虽然磁盘上有足够的空缺，但该文件还是不能存放。当然了，我们可以通过将现有文件进行挪动来腾出空间以容纳新的文件，但是这个在磁盘挪动文件是非常耗时，所以这种方式不太现实。</p>
+<figure>
+<img src="../../media/book/file239.png" alt="示意图" loading="lazy">
+</figure>
+<p>另外一个缺陷是文件长度扩展不方便，例如上图中的文件 A 要想扩大一下，需要更多的磁盘空间，唯一的办法就只能是挪动的方式，前面也说了，这种方式效率是非常低的。</p>
+<p>那么有没有更好的方式来解决上面的问题呢？答案当然有，既然连续空间存放的方式不太行，那么我们就改变存放的方式，使用非连续空间存放方式来解决这些缺陷。</p>
+
+
+<h4 data-number="7.1.4.2">非连续空间存放方式</h4>
+<p>非连续空间存放方式分为「链表方式」和「索引方式」。</p>
+<blockquote>
+<p>我们先来看看链表的方式。</p>
+</blockquote>
+<p>链表的方式存放是<strong>离散的，不用连续的</strong>，于是就可以<strong>消除磁盘碎片</strong>，可大大提高磁盘空间的利用率，同时<strong>文件的长度可以动态扩展</strong>。根据实现的方式的不同，链表可分为「<strong>隐式链表</strong>」和「<strong>显式链接</strong>」两种形式。</p>
+<p>文件要以「<strong>隐式链表</strong>」的方式存放的话，<strong>实现的方式是文件头要包含「第一块」和「最后一块」的位置，并且每个数据块里面留出一个指针空间，用来存放下一个数据块的位置</strong>，这样一个数据块连着一个数据块，从链头开是就可以顺着指针找到所有的数据块，所以存放的方式可以是不连续的。</p>
+<figure>
+<img src="../../media/book/file240.png" alt="示意图" loading="lazy">
+</figure>
+<p>隐式链表的存放方式的<strong>缺点在于无法直接访问数据块，只能通过指针顺序访问文件，以及数据块指针消耗了一定的存储空间</strong>。隐式链接分配的<strong>稳定性较差</strong>，系统在运行过程中由于软件或者硬件错误<strong>导致链表中的指针丢失或损坏，会导致文件数据的丢失。</strong></p>
+<p>如果取出每个磁盘块的指针，把它放在内存的一个表中，就可以解决上述隐式链表的两个不足。那么，这种实现方式是「<strong>显式链接</strong>」，它指<strong>把用于链接文件各数据块的指针，显式地存放在内存的一张链接表中</strong>，该表在整个磁盘仅设置一张，<strong>每个表项中存放链接指针，指向下一个数据块号</strong>。</p>
+<p>对于显式链接的工作方式，我们举个例子，文件 A 依次使用了磁盘块 4、7、2、10 和 12 ，文件 B 依次使用了磁盘块 6、3、11 和 14 。利用下图中的表，可以从第 4 块开始，顺着链走到最后，找到文件 A 的全部磁盘块。同样，从第 6 块开始，顺着链走到最后，也能够找出文件 B 的全部磁盘块。最后，这两个链都以一个不属于有效磁盘编号的特殊标记（如 -1 ）结束。内存中的这样一个表格称为<strong>文件分配表（<em>File Allocation Table，FAT</em>）</strong>。</p>
+<figure>
+<img src="../../media/book/file241.png" alt="示意图" loading="lazy">
+</figure>
+<p>由于查找记录的过程是在内存中进行的，因而不仅显著地<strong>提高了检索速度</strong>，而且<strong>大大减少了访问磁盘的次数</strong>。但也正是整个表都存放在内存中的关系，它的主要的缺点是<strong>不适用于大磁盘</strong>。</p>
+<p>比如，对于 200GB 的磁盘和 1KB 大小的块，这张表需要有 2 亿项，每一项对应于这 2 亿个磁盘块中的一个块，每项如果需要 4 个字节，那这张表要占用 800MB 内存，很显然 FAT 方案对于大磁盘而言不太合适。</p>
+<blockquote>
+<p>接下来，我们来看看索引的方式。</p>
+</blockquote>
+<p>链表的方式解决了连续分配的磁盘碎片和文件动态扩展的问题，但是不能有效支持直接访问（FAT除外），索引的方式可以解决这个问题。</p>
+<p>索引的实现是为每个文件创建一个「<strong>索引数据块</strong>」，里面存放的是<strong>指向文件数据块的指针列表</strong>，说白了就像书的目录一样，要找哪个章节的内容，看目录查就可以。</p>
+<p>另外，<strong>文件头需要包含指向「索引数据块」的指针</strong>，这样就可以通过文件头知道索引数据块的位置，再通过索引数据块里的索引信息找到对应的数据块。</p>
+<p>创建文件时，索引块的所有指针都设为空。当首次写入第 i 块时，先从空闲空间中取得一个块，再将其地址写到索引块的第 i 个条目。</p>
+<figure>
+<img src="../../media/book/file242.png" alt="示意图" loading="lazy">
+</figure>
+<p>索引的方式优点在于：</p>
+<ul>
+<li><p>文件的创建、增大、缩小很方便；</p></li>
+<li><p>不会有碎片的问题；</p></li>
+<li><p>支持顺序读写和随机读写；</p></li>
+</ul>
+<p>由于索引数据也是存放在磁盘块的，如果文件很小，明明只需一块就可以存放的下，但还是需要额外分配一块来存放索引数据，所以缺陷之一就是存储索引带来的开销。</p>
+<p>如果文件很大，大到一个索引数据块放不下索引信息，这时又要如何处理大文件的存放呢？我们可以通过组合的方式，来处理大文件的存。</p>
+<p>先来看看链表 + 索引的组合，这种组合称为「<strong>链式索引块</strong>」，它的实现方式是<strong>在索引数据块留出一个存放下一个索引数据块的指针</strong>，于是当一个索引数据块的索引信息用完了，就可以通过指针的方式，找到下一个索引数据块的信息。那这种方式也会出现前面提到的链表方式的问题，万一某个指针损坏了，后面的数据也就会无法读取了。</p>
+<figure>
+<img src="../../media/book/file243.png" alt="示意图" loading="lazy">
+</figure>
+<p>还有另外一种组合方式是索引 + 索引的方式，这种组合称为「<strong>多级索引块</strong>」，实现方式是<strong>通过一个索引块来存放多个索引数据块</strong>，一层套一层索引，像极了俄罗斯套娃是吧。</p>
+<figure>
+<img src="../../media/book/file244.png" alt="示意图" loading="lazy">
+</figure>
+
+
+<h4 data-number="7.1.4.3">Unix 文件的实现方式</h4>
+<p>我们先把前面提到的文件实现方式，做个比较：</p>
+<figure>
+<img src="../../media/book/file245.png" alt="示意图" loading="lazy">
+</figure>
+<p>那早期 Unix 文件系统是组合了前面的文件存放方式的优点，如下图：</p>
+<figure>
+<img src="../../media/book/file246.png" alt="示意图" loading="lazy">
+</figure>
+<p>它是根据文件的大小，存放的方式会有所变化：</p>
+<ul>
+<li><p>如果存放文件所需的数据块小于 10 块，则采用直接查找的方式；</p></li>
+<li><p>如果存放文件所需的数据块超过 10 块，则采用一级间接索引方式；</p></li>
+<li><p>如果前面两种方式都不够存放大文件，则采用二级间接索引方式；</p></li>
+<li><p>如果二级间接索引也不够存放大文件，这采用三级间接索引方式；</p></li>
+</ul>
+<p>那么，文件头（<em>Inode</em>）就需要包含 13 个指针：</p>
+<ul>
+<li><p>10 个指向数据块的指针；</p></li>
+<li><p>第 11 个指向索引块的指针；</p></li>
+<li><p>第 12 个指向二级索引块的指针；</p></li>
+<li><p>第 13 个指向三级索引块的指针；</p></li>
+</ul>
+<p>所以，这种方式能很灵活地支持小文件和大文件的存放：</p>
+<ul>
+<li><p>对于小文件使用直接查找的方式可减少索引数据块的开销；</p></li>
+<li><p>对于大文件则以多级索引的方式来支持，所以大文件在访问数据块时需要大量查询；</p></li>
+</ul>
+<p>这个方案就用在了 Linux Ext 2/3 文件系统里，虽然解决大文件的存储，但是对于大文件的访问，需要大量的查询，效率比较低。</p>
+<p>为了解决这个问题，Ext 4 做了一定的改变，具体怎么解决的，本文就不展开了。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">文件的使用</h4>
+<p>我们从用户角度来看文件的话，就是我们要怎么使用文件？首先，我们得通过系统调用来打开一个文件。</p>
+<figure>
+<img src="../../media/book/file236.png" alt="示意图" loading="lazy">
+</figure>
+<div><pre><code><span>fd <span>=</span> open<span>(</span>name<span>,</span> flag<span>);</span> # 打开文件</span>
+<span><span>...</span></span>
+<span>write<span>(</span>fd<span>,...);</span>         # 写数据</span>
+<span><span>...</span></span>
+<span>close<span>(</span>fd<span>);</span>             # 关闭文件</span></code></pre></div>
+<p>上面简单的代码是读取一个文件的过程：</p>
+<ul>
+<li><p>首先用 <code>open</code> 系统调用打开文件，<code>open</code> 的参数中包含文件的路径名和文件名。</p></li>
+<li><p>使用 <code>write</code> 写数据，其中 <code>write</code> 使用 <code>open</code> 所返回的<strong>文件描述符</strong>，并不使用文件名作为参数。</p></li>
+<li><p>使用完文件后，要用 <code>close</code> 系统调用关闭文件，避免资源的泄露。</p></li>
+</ul>
+<p>我们打开了一个文件后，操作系统会跟踪进程打开的所有文件，所谓的跟踪呢，就是操作系统为每个进程维护一个打开文件表，文件表里的每一项代表「<strong>文件描述符</strong>」，所以说文件描述符是打开文件的标识。</p>
+<figure>
+<img src="../../media/book/file237.png" alt="示意图" loading="lazy">
+</figure>
+<p>操作系统在打开文件表中维护着打开文件的状态和信息：</p>
+<ul>
+<li><p>文件指针：系统跟踪上次读写位置作为当前文件位置指针，这种指针对打开文件的某个进程来说是唯一的；</p></li>
+<li><p>文件打开计数器：文件关闭时，操作系统必须重用其打开文件表条目，否则表内空间不够用。因为多个进程可能打开同一个文件，所以系统在删除打开文件条目之前，必须等待最后一个进程关闭文件，该计数器跟踪打开和关闭的数量，当该计数为 0 时，系统关闭文件，删除该条目；</p></li>
+<li><p>文件磁盘位置：绝大多数文件操作都要求系统修改文件数据，该信息保存在内存中，以免每个操作都从磁盘中读取；</p></li>
+<li><p>访问权限：每个进程打开文件都需要有一个访问模式（创建、只读、读写、添加等），该信息保存在进程的打开文件表中，以便操作系统能允许或拒绝之后的 I/O 请求；</p></li>
+</ul>
+<p>在用户视角里，文件就是一个持久化的数据结构，但操作系统并不会关心你想存在磁盘上的任何的数据结构，操作系统的视角是如何把文件数据和磁盘块对应起来。</p>
+<p>所以，用户和操作系统对文件的读写操作是有差异的，用户习惯以字节的方式读写文件，而操作系统则是以数据块来读写文件，那屏蔽掉这种差异的工作就是文件系统了。</p>
+<p>我们来分别看一下，读文件和写文件的过程：</p>
+<ul>
+<li><p>当用户进程从文件读取 1 个字节大小的数据时，文件系统则需要获取字节所在的数据块，再返回数据块对应的用户进程所需的数据部分。</p></li>
+<li><p>当用户进程把 1 个字节大小的数据写进文件时，文件系统则找到需要写入数据的数据块的位置，然后修改数据块中对应的部分，最后再把数据块写回磁盘。</p></li>
+</ul>
+<p>所以说，<strong>文件系统的基本操作单位是数据块</strong>。</p>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian">
+<div class="panel">
+<h2 class="sec">文件系统基础 · 真实系统实现</h2>
+<nav class="tabbar tabbar-os" role="tablist">
+<button type="button" class="tab on" data-os="linux" role="tab" aria-selected="true">Linux</button>
+<button type="button" class="tab" data-os="windows" role="tab" aria-selected="false">Windows</button>
+<button type="button" class="tab" data-os="harmony" role="tab" aria-selected="false">HarmonyOS</button>
+<button type="button" class="tab" data-os="android" role="tab" aria-selected="false">Android</button>
+<button type="button" class="tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
+</nav>
+<div class="os-board">
+
+
+<div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · ext4 的 inode 与混合索引</h3>
+<p>Linux 用 VFS 抽象文件，具体落到 ext4 时：每个文件（目录也是文件）都有一个内存 <code>struct inode</code>，对应磁盘上的 <code>struct ext4_inode</code>；目录内容由若干 <code>struct ext4_dir_entry_2</code> 组成，每项只存文件名、inode 号与记录长度。经典地址方案把 inode 中的 <code>i_block[15]</code> 用作<strong>混合索引</strong>：前 12 项直接指向数据块，第 13 项为一级间接、第 14 项为二级间接、第 15 项为三级间接。现代 ext4 默认改用 <strong>extent（区段）</strong>树来映射连续块，减少大文件的索引开销。磁盘被划分为多个<strong>块组</strong>，每组自带块位图、inode 位图与 inode 表。</p>
+<pre><code><span class="cm"># 名字、inode 号与链接数</span>
+ls -li file                           <span class="cm"># 第一列 inode 号，第二列硬链接数</span>
+stat file                             <span class="cm"># 元数据：Inode、Links、Size、Blocks、时间</span>
+stat -c '%i %h %s %n' file            <span class="cm"># 只取 inode 号 / 链接数 / 字节数 / 文件名</span>
+<span class="cm"># 空间占用与 extent 映射</span>
+df -h /                               <span class="cm"># 各文件系统总容量 / 已用 / 空闲</span>
+du -sh dir                            <span class="cm"># 目录实际占用的磁盘空间</span>
+filefrag -v file                      <span class="cm"># 查看 extent：逻辑块到物理块的映射</span>
+sudo debugfs -R 'stat &lt;251&gt;' /dev/sda1  <span class="cm"># 直接读磁盘上的 inode 251</span></code></pre>
+<div class="note"><span class="label">对照考点</span><br><code>ls -li</code> 的第二列就是 inode 中的 <code>i_links_count</code>；<code>stat</code> 输出的 <code>Links</code> 与之相同。两者都体现了"文件名与元数据分离、多个名字可指向同一 inode"。</div>
+
+</div><div class="os-pane" data-os="windows" role="tabpanel"><h3 class="sub">Windows · NTFS 的主文件表 MFT</h3>
+<p>NTFS 不做"目录项 + inode"的显式拆分，而是用 <strong>MFT（Master File Table，主文件表）</strong>统一管理：每个文件与目录都占一条约 1 KB 的<strong>文件记录</strong>，记录号相当于 inode 号。文件的属性（<code>$STANDARD_INFORMATION</code>、<code>$FILE_NAME</code>、<code>$DATA</code> 等）以"属性"形式存放：小文件的 <code>$DATA</code> 可直接<strong>常驻</strong>在 MFT 记录内，大文件则以非常驻属性指向外部簇。目录本身也是文件，用 <code>$INDEX_ROOT</code> / <code>$INDEX_ALLOCATION</code> 组成的 B+ 树索引组织目录项，加快按名查找。</p>
+<pre><code><span class="cm">:: CMD：NTFS 链接与卷信息</span>
+mklink /H hard.c target.c      <span class="cm"># 硬链接：多个名字指向同一 MFT 记录</span>
+mklink soft.c target.c         <span class="cm"># 符号链接：文件内容为目标路径</span>
+fsutil hardlink list target.c  <span class="cm"># 列出指向该文件记录的所有名字</span>
+fsutil fsinfo ntfsinfo C:      <span class="cm"># 查看 MFT 区、每簇扇区数等卷参数</span>
+dir /AL                        <span class="cm"># 列出带重解析点（符号链接）的项</span>
+<span class="cm">:: PowerShell：查看链接属性</span>
+Get-Item target.c | Select-Object FullName,Length,LinkType,Target</code></pre>
+<div class="trap"><span class="label">易错点</span><br>NTFS 的硬链接仍然只能在同一卷内创建；<code>mklink /H</code> 产生的是同一文件记录的多个名字，而 <code>mklink soft.c target.c</code> 生成的是独立文件记录，删除 target 后符号链接失效。</div>
+
+</div><div class="os-pane" data-os="harmony" role="tabpanel"><h3 class="sub">HarmonyOS · HDF 与 FAT/exFAT 上的文件抽象</h3>
+<p>OpenHarmony <strong>标准系统</strong>基于 Linux 内核，VFS、<code>inode</code> 与 <code>open</code>/<code>close</code>/<code>read</code>/<code>write</code> 语义与 Linux 一致，可使用 ext4、f2fs 等文件系统；存储设备由 <strong>HDF（Hardware Driver Foundation，硬件驱动框架）</strong>统一抽象，块设备驱动经 HDF 对接上层文件系统，屏蔽不同控制器的差异。<strong>轻量系统</strong>（LiteOS-M 类）面向资源受限设备，常用 FAT 文件系统（FatFs），其目录项与 FAT 表共同完成"名字 → 起始簇号"的定位：目录项记录文件名、属性、起始簇号与大小，FAT 表用显式链接串起后续簇。</p>
+<div class="note"><span class="label">小结</span><br>同一个"文件名 → 元数据 → 数据块"模型，Linux 落在 inode + ext4，Windows 落在 MFT 文件记录 + NTFS，鸿蒙轻量设备落在 FAT 目录项 + FAT 表；名称不同，考纲原理相通。</div>
+
+</div><div class="os-pane" data-os="android" role="tabpanel"><h3 class="sub">Android · ext4/f2fs 与 FUSE 模拟外置存储</h3>
+<p>Android 跑在 Linux 内核之上，<code>/system</code>、<code>/vendor</code>、<code>/data</code> 等分区通常使用 ext4 或 f2fs（较新设备多为 f2fs），因此"inode + extent + 位图"这套底层机制在 Android 上并未改变。每个应用安装时被分配独立的 Linux UID，其私有目录靠 UID 与 SELinux 隔离，本质仍是"文件名 → inode → 数据块"的映射。用户可见的外置存储并非直接暴露底层 FAT 卡：Android 11 起用 <strong>FUSE</strong> 守护进程（sdcardd）取代旧的 <strong>sdcardfs</strong>，在内核 FUSE 文件系统之上把内部存储模拟成统一的 <code>/sdcard</code> 视图，同时完成 UID/GID 与权限映射，并按应用身份过滤可见目录。敏感数据采用 <strong>FBE（File-Based Encryption，文件级加密）</strong>：每个文件或目录使用独立密钥，设备加密（DE）区开机后即可访问，凭据加密（CE）区需用户解锁后才可用，既支持"直接启动"，又实现按文件粒度的保护。</p>
+
+</div><div class="os-pane" data-os="macos" role="tabpanel"><h3 class="sub">macOS · HFS+ 目录 B 树与 APFS 克隆</h3>
+<p>macOS 的 XNU 内核通过 VFS 统一文件视图，现代系统默认使用 <strong>APFS（Apple File System）</strong>，老版本使用 <strong>HFS+</strong>。HFS+ 用 catalog B 树保存"文件名/目录 → 文件 ID"的映射，文件 ID 的角色类似 inode；分配文件（allocation file）则用位图标记空闲块。APFS 改为 64 位 inode 号、写时复制元数据与<strong>克隆文件</strong>：复制文件先只增加引用，只有某一方修改时才写入新块。APFS 的容器把多个卷放进同一空间池，各卷共享空闲空间，每个卷仍维护自己的元数据树。macOS 对硬链接与符号链接的支持与 Unix 一致，但不允许普通用户为目录建硬链接：在 HFS+ 时代，Time Machine 由系统自己用目录硬链接实现备份；在 APFS 上则改用只读<strong>快照（snapshot）</strong>，避免用户自建目录硬链接带来的环问题。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="pager"><a href="../ch3-2/index.html"><span class="d">← 上一知识点</span><span class="t">虚拟内存管理</span></a><a class="nx" href="../ch4-2/index.html"><span class="d">下一知识点 →</span><span class="t">目录</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · 文件系统基础</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>

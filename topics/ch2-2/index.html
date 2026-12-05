@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU 调度与上下文切换 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item on" href="../ch2-2/index.html" aria-current="true"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第2章 进程管理</span><span class="sep">/</span><span class="cur">CPU 调度与上下文切换</span></div>
+<span class="eyebrow">第2章 · 进程管理</span>
+<h1>CPU 调度与上下文切换</h1>
+<p class="lead">调度层次、评价指标、经典调度算法与切换机制</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <h4 class="sub-title">调度层次</h4>
+  <ul>
+    <li><strong>高级调度（作业调度）</strong>：从外存后备队列选作业调入内存，建立进程。频率低。</li>
+    <li><strong>中级调度（内存调度）</strong>：在内存与外存对换区之间调入/调出进程（挂起与激活）。</li>
+    <li><strong>低级调度（进程调度）</strong>：从就绪队列选进程分配 CPU，频率最高。</li>
+  </ul>
+
+  <h4 class="sub-title">调度时机与方式</h4>
+  <ul>
+    <li>时机：进程正常结束或异常退出、进程阻塞、时间片到、中断返回、新进程进入就绪队列等。</li>
+    <li>非抢占式：一旦占用 CPU 就运行到结束或主动阻塞。</li>
+    <li>抢占式：可被更高优先级/时间片机制打断，适合分时与实时系统。</li>
+  </ul>
+
+  <h4 class="sub-title">调度评价指标</h4>
+  <ul>
+    <li><strong>周转时间</strong> = 完成时间 − 提交时间。</li>
+    <li><strong>带权周转时间</strong> = 周转时间 / 实际服务时间，值越大越不利。</li>
+    <li><strong>等待时间</strong>：在就绪队列中等待的总时间。</li>
+    <li><strong>响应时间</strong>：从提交到首次产生响应的时间；另有关心 CPU 利用率、吞吐量。</li>
+  </ul>
+
+  <h4 class="sub-title">典型调度算法</h4>
+  <div class="algo-grid">
+    <div class="algo">
+      <h5>FCFS 先来先服务<span class="tag">非抢占</span></h5>
+      <p>按到达先后排队执行。利于长作业和 CPU 繁忙型任务；短作业排在后面时平均等待时间长。</p>
+    </div>
+    <div class="algo">
+      <h5>SJF 短作业优先<span class="tag">非抢占</span></h5>
+      <p>选估计服务时间最短的作业；平均等待时间最短。缺点是长作业可能饥饿；抢占版为 SRTN（最短剩余时间优先）。</p>
+    </div>
+    <div class="algo">
+      <h5>RR 时间片轮转<span class="tag">抢占</span></h5>
+      <p>就绪队列按时间片轮流执行，时间片到即换下一个。公平、响应快；时间片过大退化为 FCFS，过小则切换开销大。</p>
+    </div>
+    <div class="algo">
+      <h5>优先级调度<span class="tag">可抢占/非抢占</span></h5>
+      <p>按优先级高低调度；分静态优先级与动态优先级。低优先级可能饥饿，可通过老化（等待越久优先级越高）缓解。</p>
+    </div>
+    <div class="algo">
+      <h5>HRRN 高响应比优先<span class="tag">非抢占</span></h5>
+      <p>响应比 =（等待时间 + 服务时间）/ 服务时间。兼顾长短作业：等待越久响应比越高，不会饥饿。</p>
+    </div>
+    <div class="algo">
+      <h5>多级反馈队列 MLFQ<span class="tag">抢占</span></h5>
+      <p>设多个优先级递减、时间片递增的队列；新进程入最高优先级队列，时间片用完逐级下降。兼顾短作业、长作业与交互响应。</p>
+    </div>
+  </div>
+
+  <h4 class="sub-title">上下文切换</h4>
+  <p>从一个进程切换到另一个进程时，先把当前 CPU 现场（程序计数器、寄存器等）保存到其 PCB，再装入目标进程的现场。切换本身是纯开销，不产生用户工作。</p>
+
+  <h4 class="sub-title">补充 · 闲逛进程与线程调度</h4>
+  <ul>
+    <li><strong>闲逛进程（idle 进程）</strong>：当就绪队列为空时被调度运行，通常执行低优先级指令（如 <code>hlt</code>）使 CPU 空闲并进入低功耗状态；一旦有进程就绪，立即被抢占让出 CPU。它优先级最低、不参与普通调度竞争。</li>
+    <li><strong>内核级线程与用户级线程的调度</strong>：用户级线程由线程库在用户态调度，内核不可见，内核只能调度其所属的进程；内核级线程由内核直接参与调度，是真正占用 CPU 并被调度的实体，也是多核并行的基础。多对多模型中，用户级线程被复用到若干内核级线程上，由线程库与内核协同完成两级调度。</li>
+  </ul>
+  <h4 class="sub-title">补充 · 多处理机调度</h4>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>要点</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><strong>调度目标</strong></td><td>负载均衡（各 CPU 工作量相当）、affinity 亲和性（进程尽量固定在某 CPU 上运行以提高 Cache 命中率）、吞吐率与响应时间兼顾。</td></tr>
+        <tr><td><strong>常见方案</strong></td><td>① 单队列多处理机调度（所有 CPU 共享一个就绪队列，自动均衡但可扩展性差）；② 多队列多处理机调度（每个 CPU 独立就绪队列，需工作窃取/负载平衡）；③ 对称多处理 SMP 中各处理机地位平等。</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 一图解构</h2>
+
+<figure>
+<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三级调度层次示意图">
+  <defs>
+    <marker id="c3sch" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+    <marker id="c3schr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C25450"/></marker>
+  </defs>
+  <rect width="860" height="300" fill="#fff"/>
+  <text x="430" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">三级调度：作业进内存、进程上 CPU、挂起对换</text>
+
+  <rect x="34" y="92" width="160" height="60" rx="10" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/>
+  <text x="114" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="#A96A17">后备队列（外存）</text>
+  <text x="114" y="138" text-anchor="middle" font-size="11.5" fill="#7A8699">等待调度的作业</text>
+
+  <rect x="300" y="92" width="180" height="60" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="390" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16467A">就绪队列（内存）</text>
+  <text x="390" y="138" text-anchor="middle" font-size="11.5" fill="#7A8699">已具备运行条件</text>
+
+  <rect x="600" y="92" width="120" height="60" rx="10" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="2"/>
+  <text x="660" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="#2E6E43">CPU 执行</text>
+
+  <path d="M194 122 L298 122" stroke="#1F5C99" stroke-width="2" marker-end="url(#c3sch)" fill="none"/>
+  <text x="246" y="110" text-anchor="middle" font-size="11" fill="#1F5C99">高级调度（作业调度）</text>
+  <path d="M480 122 L598 122" stroke="#1F5C99" stroke-width="2" marker-end="url(#c3sch)" fill="none"/>
+  <text x="539" y="110" text-anchor="middle" font-size="11" fill="#1F5C99">低级调度</text>
+
+  <rect x="300" y="220" width="180" height="54" rx="10" fill="#FBEFEF" stroke="#C25450" stroke-width="2"/>
+  <text x="390" y="241" text-anchor="middle" font-size="12.5" font-weight="700" fill="#C25450">挂起队列（外存对换区）</text>
+  <text x="390" y="261" text-anchor="middle" font-size="11.5" fill="#7A8699">暂不运行的进程映像</text>
+  <path d="M340 220 L340 154" stroke="#C25450" stroke-width="2" marker-end="url(#c3schr)" fill="none"/>
+  <path d="M440 154 L440 220" stroke="#C25450" stroke-width="2" marker-end="url(#c3schr)" fill="none"/>
+  <text x="326" y="186" text-anchor="end" font-size="11" fill="#C25450">激活</text>
+  <text x="454" y="186" font-size="11" fill="#C25450">挂起</text>
+  <text x="600" y="200" font-size="11.5" fill="#7A8699">中级调度：在内存与外存之间换入换出</text>
+
+  <text x="430" y="292" text-anchor="middle" font-size="12" fill="#7A8699">频率：高级调度最低，中级调度居中，低级调度最高（毫秒级）</text>
+</svg>
+<figcaption>高级调度决定谁进内存，低级调度决定谁上 CPU，中级调度负责挂起与激活</figcaption>
+</figure>
+
+<div class="def">
+  <div class="label">四个评价指标</div>
+  <strong>周转时间</strong> = 完成时刻 − 提交时刻；<strong>带权周转时间</strong> = 周转时间 ÷ 服务时间；<strong>等待时间</strong> = 在就绪队列中等待的总时长；<strong>响应时间</strong> = 从提交到首次产生响应。此外还关心 CPU 利用率与吞吐量。
+</div>
+<div class="note">
+  <span class="label">提示</span><br>
+  带权周转时间必然 ≥ 1，越接近 1 越好；它消除了作业长短差异，比单纯比较周转时间更能体现"短作业被长作业拖累"的程度。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">典型调度算法 · 甘特图对比</h2>
+<p>同一组作业 <code>P1(到达 0, 服务 6)</code>、<code>P2(到达 1, 服务 3)</code>、<code>P3(到达 2, 服务 1)</code>，时间片 <code>q=2</code>。三种算法的时间线如下：</p>
+
+<figure>
+<svg viewBox="0 0 860 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FCFS SJF RR 调度甘特图对比">
+  <rect width="860" height="330" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">同一组作业在三种算法下的甘特图</text>
+
+  <!-- 时间轴 -->
+  <g stroke="#E2E7EE" stroke-width="1">
+    <path d="M140 56 L140 288"/><path d="M208 56 L208 288"/><path d="M276 56 L276 288"/>
+    <path d="M344 56 L344 288"/><path d="M412 56 L412 288"/><path d="M480 56 L480 288"/>
+    <path d="M548 56 L548 288"/><path d="M616 56 L616 288"/><path d="M684 56 L684 288"/>
+    <path d="M752 56 L752 288"/><path d="M820 56 L820 288"/>
+  </g>
+  <g font-size="11" fill="#7A8699" text-anchor="middle">
+    <text x="140" y="48">0</text><text x="208" y="48">1</text><text x="276" y="48">2</text>
+    <text x="344" y="48">3</text><text x="412" y="48">4</text><text x="480" y="48">5</text>
+    <text x="548" y="48">6</text><text x="616" y="48">7</text><text x="684" y="48">8</text>
+    <text x="752" y="48">9</text><text x="820" y="48">10</text>
+  </g>
+
+  <g font-size="13" font-weight="700" fill="#4A5568">
+    <text x="34" y="90">FCFS</text><text x="34" y="170">SJF</text><text x="34" y="250">RR q=2</text>
+  </g>
+  <g font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">
+    <!-- FCFS: P1 0-6, P2 6-9, P3 9-10 -->
+    <rect x="140" y="64" width="408" height="44" rx="4" fill="#1F5C99"/><text x="344" y="92">P1</text>
+    <rect x="548" y="64" width="204" height="44" rx="4" fill="#3E8E5A"/><text x="650" y="92">P2</text>
+    <rect x="752" y="64" width="68" height="44" rx="4" fill="#E8A33D"/><text x="786" y="92">P3</text>
+    <!-- SJF: P1 0-6, P3 6-7, P2 7-10 -->
+    <rect x="140" y="144" width="408" height="44" rx="4" fill="#1F5C99"/><text x="344" y="172">P1</text>
+    <rect x="548" y="144" width="68" height="44" rx="4" fill="#E8A33D"/><text x="582" y="172">P3</text>
+    <rect x="616" y="144" width="204" height="44" rx="4" fill="#3E8E5A"/><text x="718" y="172">P2</text>
+    <!-- RR: P1 0-2, P2 2-4, P3 4-5, P1 5-7, P2 7-8, P1 8-10 -->
+    <rect x="140" y="224" width="136" height="44" rx="4" fill="#1F5C99"/><text x="208" y="252">P1</text>
+    <rect x="276" y="224" width="136" height="44" rx="4" fill="#3E8E5A"/><text x="344" y="252">P2</text>
+    <rect x="412" y="224" width="68" height="44" rx="4" fill="#E8A33D"/><text x="446" y="252">P3</text>
+    <rect x="480" y="224" width="136" height="44" rx="4" fill="#1F5C99"/><text x="548" y="252">P1</text>
+    <rect x="616" y="224" width="68" height="44" rx="4" fill="#3E8E5A"/><text x="650" y="252">P2</text>
+    <rect x="684" y="224" width="136" height="44" rx="4" fill="#1F5C99"/><text x="752" y="252">P1</text>
+  </g>
+  <g font-size="11.5" fill="#C25450" text-anchor="end">
+    <text x="820" y="120">平均等待 ≈ 4.00</text>
+    <text x="820" y="200">平均等待 ≈ 3.33</text>
+    <text x="820" y="280">平均等待 ≈ 3.33</text>
+  </g>
+  <text x="430" y="310" text-anchor="middle" font-size="11.5" fill="#7A8699">SJF 让短作业 P3 提前完成；RR 通过时间片轮转让各作业交替推进、响应更快</text>
+</svg>
+<figcaption>FCFS 按到达顺序；SJF 优先短作业；RR 把 CPU 时间切成时间片轮流分配</figcaption>
+</figure>
+
+<figure>
+<svg viewBox="0 0 860 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="多级反馈队列调度示意图">
+  <defs>
+    <marker id="c3mlfq" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C25450"/></marker>
+    <marker id="c3mlfqu" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#3E8E5A"/></marker>
+  </defs>
+  <rect width="860" height="310" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">多级反馈队列 MLFQ：优先级递减，时间片递增</text>
+
+  <g font-size="12" font-weight="700" fill="#4A5568">
+    <text x="40" y="76">Q1 高优先级</text><text x="40" y="128">Q2</text><text x="40" y="180">Q3</text><text x="40" y="232">Q4 低优先级</text>
+  </g>
+  <g>
+    <rect x="180" y="58" width="380" height="34" rx="7" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+    <text x="370" y="80" text-anchor="middle" font-size="12" fill="#16467A">新进程入队 · 时间片 2ms</text>
+    <rect x="180" y="110" width="380" height="34" rx="7" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+    <text x="370" y="132" text-anchor="middle" font-size="12" fill="#16467A">时间片 4ms</text>
+    <rect x="180" y="162" width="380" height="34" rx="7" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/>
+    <text x="370" y="184" text-anchor="middle" font-size="12" fill="#A96A17">时间片 8ms</text>
+    <rect x="180" y="214" width="380" height="34" rx="7" fill="#FBEFEF" stroke="#C25450" stroke-width="2"/>
+    <text x="370" y="236" text-anchor="middle" font-size="12" fill="#C25450">时间片用完按 FCFS 运行</text>
+  </g>
+  <g stroke="#C25450" stroke-width="2" marker-end="url(#c3mlfq)" fill="none">
+    <path d="M300 94 L300 108"/><path d="M300 146 L300 160"/><path d="M300 198 L300 212"/>
+  </g>
+  <text x="312" y="106" font-size="11" fill="#C25450">片用完降级</text>
+  <text x="312" y="158" font-size="11" fill="#C25450">片用完降级</text>
+  <text x="312" y="210" font-size="11" fill="#C25450">片用完降级</text>
+
+  <path d="M580 75 L676 75" stroke="#3E8E5A" stroke-width="2" marker-end="url(#c3mlfqu)" fill="none"/>
+  <path d="M676 130 L676 96" stroke="#3E8E5A" stroke-width="2" marker-end="url(#c3mlfqu)" fill="none"/>
+  <rect x="682" y="58" width="140" height="190" rx="10" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="2"/>
+  <text x="752" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#2E6E43">CPU</text>
+  <text x="752" y="120" text-anchor="middle" font-size="11" fill="#4A5568">总是先服务</text>
+  <text x="752" y="140" text-anchor="middle" font-size="11" fill="#4A5568">最高级非空队列</text>
+  <text x="752" y="174" text-anchor="middle" font-size="11.5" fill="#3E8E5A">I/O 阻塞后</text>
+  <text x="752" y="194" text-anchor="middle" font-size="11.5" fill="#3E8E5A">可提升回上级</text>
+  <text x="752" y="222" text-anchor="middle" font-size="11" fill="#7A8699">照顾交互任务</text>
+
+  <text x="430" y="290" text-anchor="middle" font-size="12" fill="#7A8699">短作业在高优先级队列快速完成；长作业逐级下沉；交互任务因 I/O 频繁而被提升，响应好</text>
+</svg>
+<figcaption>多级反馈队列用"降级 + 提升"动态区分短作业、长作业与交互式作业</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>算法</th><th>是否抢占</th><th>核心优点</th><th>主要缺点</th></tr></thead>
+<tbody>
+<tr><td><strong>FCFS</strong></td><td>非抢占</td><td>公平简单、利于长作业</td><td>短作业等待久，平均等待长</td></tr>
+<tr><td><strong>SJF / SRTN</strong></td><td>非抢占 / 抢占</td><td>平均等待时间最短</td><td>需预知服务时间，长作业易饥饿</td></tr>
+<tr><td><strong>RR</strong></td><td>抢占</td><td>响应快、公平</td><td>片过大退化为 FCFS，过小切换频繁</td></tr>
+<tr><td><strong>优先级</strong></td><td>可抢占 / 非抢占</td><td>区分轻重缓急</td><td>低优先级饥饿，可用老化缓解</td></tr>
+<tr><td><strong>HRRN</strong></td><td>非抢占</td><td>响应比随等待增长，兼顾长短</td><td>每次调度需计算响应比，开销较大</td></tr>
+<tr><td><strong>MLFQ</strong></td><td>抢占</td><td>综合性能最好，自适应</td><td>参数多、实现复杂</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">上下文切换 · 小结与易错点</h2>
+<ol class="steps">
+  <li>保存当前进程的 CPU 现场（程序计数器、寄存器等）到其 PCB。</li>
+  <li>更新该进程的 PCB 状态（如由执行态改为就绪态或阻塞态）。</li>
+  <li>调度程序从就绪队列选中下一个进程，更新其状态为执行态。</li>
+  <li>从新进程 PCB 恢复寄存器与地址空间，装入程序计数器开始执行。</li>
+</ol>
+<div class="warn">
+  <span class="label">注意</span><br>
+  上下文切换本身是<strong>纯开销</strong>：切换期间 CPU 不执行任何用户工作。因此时间片过小、线程过多都会因频繁切换而降低系统有效吞吐。
+</div>
+<div class="trap">
+  <span class="label">易错点</span><br>
+  ① HRRN 是<strong>非抢占式</strong>算法，不能因为"响应比动态变化"就误判为抢占。<br>
+  ② "SJF 平均等待最短"是在<strong>所有作业同时到达</strong>的前提下才严格成立；作业陆续到达时抢占版 SRTN 更优。<br>
+  ③ 高响应比 = (等待时间 + 服务时间) ÷ 服务时间，等待越久响应比越高，所以 HRRN 不会饥饿。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27803" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》3.2 调度算法</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27803" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27803</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/6_CPU_Scheduling.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 6 章 CPU 调度</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/6_CPU_Scheduling.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/6_CPU_Scheduling.html</a><p class="ref-d">FCFS、SJF、优先级、轮转、多级队列等算法的完整对比，含调度准则（周转时间、等待时间、响应比）的定义。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf" target="_blank" rel="noopener">OSTEP · 第 7 章 Scheduling: Introduction</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf</a><p class="ref-d">用「周转时间 / 响应时间」两条指标推导 SJF、STCF、RR 的取舍，推导过程清晰，适合理解为什么没有完美算法。</p></li><li class="ref-item"><a class="ref-t" href="https://os.aimersociety.com/cpu-scheduling.html" target="_blank" rel="noopener">OS Algorithms · CPU 调度交互模拟</a><a class="ref-u" href="https://os.aimersociety.com/cpu-scheduling.html" target="_blank" rel="noopener">https://os.aimersociety.com/cpu-scheduling.html</a><p class="ref-d">在浏览器里输入进程到达时间与服务时间，实时对比 FCFS / SJF / RR 的甘特图与平均周转时间，无需登录。</p></li><li class="ref-item"><a class="ref-t" href="http://williamstallings.com/OS-Animation/Animations.html" target="_blank" rel="noopener">Stallings 操作系统教材配套动画</a><a class="ref-u" href="http://williamstallings.com/OS-Animation/Animations.html" target="_blank" rel="noopener">http://williamstallings.com/OS-Animation/Animations.html</a><p class="ref-d">《Operating Systems》教材的官方动画集合，含进程调度、多级反馈队列等的分步演示。</p></li><li class="ref-item"><a class="ref-t" href="https://cpudemo.azurewebsites.net/#/simulator" target="_blank" rel="noopener">面向教学的图形化操作系统模拟器</a><a class="ref-u" href="https://cpudemo.azurewebsites.net/#/simulator" target="_blank" rel="noopener">https://cpudemo.azurewebsites.net/#/simulator</a><p class="ref-d">可交互地拖动时间轴观察进程状态与调度过程，配套教学论文，用于直观理解上下文切换。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch2-2.js">
+<div class="panel viz-panel">
+  <h2 class="sec">进程调度 · 交互式动画演示</h2>
+  <p class="viz-intro">一个 CPU 同一时刻只能运行一个进程，就绪队列里却可能有多个。调度策略决定派发时谁离开队列。这里对同一组进程分别使用 <strong>FCFS、SJF、Round Robin</strong>，逐步观察队列、CPU 与甘特图的变化，并直接比较等待时间与周转时间。</p>
+
+  <!-- 算法选择 -->
+  <div class="viz-toolbar">
+    <div class="algo-tabs" role="tablist">
+      <button type="button" class="algo-tab on" data-algo="fcfs">FCFS 先来先服务</button>
+      <button type="button" class="algo-tab" data-algo="sjf">SJF 短作业优先</button>
+      <button type="button" class="algo-tab" data-algo="rr">Round Robin 时间片轮转</button>
+    </div>
+    <div class="quantum-ctrl" id="quantumCtrl" hidden>
+      <label for="quantum">时间片 = <b id="quantumVal">2</b></label>
+      <input type="range" id="quantum" min="1" max="4" value="2">
+    </div>
+  </div>
+
+  <!-- 固定输入 -->
+  <div class="viz-inputs">
+    <div class="viz-inputs-head"><span class="ic">⚙</span> 进程输入（固定示例）</div>
+    <div class="proc-inputs" id="procInputs">
+      <div class="pi-row"><span class="pi-name">P1</span><span>到达 <b>0</b></span><span>burst <b>5</b></span></div>
+      <div class="pi-row"><span class="pi-name">P2</span><span>到达 <b>1</b></span><span>burst <b>3</b></span></div>
+      <div class="pi-row"><span class="pi-name">P3</span><span>到达 <b>2</b></span><span>burst <b>1</b></span></div>
+      <div class="pi-row"><span class="pi-name">P4</span><span>到达 <b>3</b></span><span>burst <b>2</b></span></div>
+    </div>
+    <div class="viz-note">长任务先到，三个短任务随后到达 —— 便于观察不同策略下的"护航效应"与公平性差异。单 CPU、CPU 密集型、已知 burst、零切换开销。</div>
+  </div>
+
+  <!-- 主舞台 -->
+  <div class="viz-stage">
+    <div class="stage-head">
+      <span class="policy-name" id="policyName">Policy: First-Come First-Served</span>
+      <span class="clock">t = <b id="clock">0</b></span>
+    </div>
+
+    <div class="stage-grid">
+      <!-- 进程卡片 -->
+      <div class="stage-col procs-col">
+        <div class="col-title">进程 Processes</div>
+        <div id="procCards" class="proc-cards"></div>
+      </div>
+      <!-- 就绪队列 -->
+      <div class="stage-col queue-col">
+        <div class="col-title">就绪队列 Ready Queue</div>
+        <div id="readyQueue" class="ready-queue"><span class="empty-hint">空</span></div>
+      </div>
+      <!-- CPU -->
+      <div class="stage-col cpu-col">
+        <div class="col-title">CPU</div>
+        <div class="cpu-box" id="cpuBox"><span class="cpu-idle">Idle</span></div>
+        <div class="slice-wrap" id="sliceWrap" hidden><div class="slice-fill" id="sliceFill"></div></div>
+      </div>
+    </div>
+
+    <!-- 甘特图 -->
+    <div class="gantt-area">
+      <div class="col-title">甘特图 Gantt Chart</div>
+      <div class="gantt-scroll"><div id="gantt" class="gantt"></div></div>
+      <div class="gantt-axis" id="ganttAxis"></div>
+    </div>
+  </div>
+
+  <!-- 播放控制 -->
+  <div class="viz-controls">
+    <span class="step-info">步骤 <b id="stepCur">1</b> / <b id="stepTotal">1</b></span>
+    <button type="button" class="ctrl-btn" id="btnReset" title="重置">⟲</button>
+    <button type="button" class="ctrl-btn" id="btnPrev" title="上一步">◀</button>
+    <button type="button" class="ctrl-btn play" id="btnPlay" title="播放/暂停">▶</button>
+    <button type="button" class="ctrl-btn" id="btnNext" title="下一步">▶|</button>
+    <div class="speed-ctrl">
+      <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+      <button type="button" class="speed-btn on" data-speed="1">1×</button>
+      <button type="button" class="speed-btn" data-speed="2">2×</button>
+    </div>
+    <span class="time-info"><b id="timeCur">0</b> / <b id="timeTotal">0</b></span>
+  </div>
+
+  <!-- 结果统计 -->
+  <div class="viz-stats">
+    <div class="stats-title">本步状态说明</div>
+    <div class="step-desc" id="stepDesc">点击播放或下一步开始演示。</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>进程</th><th>到达</th><th>burst</th><th>完成</th><th>周转时间</th><th>等待时间</th></tr></thead>
+        <tbody id="statBody"></tbody>
+        <tfoot id="statFoot"></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- 策略比较 -->
+  <div class="compare-area">
+    <div class="stats-title">三种策略对比（本输入）</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>调度策略</th><th>平均等待</th><th>平均周转</th><th>甘特图</th></tr></thead>
+        <tbody>
+          <tr><td><strong>FCFS</strong></td><td>4.00</td><td>6.75</td><td><code>P1[0,5] P2[5,8] P3[8,9] P4[9,11]</code></td></tr>
+          <tr><td><strong>SJF</strong>（非抢占）</td><td>3.25</td><td>6.00</td><td><code>P1[0,5] P3[5,6] P4[6,8] P2[8,11]</code></td></tr>
+          <tr><td><strong>Round Robin</strong>（片长 2）</td><td>4.50</td><td>7.25</td><td><code>P1[0,2] P2[2,4] P3[4,5] P1[5,7] P4[7,9] P2[9,10] P1[10,11]</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="compare-note">
+      <div class="cn ok"><b>SJF</b> 在本例平均值最好：作业几乎同时可用且长度已知时，非抢占的短到长顺序可最小化平均等待。但需预知 burst，长任务可能饥饿。</div>
+      <div class="cn"><b>Round Robin</b> 平均值最差，却让就绪任务轮流获得服务（本例 t=7 时四个进程都已首次上 CPU），交互系统重视首次响应与公平性。</div>
+      <div class="cn"><b>FCFS</b> 按到达顺序公平，但长 burst 会挡住后面的短任务，产生"护航效应"（P3 只做 1 单位工作却等待 6 单位）。</div>
+    </div>
+  </div>
+
+  <!-- 算法伪代码 -->
+  <div class="code-area">
+    <div class="stats-title">调度算法伪代码（当前策略：<span id="codeAlgoName">FCFS</span>）</div>
+    <pre><code id="algoCode"></code></pre>
+  </div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 13 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：处理机调度算法</span>
+</div>
+<div class="exam-stem"><p>下列与进程调度有关的因素中，在设计多级反馈队列调度算法时需要考虑的是（ ）。</p>
+<p>Ⅰ. 就绪队列的数量</p>
+<p>Ⅱ. 就绪队列的优先级</p>
+<p>Ⅲ. 各就绪队列的调度算法</p>
+<p>Ⅳ. 进程在就绪队列间的迁移条件</p>
+<p>A. 仅Ⅰ、Ⅱ</p>
+<p>B. 仅Ⅲ、Ⅳ</p>
+<p>C. 仅Ⅱ、Ⅲ、Ⅳ</p>
+<p>D. Ⅰ、Ⅱ、Ⅲ和Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>多级反馈队列 调度算法需要综合考虑优先级数量、优先级之间的转换规则等，就绪队列的 数量会影响长进程的最终完成时间，I 正确；就绪队列的优先级会影响进程执行的顺序，II 正确；各就绪队列的调度算法会影响各队列中进程的调度顺序，m 正确；进程在就绪队列 中的迁移条件会影响各进程在各队列中的执行时间，IV 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：处理机调度算法</span>
+</div>
+<div class="exam-stem"><p>系统采用二级反馈队列调度算法进行进程调度。就绪队列 Q1 采用时间片轮转调度算法，时间片为 10ms；就绪队列 Q2 采用短进程优先调度算法；系统优先调度 Q1 队列中的进程，当 Q1 为空时系统才会调度 Q2 中的进程；新创建的进程首先进入 Q1;Q1 中的进程执行一个时间片后，若未结束，则转入 Q2。若当前 Q1，Q2 为空，系统依次创建进程 P1，P2 后即开始进程调度，P1,P2 需要的 CPU 时间分别为 30ms 和 20ms，则进程 P1，P2 在系统中的平均等待时间为（ ）。</p>
+<p>A. 25ms</p>
+<p>B. 20ms</p>
+<p>C. 15ms</p>
+<p>D. 10ms</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>参考 多级反馈队列。进程 P1、P2 依次创建后进入队列 Q1，根据时间片调度算法的规则，进程 P1、P2 将依次被分配 10ms 的 CPU 时间，两个进程分别执行完一个时间片后都会被转入队列 Q2，就绪队列 Q2 采用短进程优先调度算法，此时 P1 还需要 20ms 的 CPU 时间，P2 还需要 10ms 的 CPU 时间，所以 P2 会被优先调度执行，10ms 后进程 P2 执行完成，之后 P1 再调度执行，再过 20ms 后 P1 也执行完成。平均等待时间 = (P1 等待时间 + P2 等待时间) / 2 = (20 + 10) / 2 = 15。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：处理机调度算法</span>
+</div>
+<div class="exam-stem"><p>某系统采用基于优先权的非抢占式进程调度策略，完成一次进程调度和进程切换的系统时间开销为 1us。在 T 时刻就绪队列中有 3 个进程 P1、P2 和 P3，其在就绪队列中的等待时间、需要的 CPU 时间和优先权如下表所示。若优先权值大的进程优先获得 CPU，从 T 时刻起系统开始进程调度，则系统的平均周转时间为（）。</p>
+<div class="table-wrap"><table><thead><tr>
+<th>进程</th><th>等待时间</th><th>需要的 CPU 时间</th><th>优先级</th>
+</tr></thead><tbody>
+<tr><td>P1</td><td>30us</td><td>12us</td><td>10</td></tr>
+<tr><td>P2</td><td>15us</td><td>24us</td><td>30</td></tr>
+<tr><td>P3</td><td>18us</td><td>36us</td><td>20</td></tr>
+</tbody></table></div>
+<p>A. 54us</p>
+<p>B. 73us</p>
+<p>C. 74us</p>
+<p>D. 75us</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察 非抢占式优先级调度，由优先权可知，进程的执行顺序为 P2 → P3 → P1。</p>
+<p>P2 的周转时间：1 +15+24= 40μs</p>
+<p>P3 的周转时间：18+1+24+1 +36= 80μs</p>
+<p>P1 的周转时间：30+1+24 +1 +36+1 +12=105μs</p>
+<p>平均周转时间： (40+80+105) /3= 225/3= 75μs, 故选 D。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：处理机调度算法、时间片轮转</span>
+</div>
+<div class="exam-stem"><p>下列有关基于时间片的进程调度的叙述中，错误的是（ ）。</p>
+<p>A. 时间片越短，进程切换的次数越多，系统开销也越大</p>
+<p>B. 当前进程的时间片用完后，该进程状态由执行态变为阻塞态</p>
+<p>C. 时钟中断发生后，系统会修改当前进程在时间片内的剩余时间</p>
+<p>D. 影响时间片大小的主要因素包括响应时间、系统开销和进程数量等</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>进程切换带来系统开销，切换次数越多，开销越大，A 正确。当前进程的时间片用完后，它的状态由执行态变为就绪态，B 错误。时钟中断是系统中特定的周期性时钟节拍。操作系统通过它来确定时间间隔，实现时间的延时和任务的超时，C 正确。现代操作系统为了保证性能最优，通常根据响应时间、系统开销、进程数量、进程运行时间、进程切换开销等因素确定 时间片大小，D 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：处理机调度算法</span>
+</div>
+<div class="exam-stem"><p>假设 4 个作业到达系统的时刻和运行时间如下表所示。</p>
+<div class="table-wrap"><table><thead><tr>
+<th>作业</th><th>达到时刻 t</th><th>运行时间</th>
+</tr></thead><tbody>
+<tr><td>J1</td><td>0</td><td>3</td></tr>
+<tr><td>J2</td><td>1</td><td>3</td></tr>
+<tr><td>J3</td><td>1</td><td>2</td></tr>
+<tr><td>J4</td><td>3</td><td>1</td></tr>
+</tbody></table></div>
+<p>系统在 t=2 时开始作业调度。若分别采用先来先服务和短作业优先调度算法，则选中的作业分别是（ ）。</p>
+<p>A. J2、J3</p>
+<p>B. J1、J4</p>
+<p>C. J2、J4</p>
+<p>D. J1、J3</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>先来先服务 是作业来得越早，优先级越高，因此会选择 J1。最短作业优先是作业运行时间越短，优先级越高，因此会选择 J3。所以 D 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：处理机调度算法</span>
+</div>
+<div class="exam-stem"><p>某进程调度程序采用基于优先数 (priority) 的调度策略，即选择优先数最小的进程运行，进程创建时由用户指定一个 nice 作为静态优先数。为了动态调整优先数，引入运行时间 cpuTime 和等待时间 waitTime，初值均为 0。进程处于执行态时，cpuTime 定时加 1，且 waitTime 置 0；进程处于就绪态时，cpuTime 置 0，waitTime 定时加 1。请回答下列问题。</p>
+<p>(1) 若调度程序只将 nice 的值作为进程的优先数，即 priority=nice，则可能会出现饥饿现象，为什么？</p>
+<p>(2) 使用 nice、cpuTime 和 waitTime 设计一种动态优先数计算方法，以避免产生饥饿现象，并说明 waitTime 的作用。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）由于采用了静态优先数，当就绪队列中总有优先数较小的进程时，优先数较大的进程一直没有机会运行，因而会出现饥饿现象。（2 分）</p>
+<p>2）优先数 priority 的计算公式为 priority = nice + k1 × cpuTime - k2 × waitTime，其中 k1 &gt; 0，k2 &gt; 0，用来分别调整 cpuTime 和 waitTime 在 priority 中所占的比例。（3 分）waitTime 可使长时间等待的进程优先数减少，从而避免出现饥饿现象。（1 分）</p>
+<p>【评分说明】</p>
+<p>①公式中包含 nice 给 1 分，利用 cpuTime 增大优先数给 1 分，利用 waitTime 减少优先数 给 1 分；部分正确，酌情给分。</p>
+<p>②若考生给出包含 nice、cpuTime 和 waitTime 的其他合理的优先数计算方法，同样给分。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：处理机调度概念</span>
+</div>
+<div class="exam-stem"><p>某单 CPU 系统中有输入和输出设备各 1 台，现有 3 个并发执行的作业，每个作业的输入、计算和输出时间均分别为 2ms，3ms 和 4ms，且都按输入、计算和输出的顺序执行，则执行完 3 个作业需要的时间最少是（）。</p>
+<p>A. 15ms</p>
+<p>B. 17ms</p>
+<p>C. 22ms</p>
+<p>D. 27ms</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>这类调度题目最好画图。因 CPU、输入设备、输出设备都只有一个，因此各操作步骤不能重叠，画出运行时的甘特图后就能清楚地看到不同作业间的时序关系，如下表所示。</p>
+<p>[图表] 作业\时间 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 2 3 输入 计算 输出 17 输入 计算 输出 输入 计算 输出</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：处理机调度算法</span>
+</div>
+<div class="exam-stem"><p>下列调度算法中，不可能导致饥饿现象的是（ ）。</p>
+<p>A. 时间片轮转</p>
+<p>B. 静态优先数调度</p>
+<p>C. 非抢占式短作业优先</p>
+<p>D. 抢占式短作业优先</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>采用 静态优先级调度 时，当系统总是出现优先级高的任务时，优先级低的任务会总是得不到处理机而产生饥饿现象；短任务优先调度不管是抢占式或是非抢占的，当系统总是出现新来的短任务时，长任务会总是得不到处理机，产生饥饿现象，因此 B、C、D 都错误，选 A。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：处理机调度概念</span>
+</div>
+<div class="exam-stem"><p>某系统正在执行三个进程 P1 、 P2 和 P3 ，各进程的计算 (CPU) 时间和 I/O 时间比例如下表所示。</p>
+<p>进程计算时间I/O 时间P190%10%P250%50%P315%85%</p>
+<p>为提高系统资源利用率，合理的进程优先级设置应为（ ）。</p>
+<p>A. P 1 ​ &gt; P 2 ​ &gt; P 3 ​</p>
+<p>B. P 3 ​ &gt; P 2 ​ &gt; P 1 ​</p>
+<p>C. P 2 ​ &gt; P 1 ​ = P 3 ​</p>
+<p>D. P 1 ​ &gt; P 2 ​ = P 3 ​</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>为了合理地设置进程优先级，应该将进程的 CPU 时间和 I/0 时间做综合考虑，对千 CPU 占用时间较少而 I/O 占用时间较多的进程，优先调度能让 I/O 更早地得到使用，提高了系统的资源利用率，显然应该具有更高的优先级。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：处理机调度-调度时机</span>
+</div>
+<div class="exam-stem"><p>若某单处理器多进程系统中有多个就绪态进程，则下列关于处理机调度的叙述中，错误的是（）。</p>
+<p>A. 在进程结束时能进行处理机调度</p>
+<p>B. 创建新进程后能进行处理机调度</p>
+<p>C. 在进程处于临界区时不能进行处理机调度</p>
+<p>D. 在系统调用完成并返回用户态时能进行处理机调度</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>选项 A、B、D 显然是可以进行处理机调度的请况。对于 C，当进程处于临界区时，说明进程正在占用处理机，只要不破坏临界资源的使用规则，是不会影响处理机调度的。比如，通常访问的临界资源可能是慢速的外设（如打印机），如果在进程访问打印机时，不能进行处理机调度，那么系统的性能将是非常差的。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程调度-高响应比优先（短任务优先与饥饿）</span>
+</div>
+<div class="exam-stem"><p>下列选项中，满足短任务优先且不会发生饥饿现象的调度算法是（）。</p>
+<p>A. 先来先服务</p>
+<p>B. 高响应比优先</p>
+<p>C. 时间片轮转</p>
+<p>D. 非抢占式短任务优先</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>最高响应比优先是一种综合考虑任务长度和等待时间的调度算法，响应比＝（等待时间＋执行时间）／执行时间。高响应比优先算法在等待时间相同的情况下，作业执行时间越短则响应比越高，满足短任务优先。随着长任务的等待时间增加，响应比也会变大，执行机会也就增大，所以不会发生饥饿现象。先来先服务和时间片轮转不符合短任务优先，非抢占式短任务优先会产生饥饿现象。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程调度-优先级调整时机</span>
+</div>
+<div class="exam-stem"><p>下列选项中，降低进程优先级的合理时机是（）。</p>
+<p>A. 进程时间片用完</p>
+<p>B. 进程刚完成 I/O 操作，进入就绪队列</p>
+<p>C. 进程长期处于就绪队列</p>
+<p>D. 进程从就绪状态转为运行状态</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>进程时间片用完，可降低其优先级以让别的进程被调度进入执行状态。B 选项中进程刚完成 I/O，进入就绪队列等待被处理机调度，为了让其尽快处理 I/O 结果，故应提高优先权。C 选项中进程长期处于就绪队列，为不至于产生饥饿现象，也应适当提高优先级。D 选项中进程的优先级不应该在此时降低，而应在时间片用完后再降低。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程调度-高响应比优先</span>
+</div>
+<div class="exam-stem"><p>下列进程调度算法中，综合考虑进程等待时间和执行时间的是（）。</p>
+<p>A. 时间片轮转调度算法</p>
+<p>B. 短进程优先调度算法</p>
+<p>C. 先来先服务调度算法</p>
+<p>D. 高响应比优先调度算法</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在最高响应比优先算法中，选出响应比最高的进程投入执行，响应比 R 定义如下：响应比 R = (等待时间＋执行时间) / 执行时间。它综合考虑了每个进程的等待时间和执行时间，对于同时到达的长进程和短进程，短进程会优先执行，以提高系统吞吐量；而长进程的响应比可以随等待时间的增加而提高，不会产生进程无法调度的情况。</p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">进程调度算法</h4>
+<p>进程调度算法也称 CPU 调度算法，毕竟进程是由 CPU 调度的。</p>
+<p>当 CPU 空闲时，操作系统就选择内存中的某个「就绪状态」的进程，并给其分配 CPU。</p>
+<p>什么时候会发生 CPU 调度呢？通常有以下情况：</p>
+<ol type="1">
+<li><p>当进程从运行状态转到等待状态；</p></li>
+<li><p>当进程从运行状态转到就绪状态；</p></li>
+<li><p>当进程从等待状态转到就绪状态；</p></li>
+<li><p>当进程从运行状态转到终止状态；</p></li>
+</ol>
+<p>其中发生在 1 和 4 两种情况下的调度称为「非抢占式调度」，2 和 3 两种情况下发生的调度称为「抢占式调度」。</p>
+<p>非抢占式的意思就是，当进程正在运行时，它就会一直运行，直到该进程完成或发生某个事件而被阻塞时，才会把 CPU 让给其他进程。</p>
+<p>而抢占式调度，顾名思义就是进程正在运行的时，可以被打断，使其把 CPU 让给其他进程。那抢占的原则一般有三种，分别是时间片原则、优先权原则、短作业优先原则。</p>
+<p>你可能会好奇为什么第 3 种情况也会发生 CPU 调度呢？假设有一个进程是处于等待状态的，但是它的优先级比较高，如果该进程等待的事件发生了，它就会转到就绪状态，一旦它转到就绪状态，如果我们的调度算法是以优先级来进行调度的，那么它就会立马抢占正在运行的进程，所以这个时候就会发生 CPU 调度。</p>
+<p>那第 2 种状态通常是时间片到的情况，因为时间片到了就会发生中断，于是就会抢占正在运行的进程，从而占用 CPU。</p>
+<p>调度算法影响的是等待时间（进程在就绪队列中等待调度的时间总和），而不能影响进程真在使用 CPU 的时间和 I/O 时间。</p>
+<p>接下来，说说常见的调度算法：</p>
+<ul>
+<li><p>先来先服务调度算法</p></li>
+<li><p>最短作业优先调度算法</p></li>
+<li><p>高响应比优先调度算法</p></li>
+<li><p>时间片轮转调度算法</p></li>
+<li><p>最高优先级调度算法</p></li>
+<li><p>多级反馈队列调度算法</p></li>
+</ul>
+
+<h4 data-number="6.1.1.1">先来先服务调度算法</h4>
+<p>最简单的一个调度算法，就是非抢占式的<strong>先来先服务（<em>First Come First Severd, FCFS</em>）算法</strong>了。</p>
+<figure>
+<img src="../../media/book/file150.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>顾名思义，先来后到，<strong>每次从就绪队列选择最先进入队列的进程，然后一直运行，直到进程退出或被阻塞，才会继续从队列中选择第一个进程接着运行。</strong></p>
+<p>这似乎很公平，但是当一个长作业先运行了，那么后面的短作业等待的时间就会很长，不利于短作业。</p>
+<p>FCFS 对长作业有利，适用于 CPU 繁忙型作业的系统，而不适用于 I/O 繁忙型作业的系统。</p>
+
+
+<h4 data-number="6.1.1.2">最短作业优先调度算法</h4>
+<p><strong>最短作业优先（<em>Shortest Job First, SJF</em>）调度算法</strong>同样也是顾名思义，它会<strong>优先选择运行时间最短的进程来运行</strong>，这有助于提高系统的吞吐量。</p>
+<figure>
+<img src="../../media/book/file151.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>这显然对长作业不利，很容易造成一种极端现象。</p>
+<p>比如，一个长作业在就绪队列等待运行，而这个就绪队列有非常多的短作业，那么就会使得长作业不断的往后推，周转时间变长，致使长作业长期不会被运行。</p>
+
+
+<h4 data-number="6.1.1.3">高响应比优先调度算法</h4>
+<p>前面的「先来先服务调度算法」和「最短作业优先调度算法」都没有很好的权衡短作业和长作业。</p>
+<p>那么，<strong>高响应比优先<br />
+（<em>Highest Response Ratio Next, HRRN</em>）调度算法</strong>主要是权衡了短作业和长作业。</p>
+<p><strong>每次进行进程调度时，先计算「响应比优先级」，然后把「响应比优先级」最高的进程投入运行</strong>，「响应比优先级」的计算公式：</p>
+<figure>
+<img src="../../media/book/file152.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>从上面的公式，可以发现：</p>
+<ul>
+<li><p>如果两个进程的「等待时间」相同时，「要求的服务时间」越短，「响应比」就越高，这样短作业的进程容易被选中运行；</p></li>
+<li><p>如果两个进程「要求的服务时间」相同时，「等待时间」越长，「响应比」就越高，这就兼顾到了长作业进程，因为进程的响应比可以随时间等待的增加而提高，当其等待时间足够长时，其响应比便可以升到很高，从而获得运行的机会；</p></li>
+</ul>
+
+
+<h4 data-number="6.1.1.4">时间片轮转调度算法</h4>
+<p>最古老、最简单、最公平且使用最广的算法就是<strong>时间片轮转（<em>Round Robin, RR</em>）调度算法</strong>。<br />
+。</p>
+<figure>
+<img src="../../media/book/file153.jpg" alt="示意图" loading="lazy">
+</figure>
+<p><strong>每个进程被分配一个时间段，称为时间片（<em>Quantum</em>），即允许该进程在该时间段中运行。</strong></p>
+<ul>
+<li><p>如果时间片用完，进程还在运行，那么将会把此进程从 CPU 释放出来，并把 CPU 分配另外一个进程；</p></li>
+<li><p>如果该进程在时间片结束前阻塞或结束，则 CPU 立即进行切换；</p></li>
+</ul>
+<p>另外，时间片的长度就是一个很关键的点：</p>
+<ul>
+<li><p>如果时间片设得太短会导致过多的进程上下文切换，降低了 CPU 效率；</p></li>
+<li><p>如果设得太长又可能引起对短作业进程的响应时间变长。将</p></li>
+</ul>
+<p>通常时间片设为 <code>20ms~50ms</code> 通常是一个比较合理的折中值。</p>
+
+
+<h4 data-number="6.1.1.5">最高优先级调度算法</h4>
+<p>前面的「时间片轮转算法」做了个假设，即让所有的进程同等重要，也不偏袒谁，大家的运行时间都一样。</p>
+<p>但是，对于多用户计算机系统就有不同的看法了，它们希望调度是有优先级的，即希望调度程序能<strong>从就绪队列中选择最高优先级的进程进行运行，这称为最高优先级（<em>Highest Priority First，HPF</em>）调度算法</strong>。</p>
+<p>进程的优先级可以分为，静态优先级或动态优先级：</p>
+<ul>
+<li><p>静态优先级：创建进程时候，就已经确定了优先级了，然后整个运行时间优先级都不会变化；</p></li>
+<li><p>动态优先级：根据进程的动态变化调整优先级，比如如果进程运行时间增加，则降低其优先级，如果进程等待时间（就绪队列的等待时间）增加，则升高其优先级，也就是<strong>随着时间的推移增加等待进程的优先级</strong>。</p></li>
+</ul>
+<p>该算法也有两种处理优先级高的方法，非抢占式和抢占式：</p>
+<ul>
+<li><p>非抢占式：当就绪队列中出现优先级高的进程，运行完当前进程，再选择优先级高的进程。</p></li>
+<li><p>抢占式：当就绪队列中出现优先级高的进程，当前进程挂起，调度优先级高的进程运行。</p></li>
+</ul>
+<p>但是依然有缺点，可能会导致低优先级的进程永远不会运行。</p>
+
+
+<h4 data-number="6.1.1.6">多级反馈队列调度算法</h4>
+<p><strong>多级反馈队列（<em>Multilevel Feedback Queue</em>）调度算法</strong>是「时间片轮转算法」和「最高优先级算法」的综合和发展。</p>
+<p>顾名思义：</p>
+<ul>
+<li><p>「多级」表示有多个队列，每个队列优先级从高到低，同时优先级越高时间片越短。</p></li>
+<li><p>「反馈」表示如果有新的进程加入优先级高的队列时，立刻停止当前正在运行的进程，转而去运行优先级高的队列；</p></li>
+</ul>
+<figure>
+<img src="../../media/book/file154.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>来看看，它是如何工作的：</p>
+<ul>
+<li><p>设置了多个队列，赋予每个队列不同的优先级，每个<strong>队列优先级从高到低</strong>，同时<strong>优先级越高时间片越短</strong>；</p></li>
+<li><p>新的进程会被放入到第一级队列的末尾，按先来先服务的原则排队等待被调度，如果在第一级队列规定的时间片没运行完成，则将其转入到第二级队列的末尾，以此类推，直至完成；</p></li>
+<li><p>当较高优先级的队列为空，才调度较低优先级的队列中的进程运行。如果进程运行时，有新进程进入较高优先级的队列，则停止当前运行的进程并将其移入到原队列末尾，接着让较高优先级的进程运行；</p></li>
+</ul>
+<p>可以发现，对于短作业可能可以在第一级队列很快被处理完。对于长作业，如果在第一级队列处理不完，可以移入下次队列等待被执行，虽然等待的时间变长了，但是运行时间也会更长了，所以该算法很好的<strong>兼顾了长短作业，同时有较好的响应时间。</strong></p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">调度</h4>
+<p>进程都希望自己能够占用 CPU 进行工作，那么这涉及到前面说过的进程上下文切换。</p>
+<p>一旦操作系统把进程切换到运行状态，也就意味着该进程占用着 CPU 在执行，但是当操作系统把进程切换到其他状态时，那就不能在 CPU 中执行了，于是操作系统会选择下一个要运行的进程。</p>
+<p>选择一个进程运行这一功能是在操作系统中完成的，通常称为<strong>调度程序</strong>（<em>scheduler</em>）。</p>
+<p>那到底什么时候调度进程，或以什么原则来调度进程呢？</p>
+
+<h4 data-number="5.1.3.1">调度时机</h4>
+<p>在进程的生命周期中，当进程从一个运行状态到另外一状态变化的时候，其实会触发一次调度。</p>
+<p>比如，以下状态的变化都会触发操作系统的调度：</p>
+<ul>
+<li><p><em>从就绪态 -&gt; 运行态</em>：当进程被创建时，会进入到就绪队列，操作系统会从就绪队列选择一个进程运行；</p></li>
+<li><p><em>从运行态 -&gt; 阻塞态</em>：当进程发生 I/O 事件而阻塞时，操作系统必须另外一个进程运行；</p></li>
+<li><p><em>从运行态 -&gt; 结束态</em>：当进程退出结束后，操作系统得从就绪队列选择另外一个进程运行；</p></li>
+</ul>
+<p>因为，这些状态变化的时候，操作系统需要考虑是否要让新的进程给 CPU 运行，或者是否让当前进程从 CPU 上退出来而换另一个进程运行。</p>
+<p>另外，如果硬件时钟提供某个频率的周期性中断，那么可以根据如何处理时钟中断<br />
+，把调度算法分为两类：</p>
+<ul>
+<li><p><strong>非抢占式调度算法</strong>挑选一个进程，然后让该进程运行直到被阻塞，或者直到该进程退出，才会调用另外一个进程，也就是说不会理时钟中断这个事情。</p></li>
+<li><p><strong>抢占式调度算法</strong>挑选一个进程，然后让该进程只运行某段时间，如果在该时段结束时，该进程仍然在运行时，则会把它挂起，接着调度程序从就绪队列挑选另外一个进程。这种抢占式调度处理，需要在时间间隔的末端发生<strong>时钟中断</strong>，以便把 CPU 控制返回给调度程序进行调度，也就是常说的<strong>时间片机制</strong>。</p></li>
+</ul>
+
+
+
+<h4 data-number="5.1.3.2">调度原则</h4>
+<p><em>原则一</em>：如果运行的程序，发生了 I/O 事件的请求，那 CPU 使用率必然会很低，因为此时进程在阻塞等待硬盘的数据返回。这样的过程，势必会造成 CPU 突然的空闲。所以，<strong>为了提高 CPU 利用率，在这种发送 I/O 事件致使 CPU 空闲的情况下，调度程序需要从就绪队列中选择一个进程来运行。</strong></p>
+<p><em>原则二</em>：有的程序执行某个任务花费的时间会比较长，如果这个程序一直占用着 CPU，会造成系统吞吐量（CPU 在单位时间内完成的进程数量）的降低。所以，<strong>要提高系统的吞吐率，调度程序要权衡长任务和短任务进程的运行完成数量。</strong></p>
+<p><em>原则三</em>：从进程开始到结束的过程中，实际上是包含两个时间，分别是进程运行时间和进程等待时间，这两个时间总和就称为周转时间。进程的周转时间越小越好，<strong>如果进程的等待时间很长而运行时间很短，那周转时间就很长，这不是我们所期望的，调度程序应该避免这种情况发生。</strong></p>
+<p><em>原则四</em>：处于就绪队列的进程，也不能等太久，当然希望这个等待的时间越短越好，这样可以使得进程更快的在 CPU 中执行。所以，<strong>就绪队列中进程的等待时间也是调度程序所需要考虑的原则。</strong></p>
+<p><em>原则五</em>：对于鼠标、键盘这种交互式比较强的应用，我们当然希望它的响应时间越快越好，否则就会影响用户体验了。所以，<strong>对于交互式比较强的应用，响应时间也是调度程序需要考虑的原则。</strong></p>
+<figure>
+<img src="../../media/book/file149.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>针对上面的五种调度原则，总结成如下：</p>
+<ul>
+<li><p><strong>CPU 利用率</strong>：调度程序应确保 CPU 是始终匆忙的状态，这可提高 CPU 的利用率；</p></li>
+<li><p><strong>系统吞吐量</strong>：吞吐量表示的是单位时间内 CPU 完成进程的数量，长作业的进程会占用较长的 CPU 资源，因此会降低吞吐量，相反，短作业的进程会提升系统吞吐量；</p></li>
+<li><p><strong>周转时间</strong>：周转时间是进程运行和阻塞时间总和，一个进程的周转时间越小越好；</p></li>
+<li><p><strong>等待时间</strong>：这个等待时间不是阻塞状态的时间，而是进程处于就绪队列的时间，等待的时间越长，用户越不满意；</p></li>
+<li><p><strong>响应时间</strong>：用户提交请求到系统第一次产生响应所花费的时间，在交互式系统中，响应时间是衡量调度算法好坏的主要标准。</p></li>
+</ul>
+<p>说白了，这么多调度原则，目的就是要使得进程要「快」。</p>
+
+
+<h4 data-number="5.1.3.3">调度算法</h4>
+<p>不同的调度算法适用的场景也是不同的。</p>
+<p>接下来，说说在<strong>单核 CPU 系统</strong>中常见的调度算法。</p>
+<blockquote>
+<p>01 先来先服务调度算法</p>
+</blockquote>
+<p>最简单的一个调度算法，就是非抢占式的<strong>先来先服务（<em>First Come First Seved, FCFS</em>）算法</strong>了。</p>
+<figure>
+<img src="../../media/book/file150.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>顾名思义，先来后到，<strong>每次从就绪队列选择最先进入队列的进程，然后一直运行，直到进程退出或被阻塞，才会继续从队列中选择第一个进程接着运行。</strong></p>
+<p>这似乎很公平，但是当一个长作业先运行了，那么后面的短作业等待的时间就会很长，不利于短作业。</p>
+<p>FCFS 对长作业有利，适用于 CPU 繁忙型作业的系统，而不适用于 I/O 繁忙型作业的系统。</p>
+<blockquote>
+<p>02 最短作业优先调度算法</p>
+</blockquote>
+<p><strong>最短作业优先（<em>Shortest Job First, SJF</em>）调度算法</strong>同样也是顾名思义，它会<strong>优先选择运行时间最短的进程来运行</strong>，这有助于提高系统的吞吐量。</p>
+<figure>
+<img src="../../media/book/file151.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>这显然对长作业不利，很容易造成一种极端现象。</p>
+<p>比如，一个长作业在就绪队列等待运行，而这个就绪队列有非常多的短作业，那么就会使得长作业不断的往后推，周转时间变长，致使长作业长期不会被运行。</p>
+<blockquote>
+<p>03 高响应比优先调度算法</p>
+</blockquote>
+<p>前面的「先来先服务调度算法」和「最短作业优先调度算法」都没有很好的权衡短作业和长作业。</p>
+<p>那么，<strong>高响应比优先<br />
+（<em>Highest Response Ratio Next, HRRN</em>）调度算法</strong>主要是权衡了短作业和长作业。</p>
+<p><strong>每次进行进程调度时，先计算「响应比优先级」，然后把「响应比优先级」最高的进程投入运行</strong>，「响应比优先级」的计算公式：</p>
+<figure>
+<img src="../../media/book/file152.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>从上面的公式，可以发现：</p>
+<ul>
+<li><p>如果两个进程的「等待时间」相同时，「要求的服务时间」越短，「响应比」就越高，这样短作业的进程容易被选中运行；</p></li>
+<li><p>如果两个进程「要求的服务时间」相同时，「等待时间」越长，「响应比」就越高，这就兼顾到了长作业进程，因为进程的响应比可以随时间等待的增加而提高，当其等待时间足够长时，其响应比便可以升到很高，从而获得运行的机会；</p></li>
+</ul>
+
+<blockquote>
+<p>04 时间片轮转调度算法</p>
+</blockquote>
+<p>最古老、最简单、最公平且使用最广的算法就是<strong>时间片轮转（<em>Round Robin, RR</em>）调度算法</strong>。</p>
+<figure>
+<img src="../../media/book/file153.jpg" alt="示意图" loading="lazy">
+</figure>
+<p><strong>每个进程被分配一个时间段，称为时间片（<em>Quantum</em>），即允许该进程在该时间段中运行。</strong></p>
+<ul>
+<li><p>如果时间片用完，进程还在运行，那么将会把此进程从 CPU 释放出来，并把 CPU 分配给另外一个进程；</p></li>
+<li><p>如果该进程在时间片结束前阻塞或结束，则 CPU 立即进行切换；</p></li>
+</ul>
+<p>另外，时间片的长度就是一个很关键的点：</p>
+<ul>
+<li><p>如果时间片设得太短会导致过多的进程上下文切换，降低了 CPU 效率；</p></li>
+<li><p>如果设得太长又可能引起对短作业进程的响应时间变长。将</p></li>
+</ul>
+<p>一般来说，时间片设为 <code>20ms~50ms</code> 通常是一个比较合理的折中值。</p>
+<blockquote>
+<p>05 最高优先级调度算法</p>
+</blockquote>
+<p>前面的「时间片轮转算法」做了个假设，即让所有的进程同等重要，也不偏袒谁，大家的运行时间都一样。</p>
+<p>但是，对于多用户计算机系统就有不同的看法了，它们希望调度是有优先级的，即希望调度程序能<strong>从就绪队列中选择最高优先级的进程进行运行，这称为最高优先级（<em>Highest Priority First，HPF</em>）调度算法</strong>。</p>
+<p>进程的优先级可以分为，静态优先级和动态优先级：</p>
+<ul>
+<li><p>静态优先级：创建进程时候，就已经确定了优先级了，然后整个运行时间优先级都不会变化；</p></li>
+<li><p>动态优先级：根据进程的动态变化调整优先级，比如如果进程运行时间增加，则降低其优先级，如果进程等待时间（就绪队列的等待时间）增加，则升高其优先级，也就是<strong>随着时间的推移增加等待进程的优先级</strong>。</p></li>
+</ul>
+<p>该算法也有两种处理优先级高的方法，非抢占式和抢占式：</p>
+<ul>
+<li><p>非抢占式：当就绪队列中出现优先级高的进程，运行完当前进程，再选择优先级高的进程。</p></li>
+<li><p>抢占式：当就绪队列中出现优先级高的进程，当前进程挂起，调度优先级高的进程运行。</p></li>
+</ul>
+<p>但是依然有缺点，可能会导致低优先级的进程永远不会运行。</p>
+<blockquote>
+<p>06 多级反馈队列调度算法</p>
+</blockquote>
+<p><strong>多级反馈队列（<em>Multilevel Feedback Queue</em>）调度算法</strong>是「时间片轮转算法」和「最高优先级算法」的综合和发展。</p>
+<p>顾名思义：</p>
+<ul>
+<li><p>「多级」表示有多个队列，每个队列优先级从高到低，同时优先级越高时间片越短。</p></li>
+<li><p>「反馈」表示如果有新的进程加入优先级高的队列时，立刻停止当前正在运行的进程，转而去运行优先级高的队列；</p></li>
+</ul>
+<figure>
+<img src="../../media/book/file154.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>来看看，它是如何工作的：</p>
+<ul>
+<li><p>设置了多个队列，赋予每个队列不同的优先级，每个<strong>队列优先级从高到低</strong>，同时<strong>优先级越高时间片越短</strong>；</p></li>
+<li><p>新的进程会被放入到第一级队列的末尾，按先来先服务的原则排队等待被调度，如果在第一级队列规定的时间片没运行完成，则将其转入到第二级队列的末尾，以此类推，直至完成；</p></li>
+<li><p>当较高优先级的队列为空，才调度较低优先级的队列中的进程运行。如果进程运行时，有新进程进入较高优先级的队列，则停止当前运行的进程并将其移入到原队列末尾，接着让较高优先级的进程运行；</p></li>
+</ul>
+<p>可以发现，对于短作业可能可以在第一级队列很快被处理完。对于长作业，如果在第一级队列处理不完，可以移入下次队列等待被执行，虽然等待的时间变长了，但是运行时间也变更长了，所以该算法很好的<strong>兼顾了长短作业，同时有较好的响应时间。</strong></p>
+<blockquote>
+<p>看的迷迷糊糊？那我拿去银行办业务的例子，把上面的调度算法串起来，你还不懂，你锤我！</p>
+</blockquote>
+<p><strong>办理业务的客户相当于进程，银行窗口工作人员相当于 CPU。</strong></p>
+<p>现在，假设这个银行只有一个窗口（单核 CPU ），那么工作人员一次只能处理一个业务。</p>
+<figure>
+<img src="../../media/book/file155.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>那么最简单的处理方式，就是先来的先处理，后面来的就乖乖排队，这就是<strong>先来先服务（<em>FCFS</em>）调度算法</strong>。但是万一先来的这位老哥是来贷款的，这一谈就好几个小时，一直占用着窗口，这样后面的人只能干等，或许后面的人只是想简单的取个钱，几分钟就能搞定，却因为前面老哥办长业务而要等几个小时，你说气不气人？</p>
+<figure>
+<img src="../../media/book/file156.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>有客户抱怨了，那我们就要改进，我们干脆优先给那些几分钟就能搞定的人办理业务，这就是<strong>短作业优先（<em>SJF</em>）调度算法</strong>。听起来不错，但是依然还是有个极端情况，万一办理短业务的人非常的多，这会导致长业务的人一直得不到服务，万一这个长业务是个大客户，那不就捡了芝麻丢了西瓜</p>
+<figure>
+<img src="../../media/book/file157.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>那就公平起见，现在窗口工作人员规定，每个人我只处理 10 分钟。如果 10 分钟之内处理完，就马上换下一个人。如果没处理完，依然换下一个人，但是客户自己得记住办理到哪个步骤了。这个也就是<strong>时间片轮转（<em>RR</em>）调度算法</strong>。但是如果时间片设置过短，那么就会造成大量的上下文切换，增大了系统开销。如果时间片过长，相当于退化成 FCFS 算法了。</p>
+<figure>
+<img src="../../media/book/file158.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>既然公平也可能存在问题，那银行就对客户分等级，分为普通客户、VIP 客户、SVIP 客户。只要高优先级的客户一来，就第一时间处理这个客户，这就是<strong>最高优先级（<em>HPF</em>）调度算法</strong>。但依然也会有极端的问题，万一当天来的全是高级客户，那普通客户不是没有被服务的机会，不把普通客户当人是吗？那我们把优先级改成动态的，如果客户办理业务时间增加，则降低其优先级，如果客户等待时间增加，则升高其优先级。</p>
+<figure>
+<img src="../../media/book/file159.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>那有没有兼顾到公平和效率的方式呢？这里介绍一种算法，考虑的还算充分的，<strong>多级反馈队列（<em>MFQ</em>）调度算法</strong>，它是时间片轮转算法和优先级算法的综合和发展。它的工作方式：</p>
+<figure>
+<img src="../../media/book/file160.jpg" alt="示意图" loading="lazy">
+</figure>
+<ul>
+<li><p>银行设置了多个排队（就绪）队列，每个队列都有不同的优先级，<strong>各个队列优先级从高到低</strong>，同时每个队列执行时间片的长度也不同，<strong>优先级越高的时间片越短</strong>。</p></li>
+<li><p>新客户（进程）来了，先进入第一级队列的末尾，按先来先服务原则排队等待被叫号（运行）。如果时间片用完客户的业务还没办理完成，则让客户进入到下一级队列的末尾，以此类推，直至客户业务办理完成。</p></li>
+<li><p>当第一级队列没人排队时，就会叫号二级队列的客户。如果客户办理业务过程中，有新的客户加入到较高优先级的队列，那么此时办理中的客户需要停止办理，回到原队列的末尾等待再次叫号，因为要把窗口让给刚进入较高优先级队列的客户。</p></li>
+</ul>
+<p>可以发现，对于要办理短业务的客户来说，可以很快的轮到并解决。对于要办理长业务的客户，一下子解决不了，就可以放到下一个队列，虽然等待的时间稍微变长了，但是轮到自己的办理时间也变长了，也可以接受，不会造成极端的现象，可以说是综合上面几种算法的优点。</p>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian">
+<div class="panel">
+<h2 class="sec">CPU 调度与上下文切换 · 真实系统实现</h2>
+<nav class="tabbar tabbar-os" role="tablist">
+<button type="button" class="tab on" data-os="linux" role="tab" aria-selected="true">Linux</button>
+<button type="button" class="tab" data-os="windows" role="tab" aria-selected="false">Windows</button>
+<button type="button" class="tab" data-os="harmony" role="tab" aria-selected="false">HarmonyOS</button>
+<button type="button" class="tab" data-os="android" role="tab" aria-selected="false">Android</button>
+<button type="button" class="tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
+</nav>
+<div class="os-board">
+
+
+<div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · CFS 完全公平调度器</h3>
+<p>Linux 对普通进程的默认调度类是 <strong>CFS（Completely Fair Scheduler）</strong>。它用<strong>虚拟运行时间 vruntime</strong> 衡量一个任务"应得"的 CPU 时间：任务运行越久 vruntime 增长越多，调度器用红黑树（就绪队列 <code>cfs_rq</code> 的 <code>tasks_timeline</code>）按 vruntime 排序，每次取最左叶子即 vruntime 最小的任务运行，从而实现近似"完全公平"。</p>
+<p><code>nice</code> 值（−20 到 19）映射为权重：值越小权重越大，vruntime 增长越慢，任务获得的 CPU 份额越多，近似关系为 <code>vruntime += 实际运行时间 × NICE_0_LOAD / 权重</code>。实时调度类（<code>SCHED_FIFO</code> / <code>SCHED_RR</code>）和 deadline 调度类优先级高于 CFS。调度主入口是 <code>__schedule()</code>，真正的现场切换由 <code>context_switch()</code> 完成，其中包含地址空间切换 <code>switch_mm()</code> 与寄存器切换 <code>switch_to()</code>。</p>
+<pre><code><span class="cm"># 调整普通任务的权重 / 策略，并观察调度统计</span>
+nice -n 10 ./app                 <span class="cm"># nice 值增大，权重降低</span>
+renice -n -5 -p 1234             <span class="cm"># 提高已有进程优先级</span>
+chrt -f 50 ./app                 <span class="cm"># 设为 SCHED_FIFO 实时策略</span>
+taskset -c 0,1 ./app             <span class="cm"># 绑定到指定 CPU 核</span>
+cat /proc/self/sched             <span class="cm"># 查看 vruntime 等调度统计</span></code></pre>
+<div class="note">
+  <span class="label">要点</span><br>
+  CFS 的红黑树最左节点总是 vruntime 最小的任务，这等价于"优先补偿欠账最多的任务"，是教材中"虚拟时间 / 公平调度"思想在现代内核里的真实落地。
+</div>
+<div class="trap">
+  <span class="label">易错点</span><br>
+  <code>nice</code> 只改变<strong>普通（CFS）任务</strong>的权重，不能提高实时任务的调度优先级；需要实时策略应使用 <code>chrt</code>。提升优先级（负 nice）通常需要相应权限。
+</div>
+
+</div><div class="os-pane" data-os="windows" role="tabpanel"><h3 class="sub">Windows · 优先级驱动的抢占调度</h3>
+<p>Windows 以<strong>线程</strong>为调度单位，设置 0～31 共 32 个优先级：16～31 为实时级，0～15 为普通级。进程的优先级类（idle / normal / high / realtime）决定基准，线程相对优先级在其范围内调整。就绪线程按优先级排队，高优先级可抢占低优先级；同优先级队列内按时间片（quantum）轮转，时间片用完则降低动态优先级。为避免饥饿，等待事件完成的线程会获得<strong>优先级提升（priority boost）</strong>。</p>
+<pre><code><span class="cm">:: cmd：查看进程的优先级（Priority 列）与线程数</span>
+tasklist /V
+wmic process get Name,ProcessId,Priority,ThreadCount
+<span class="cm">:: 修改优先级类：128 即 HIGH_PRIORITY_CLASS</span>
+wmic process where "name='notepad.exe'" call setpriority 128
+<span class="cm"># PowerShell：查看与调整优先级类</span>
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 ProcessName, Id, PriorityClass
+(Get-Process -Name notepad).PriorityClass = 'High'</code></pre>
+<div class="note">
+  <span class="label">对照</span><br>
+  进程优先级类给的是"基准"，真正被调度的是线程；纤程由应用自己调度、内核完全不可见。这套设计同时体现了"优先级调度 + 时间片轮转 + 老化防饥饿"三项教材机制。
+</div>
+
+</div><div class="os-pane" data-os="harmony" role="tabpanel"><h3 class="sub">HarmonyOS · LiteOS 的抢占与时间片轮转</h3>
+<p>LiteOS 采用<strong>基于优先级的抢占式调度</strong>：一旦有更高优先级任务进入就绪态，当前任务立即被抢占；同优先级任务之间按<strong>时间片轮转</strong>共享 CPU。任务可通过 <code>LOS_TaskDelay</code> 主动阻塞让出 CPU，通过 <code>LOS_TaskYield</code> 主动让出时间片，也可用 <code>LOS_TaskPrioSet</code> 动态调整优先级——这正是教材"抢占 + RR + 动态优先级"的实时系统实现。切换时内核把当前任务的寄存器现场保存到其栈/任务控制块，再恢复下一个任务的现场，该过程本身是纯开销。</p>
+<div class="trap">
+  <span class="label">易错点</span><br>
+  LiteOS 优先级是<strong>数值越小越高</strong>（0 最高），与 Windows"数值越大优先级越高"相反；而 Linux 的 <code>nice</code> 又是"值越小权重越大"。三个系统的口径必须分开记忆。
+</div>
+
+</div><div class="os-pane" data-os="android" role="tabpanel"><h3 class="sub">Android · CFS 之上的优先级与 cgroup 分组</h3>
+<p>Android 的线程调度直接沿用 Linux 的 <strong>CFS</strong>：普通应用线程以 <code>SCHED_OTHER</code> 策略运行，由 vruntime 决定先后顺序。Framework 通过 <code>Process.setThreadPriority()</code> 把 Android 的优先级常量（如 <code>THREAD_PRIORITY_URGENT_AUDIO</code> 对应很小的 nice 值）映射为线程的 nice 值，从而改变 CFS 权重，让音频、UI 等时延敏感线程获得更多 CPU 份额。</p>
+<p>除 nice 外，Android 还用 <strong>cgroup</strong> 做分组资源控制：按进程前后台状态把应用放入 cpuset 子系统下的 <code>top-app</code>、<code>foreground</code>、<code>background</code>、<code>system-background</code> 等分组，限制可用 CPU 核并影响调度；ActivityManager 维护进程的 adj 分级与 <code>oom_score_adj</code>，供 lmkd 在内存紧张时按重要性回收进程。在大小写核架构上，系统采用 <strong>EAS（能量感知调度）</strong>与 util clamp，把前台线程导向性能核、后台任务导向能效核。</p>
+<div class="note">
+  <span class="label">要点</span><br>
+  "UI 线程"并不是一套独立的 Android 调度器，而是被赋予更高 nice 值和更有利的 cgroup 分组的 Linux 线程；真正做选择的是内核 CFS。
+</div>
+
+</div><div class="os-pane" data-os="macos" role="tabpanel"><h3 class="sub">macOS · XNU 的 128 级优先级与 QoS</h3>
+<p>XNU 内部把线程优先级划分为 <strong>0～127 共 128 级</strong>（0 最低、127 最高），并分为实时、内核、分时（timeshare）和 idle 四个区间：96～127 为实时线程，分时线程的优先级会随 CPU 使用而衰减、空闲后恢复，以此兼顾交互响应与公平。调度器按优先级从高到低挑选可运行线程，同级之间按时间片轮转，高优先级线程可抢占低优先级线程。</p>
+<p>GCD 的 <strong>QoS（Quality of Service）</strong>等级 <code>USER_INTERACTIVE</code>、<code>USER_INITIATED</code>、<code>DEFAULT</code>、<code>UTILITY</code>、<code>BACKGROUND</code> 会映射到这些优先级区间；当高 QoS 线程因 Mach 消息等待低 QoS 服务时，内核通过 turnstile 临时提升对方 QoS，避免<strong>优先级反转</strong>。硬实时需求可用 <code>thread_policy_set</code> 设置 <code>THREAD_TIME_CONSTRAINT_POLICY</code>，声明周期与截止时间。上下文切换时，XNU 保存当前线程的寄存器现场与栈指针并恢复下一线程；若二者属于不同 task，还需切换 pmap 地址空间，切换本身是纯开销。</p>
+<div class="trap">
+  <span class="label">易错点</span><br>
+  Windows 数值越大优先级越高（0～31），XNU 也是数值越大越高（0～127），但 LiteOS 是数值越小越高；Linux 的 nice 值越大则权重越低。教材对照题必须先看清"数值方向"再判断。
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="pager"><a href="../ch2-1/index.html"><span class="d">← 上一知识点</span><span class="t">进程与线程</span></a><a class="nx" href="../ch2-3/index.html"><span class="d">下一知识点 →</span><span class="t">同步与互斥</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · CPU 调度与上下文切换</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>进程与线程 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item on" href="../ch2-1/index.html" aria-current="true"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第2章 进程管理</span><span class="sep">/</span><span class="cur">进程与线程</span></div>
+<span class="eyebrow">第2章 · 进程管理</span>
+<h1>进程与线程</h1>
+<p class="lead">进程概念、状态转换、线程实现与进程间通信</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <h4 class="sub-title">进程的概念</h4>
+  <div class="def">
+    <div class="label">定义</div>
+    进程是程序在一个数据集合上的一次运行过程，是系统进行资源分配和调度的基本单位。PCB（进程控制块）是进程存在的唯一标志。
+  </div>
+  <ul>
+    <li>程序是静态的指令集合；进程是动态的执行实体，有生命周期。</li>
+    <li><strong>PCB 内容</strong>：进程标识、当前状态、程序计数器、CPU 寄存器现场、调度信息、内存地址空间、打开文件与资源清单。</li>
+  </ul>
+
+  <h4 class="sub-title">进程状态与转换（五状态模型）</h4>
+  <ul>
+    <li><strong>就绪</strong>：已具备运行条件，只差 CPU。</li>
+    <li><strong>执行</strong>：占用 CPU 正在运行。</li>
+    <li><strong>阻塞（等待）</strong>：等待某事件（I/O、信号、资源）发生。</li>
+    <li>另有创建态、终止态两个过渡状态。</li>
+  </ul>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>转换</th><th>触发条件</th></tr></thead>
+      <tbody>
+        <tr><td>就绪 → 执行</td><td>被进程调度程序选中，分配 CPU</td></tr>
+        <tr><td>执行 → 就绪</td><td>时间片用完，或被更高优先级进程抢占</td></tr>
+        <tr><td>执行 → 阻塞</td><td>等待某事件（发起 I/O、申请资源未满足）</td></tr>
+        <tr><td>阻塞 → 就绪</td><td>等待的事件已发生（I/O 完成、资源到位）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="trap">
+    <span class="label">易错点</span><br>
+    阻塞态不能直接回到执行态，必须先进入就绪态等待调度；就绪态不能直接进入阻塞态。
+  </div>
+
+  <h4 class="sub-title">进程控制</h4>
+  <p>进程控制由内核原语实现，包括创建、终止、阻塞、唤醒、切换；原语执行期间不可中断，通过关中断保证原子性。</p>
+
+  <h4 class="sub-title">线程</h4>
+  <div class="def">
+    <div class="label">定义</div>
+    线程是 CPU 调度和执行的基本单位；同一进程内的多个线程共享进程的地址空间与资源，每个线程拥有私有的线程 ID、寄存器现场、栈和调度信息。
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>对比项</th><th>进程</th><th>线程</th></tr></thead>
+      <tbody>
+        <tr><td>身份</td><td>资源分配的基本单位</td><td>调度与执行的基本单位</td></tr>
+        <tr><td>地址空间</td><td>各自独立</td><td>同进程内共享</td></tr>
+        <tr><td>开销</td><td>创建/切换/通信开销大</td><td>开销小，通信相对方便（需同步）</td></tr>
+        <tr><td>私有资源</td><td>代码、数据、堆、文件、栈</td><td>栈、寄存器、线程私有存储</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h4 class="sub-title">线程实现方式</h4>
+  <ul>
+    <li><strong>用户级线程（ULT）</strong>：由线程库在用户态管理，内核不可见；切换快、开销小，但一个线程阻塞会导致整个进程阻塞，也不能利用多核并行。</li>
+    <li><strong>内核级线程（KLT）</strong>：由内核管理与调度；一个线程阻塞不影响同进程其他线程，可并行；切换与通信开销较大。</li>
+    <li>模型：多对一、一对一、多对多。</li>
+  </ul>
+
+  <h4 class="sub-title">进程间通信（IPC）</h4>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>方式</th><th>原理</th><th>要点</th></tr></thead>
+      <tbody>
+        <tr><td><strong>共享存储</strong></td><td>多个进程映射同一块共享内存</td><td>速度最快；需配合同步互斥手段保护临界区</td></tr>
+        <tr><td><strong>消息传递</strong></td><td>以消息为单位收发，分直接通信与间接（信箱/消息队列）通信</td><td>无需共享内存，封装性好</td></tr>
+        <tr><td><strong>管道</strong></td><td>连接读写进程的共享文件；无名管道半双工，有名管道(FIFO)可长期存在</td><td>按流式字节传输，单向</td></tr>
+        <tr><td>其他</td><td>信号、信号量等</td><td>信号用于异步通知；信号量用于同步互斥</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 一图解构</h2>
+
+<div class="def">
+  <div class="label">定义</div>
+  进程是程序在一个数据集合上的一次运行过程，是系统进行<strong>资源分配</strong>的基本单位；<strong>PCB（进程控制块）是进程存在的唯一标志</strong>，其中保存进程标识、状态、程序计数器、寄存器现场、调度信息、地址空间和打开文件等全部信息。
+</div>
+
+<figure>
+<svg viewBox="0 0 860 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="进程五状态转换图">
+  <defs>
+    <marker id="c2s" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+    <marker id="c2sr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C25450"/></marker>
+  </defs>
+  <rect width="860" height="320" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">进程五状态及其转换</text>
+
+  <g font-size="13" font-weight="700" text-anchor="middle" fill="#fff">
+    <rect x="40" y="70" width="130" height="50" rx="10" fill="#E8A33D"/><text x="105" y="101">创建态</text>
+    <rect x="300" y="70" width="130" height="50" rx="10" fill="#1F5C99"/><text x="365" y="101">就绪态</text>
+    <rect x="560" y="70" width="130" height="50" rx="10" fill="#3E8E5A"/><text x="625" y="101">执行态</text>
+    <rect x="560" y="210" width="130" height="50" rx="10" fill="#C25450"/><text x="625" y="241">阻塞态</text>
+    <rect x="300" y="210" width="130" height="50" rx="10" fill="#7A8699"/><text x="365" y="241">终止态</text>
+  </g>
+
+  <g stroke="#1F5C99" stroke-width="2" marker-end="url(#c2s)" fill="none">
+    <path d="M170 95 L298 95"/>
+    <path d="M430 120 L558 120"/>
+    <path d="M560 235 L432 235"/>
+    <path d="M555 112 L432 224"/>
+  </g>
+  <path d="M560 78 Q 495 40 430 78" stroke="#C25450" stroke-width="2" marker-end="url(#c2sr)" fill="none"/>
+  <path d="M625 120 L625 208" stroke="#C25450" stroke-width="2" marker-end="url(#c2sr)" fill="none"/>
+
+  <g font-size="11.5" fill="#4A5568">
+    <text x="234" y="88" text-anchor="middle">创建完成</text>
+    <text x="495" y="140" text-anchor="middle">调度选中，分配 CPU</text>
+    <text x="495" y="56" text-anchor="middle" fill="#C25450">时间片到 / 被抢占</text>
+    <text x="640" y="172" fill="#C25450">等待 I/O 或事件</text>
+    <text x="495" y="255" text-anchor="middle">I/O 完成 / 事件发生</text>
+    <text x="525" y="184" fill="#7A8699">运行结束</text>
+  </g>
+  <text x="430" y="300" text-anchor="middle" font-size="12" fill="#C25450">阻塞态不能直接回到执行态，必须先转就绪态等待再次调度</text>
+</svg>
+<figcaption>五状态模型：创建、就绪、执行、阻塞、终止，以及六种主要转换方向</figcaption>
+</figure>
+</div>
+
+<div class="panel">
+<h2 class="sec">进程 vs 线程 · 地址空间与实现模型</h2>
+
+<figure>
+<svg viewBox="0 0 860 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="进程与线程地址空间对比图">
+  <rect width="860" height="340" fill="#fff"/>
+  <text x="430" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">进程是资源容器，线程是其中的执行流</text>
+
+  <!-- 左：单线程进程 -->
+  <text x="215" y="54" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16467A">进程 A（单线程）</text>
+  <rect x="40" y="68" width="350" height="222" rx="12" fill="#fff" stroke="#1F5C99" stroke-width="2"/>
+  <text x="56" y="90" font-size="11.5" fill="#7A8699">独立的虚拟地址空间</text>
+  <g font-size="12.5" fill="#fff" text-anchor="middle" font-weight="700">
+    <rect x="56" y="102" width="318" height="32" rx="5" fill="#1F5C99"/><text x="215" y="123">代码段</text>
+    <rect x="56" y="142" width="318" height="32" rx="5" fill="#1F5C99"/><text x="215" y="163">数据段 / BSS</text>
+    <rect x="56" y="182" width="318" height="32" rx="5" fill="#1F5C99"/><text x="215" y="203">堆（共享给线程）</text>
+    <rect x="56" y="222" width="318" height="32" rx="5" fill="#E8A33D"/><text x="215" y="243">唯一的栈</text>
+  </g>
+  <text x="215" y="276" text-anchor="middle" font-size="11.5" fill="#7A8699">一份 PCB + 一个执行上下文</text>
+
+  <!-- 右：多线程进程 -->
+  <text x="645" y="54" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2E6E43">进程 B（含两个线程）</text>
+  <rect x="470" y="68" width="350" height="222" rx="12" fill="#fff" stroke="#3E8E5A" stroke-width="2"/>
+  <text x="486" y="90" font-size="11.5" fill="#3E8E5A">同一地址空间：以下三段由两线程共享</text>
+  <g font-size="12.5" fill="#fff" text-anchor="middle" font-weight="700">
+    <rect x="486" y="102" width="318" height="30" rx="5" fill="#3E8E5A"/><text x="645" y="122">代码段（共享）</text>
+    <rect x="486" y="140" width="318" height="30" rx="5" fill="#3E8E5A"/><text x="645" y="160">数据段 / 堆（共享）</text>
+  </g>
+  <rect x="486" y="182" width="152" height="62" rx="7" fill="#FBEFEF" stroke="#C25450" stroke-width="2"/>
+  <text x="562" y="202" text-anchor="middle" font-size="12" font-weight="700" fill="#C25450">线程 1 私有</text>
+  <text x="562" y="222" text-anchor="middle" font-size="11.5" fill="#4A5568">栈 · 寄存器 · TCB</text>
+  <rect x="652" y="182" width="152" height="62" rx="7" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/>
+  <text x="728" y="202" text-anchor="middle" font-size="12" font-weight="700" fill="#A96A17">线程 2 私有</text>
+  <text x="728" y="222" text-anchor="middle" font-size="11.5" fill="#4A5568">栈 · 寄存器 · TCB</text>
+  <text x="645" y="270" text-anchor="middle" font-size="11.5" fill="#7A8699">共享地址空间与资源，各线程独立执行</text>
+
+  <text x="430" y="318" text-anchor="middle" font-size="12" fill="#7A8699">进程切换要换地址空间；同一进程内线程切换不换地址空间，所以开销更小</text>
+</svg>
+<figcaption>进程拥有独立地址空间；同进程内线程共享代码、数据、堆，各自私有栈、寄存器与线程控制块</figcaption>
+</figure>
+
+<div class="grid">
+  <div class="card"><h5>用户级线程 ULT <span class="tag">内核不可见</span></h5><p>由用户态线程库管理，切换快；但某个线程阻塞会使整个进程阻塞，且不能利用多核并行。</p></div>
+  <div class="card"><h5>内核级线程 KLT <span class="tag g">内核可见</span></h5><p>由内核创建、调度，一个线程阻塞不影响其他线程，可并行；切换需陷入内核，开销较大。</p></div>
+  <div class="card"><h5>多线程模型 <span class="tag r">映射关系</span></h5><p>多对一（ULT→一个 KLT）、一对一（ULT↔KLT）、多对多（多个 ULT 复用多个 KLT）。</p></div>
+</div>
+
+<figure>
+<svg viewBox="0 0 860 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="用户级线程与内核级线程的三种映射模型">
+  <defs>
+    <marker id="c2m" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#7A8699"/></marker>
+  </defs>
+  <rect width="860" height="240" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">ULT 与 KLT 的三种多线程模型</text>
+  <g font-size="12" font-weight="700" text-anchor="middle" fill="#4A5568">
+    <text x="145" y="52">多对一</text><text x="425" y="52">一对一</text><text x="705" y="52">多对多</text>
+  </g>
+  <g font-size="10" text-anchor="middle" fill="#fff" font-weight="700">
+    <!-- 多对一：3 个 ULT 映射到 1 个 KLT -->
+    <circle cx="70" cy="86" r="13" fill="#E8A33D"/><text x="70" y="90">U</text>
+    <circle cx="145" cy="86" r="13" fill="#E8A33D"/><text x="145" y="90">U</text>
+    <circle cx="220" cy="86" r="13" fill="#E8A33D"/><text x="220" y="90">U</text>
+    <g stroke="#7A8699" stroke-width="1.6" marker-end="url(#c2m)" fill="none">
+      <path d="M70 100 L138 132"/><path d="M145 100 L145 132"/><path d="M220 100 L152 132"/>
+    </g>
+    <circle cx="145" cy="148" r="16" fill="#1F5C99"/><text x="145" y="152">K</text>
+    <rect x="95" y="184" width="100" height="26" rx="6" fill="#ECF5EE" stroke="#3E8E5A"/>
+    <text x="145" y="201" font-size="11" fill="#2E6E43">1 核</text>
+    <text x="145" y="230" font-size="11" fill="#C25450">一阻塞，全进程阻塞</text>
+
+    <!-- 一对一：每个 ULT 对应一个 KLT -->
+    <circle cx="340" cy="86" r="13" fill="#E8A33D"/><text x="340" y="90">U</text>
+    <circle cx="425" cy="86" r="13" fill="#E8A33D"/><text x="425" y="90">U</text>
+    <circle cx="510" cy="86" r="13" fill="#E8A33D"/><text x="510" y="90">U</text>
+    <g stroke="#7A8699" stroke-width="1.6" marker-end="url(#c2m)" fill="none">
+      <path d="M340 100 L340 132"/><path d="M425 100 L425 132"/><path d="M510 100 L510 132"/>
+    </g>
+    <circle cx="340" cy="148" r="16" fill="#1F5C99"/><text x="340" y="152">K</text>
+    <circle cx="425" cy="148" r="16" fill="#1F5C99"/><text x="425" y="152">K</text>
+    <circle cx="510" cy="148" r="16" fill="#1F5C99"/><text x="510" y="152">K</text>
+    <rect x="360" y="184" width="130" height="26" rx="6" fill="#ECF5EE" stroke="#3E8E5A"/>
+    <text x="425" y="201" font-size="11" fill="#2E6E43">多核并行</text>
+    <text x="425" y="230" font-size="11" fill="#4A5568">并行好，切换开销大</text>
+
+    <!-- 多对多：4 个 ULT 复用 2 个 KLT -->
+    <circle cx="620" cy="86" r="13" fill="#E8A33D"/><text x="620" y="90">U</text>
+    <circle cx="675" cy="86" r="13" fill="#E8A33D"/><text x="675" y="90">U</text>
+    <circle cx="735" cy="86" r="13" fill="#E8A33D"/><text x="735" y="90">U</text>
+    <circle cx="790" cy="86" r="13" fill="#E8A33D"/><text x="790" y="90">U</text>
+    <g stroke="#7A8699" stroke-width="1.6" marker-end="url(#c2m)" fill="none">
+      <path d="M620 100 L652 132"/><path d="M675 100 L668 132"/>
+      <path d="M735 100 L737 132"/><path d="M790 100 L753 132"/>
+    </g>
+    <circle cx="660" cy="148" r="16" fill="#1F5C99"/><text x="660" y="152">K</text>
+    <circle cx="745" cy="148" r="16" fill="#1F5C99"/><text x="745" y="152">K</text>
+    <rect x="655" y="184" width="100" height="26" rx="6" fill="#ECF5EE" stroke="#3E8E5A"/>
+    <text x="705" y="201" font-size="11" fill="#2E6E43">多核</text>
+    <text x="705" y="230" font-size="11" fill="#4A5568">兼顾并行与开销</text>
+  </g>
+</svg>
+<figcaption>U 表示用户级线程 ULT，K 表示内核级线程 KLT；三种模型体现映射关系与开销的取舍</figcaption>
+</figure>
+
+<div class="note">
+  <span class="label">提示</span><br>
+  现代主流实现（如 Linux pthread、Windows）采用<strong>一对一模型</strong>：每个用户线程对应一个内核线程，既可获得多核并行，又能在某线程阻塞时调度同进程的其他线程。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">进程间通信 IPC · 对比与小结</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>方式</th><th>原理</th><th>关键特点</th></tr></thead>
+<tbody>
+<tr><td><strong>共享存储</strong></td><td>多个进程映射同一块物理内存</td><td>速度最快；必须配合同步互斥保护共享区</td></tr>
+<tr><td><strong>消息传递</strong></td><td>直接发给对方，或经信箱/消息队列间接传递</td><td>不需共享内存，封装性好，由内核介入</td></tr>
+<tr><td><strong>管道</strong></td><td>连接读写进程的共享文件；无名管道、有名 FIFO</td><td>流式字节、单向传输，父子进程常用</td></tr>
+<tr><td><strong>信号 / 信号量</strong></td><td>信号异步通知；信号量用于同步互斥</td><td>信号携带信息量小，不适合大量数据</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="trap">
+  <span class="label">易错点</span><br>
+  ① <strong>阻塞态不能直达执行态</strong>，必须经就绪态重新排队；<strong>就绪态也不能直接进入阻塞态</strong>（只有运行中的进程才会因等待事件而阻塞）。<br>
+  ② "共享内存最快"指的是数据传递阶段，但进程仍需用信号量等机制同步，同步开销不能忽略。
+</div>
+<div class="ok">
+  <span class="label">要点</span><br>
+  区分进程与线程只需抓两条：<strong>进程是资源分配单位、地址空间独立</strong>；<strong>线程是 CPU 调度单位、同进程内共享地址空间</strong>。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27797" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》2.2 进程的描述</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27797" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27797</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/3_Processes.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 3 章 进程</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/3_Processes.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/3_Processes.html</a><p class="ref-d">进程的概念、进程控制块 PCB、五状态转换图与进程调度队列，与本节的状态机完全对应。</p></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/4_Threads.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 4 章 线程</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/4_Threads.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/4_Threads.html</a><p class="ref-d">用户级线程与内核级线程、多线程模型（多对一、一对一、多对多）的对比讲解。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf" target="_blank" rel="noopener">OSTEP · 第 4 章 The Abstraction: The Process</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf</a><p class="ref-d">从「进程就是正在运行的程序」这个抽象出发，讲进程的地址空间、状态与上下文切换。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf" target="_blank" rel="noopener">OSTEP · 第 26 章 Concurrency: An Introduction（线程）</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf</a><p class="ref-d">用一个多线程计数器例子说明线程共享地址空间带来的问题，解释线程与进程的本质区别。</p></li><li class="ref-item"><a class="ref-t" href="https://man7.org/linux/man-pages/man7/pthreads.7.html" target="_blank" rel="noopener">Linux man-pages · pthreads(7)</a><a class="ref-u" href="https://man7.org/linux/man-pages/man7/pthreads.7.html" target="_blank" rel="noopener">https://man7.org/linux/man-pages/man7/pthreads.7.html</a><p class="ref-d">Linux 线程（pthreads）的官方手册，看线程在真实系统里如何创建、有哪些共享与私有资源。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch2-1.js">
+<div class="panel viz-panel">
+<style>
+.b21-evt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.b21-evt .et{font-size:12.5px;color:var(--ink-soft);margin-right:2px}
+.b21-evt button{font-family:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);border-radius:7px;padding:7px 12px;cursor:pointer;transition:.15s}
+.b21-evt button:hover{border-color:var(--accent);color:var(--accent-deep)}
+.b21-cols{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.b21-col{border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:8px;min-height:232px;transition:.3s}
+.b21-col.hot{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.b21-ct{font-size:12px;font-weight:700;text-align:center;padding:5px 0;margin-bottom:9px;border-radius:6px;color:#fff}
+.b21-card{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:7px 8px;margin-bottom:7px;font-size:11.5px;box-shadow:0 1px 3px rgba(27,36,48,.07);animation:b21in .35s ease}
+@keyframes b21in{from{opacity:0;transform:translateY(-9px) scale(.96)}to{opacity:1;transform:none}}
+.b21-card.now{border-color:var(--accent);border-width:2px;box-shadow:0 2px 10px rgba(31,92,153,.2)}
+.b21-card .cn2{font-weight:700;color:var(--ink);display:flex;align-items:center;gap:5px}
+.b21-card .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.b21-card .cs{color:var(--ink-faint);margin-top:4px;line-height:1.5}
+.b21-card .cs b{color:var(--ink-soft)}
+.b21-cpu{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:9px;font-size:12.5px;color:var(--ink-soft)}
+.b21-cpu .badge{border-radius:6px;padding:3px 10px;background:var(--accent);color:#fff;font-weight:700}
+.b21-cpu .idle{color:var(--ink-faint);font-style:italic}
+.b21-trans{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:7px;padding:7px 11px;font-size:12.5px;color:var(--accent-deep);margin-bottom:11px}
+.b21-counts{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--ink-soft)}
+.b21-counts span{border:1px solid var(--line);border-radius:14px;padding:4px 10px;background:var(--paper)}
+.b21-counts b{font-family:var(--mono);color:var(--accent-deep);font-size:14px}
+@media(max-width:760px){.b21-cols{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<h2 class="sec">进程与线程 · 交互式动画演示</h2>
+<p class="viz-intro">进程是资源分配的基本单位，PCB 是它存在的唯一标志。五状态模型描述了进程从创建到终止的完整生命周期。这里让多个进程卡片在<strong>创建 / 就绪 / 运行 / 阻塞 / 终止</strong>五个状态列之间真实移动，逐步观察调度、时间片到、等待 I/O、I/O 完成唤醒等转换。注意：<strong>阻塞态不能直接回到运行态</strong>，必须先转就绪重新排队。</p>
+
+<div class="b21-evt viz-toolbar">
+  <span class="et">触发事件（跳到下一次发生）：</span>
+  <button type="button" class="evt-btn" data-evt="slice">时间片到</button>
+  <button type="button" class="evt-btn" data-evt="io">等待 I/O</button>
+  <button type="button" class="evt-btn" data-evt="done">I/O 完成</button>
+</div>
+
+<div class="viz-stage">
+  <div class="stage-head">
+    <span class="policy-name">进程五状态转换模型</span>
+    <span class="clock">单 CPU · 可抢占调度</span>
+  </div>
+  <div class="b21-cpu">CPU：<span id="b21Cpu" class="idle">空闲</span></div>
+  <div class="b21-trans" id="b21Trans">本次转换：等待开始</div>
+
+  <div class="b21-cols">
+    <div class="b21-col" id="b21ColNew"><div class="b21-ct" style="background:#E8A33D">创建态 New</div><div class="b21-cards" id="b21C0"></div></div>
+    <div class="b21-col" id="b21ColReady"><div class="b21-ct" style="background:#1F5C99">就绪态 Ready</div><div class="b21-cards" id="b21C1"></div></div>
+    <div class="b21-col" id="b21ColRun"><div class="b21-ct" style="background:#3E8E5A">执行态 Running</div><div class="b21-cards" id="b21C2"></div></div>
+    <div class="b21-col" id="b21ColBlock"><div class="b21-ct" style="background:#C25450">阻塞态 Blocked</div><div class="b21-cards" id="b21C3"></div></div>
+    <div class="b21-col" id="b21ColExit"><div class="b21-ct" style="background:#7A8699">终止态 Exit</div><div class="b21-cards" id="b21C4"></div></div>
+  </div>
+</div>
+
+<div class="viz-controls">
+  <span class="step-info">步骤 <b id="b21StepCur">1</b> / <b id="b21StepTotal">1</b></span>
+  <button type="button" class="ctrl-btn" id="b21Reset" title="重置">⟲</button>
+  <button type="button" class="ctrl-btn" id="b21Prev" title="上一步">◀</button>
+  <button type="button" class="ctrl-btn play" id="b21Play" title="播放/暂停">▶</button>
+  <button type="button" class="ctrl-btn" id="b21Next" title="下一步">▶|</button>
+  <div class="speed-ctrl">
+    <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+    <button type="button" class="speed-btn on" data-speed="1">1×</button>
+    <button type="button" class="speed-btn" data-speed="2">2×</button>
+  </div>
+</div>
+
+<div class="viz-stats">
+  <div class="stats-title">本步状态说明</div>
+  <div class="step-desc" id="b21Desc">点击播放或下一步，观察三个进程在五状态之间的迁移。</div>
+  <div class="b21-counts" id="b21Counts"></div>
+  <div class="table-wrap" style="margin-top:12px">
+    <table class="viz-table">
+      <thead><tr><th>进程</th><th>当前状态</th><th>占用 CPU 单位</th><th>等待事件</th><th>说明</th></tr></thead>
+      <tbody id="b21StatBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="compare-area">
+  <div class="stats-title">转换规则要点</div>
+  <div class="compare-note">
+    <div class="cn ok"><b>创建 → 就绪</b>：创建完成并调入内存后进入就绪队列；<b>就绪 → 运行</b>：被调度程序选中，获得 CPU。</div>
+    <div class="cn"><b>运行 → 阻塞</b>：进程主动请求 I/O 或等待事件，是<strong>主动</strong>行为；<b>阻塞 → 就绪</b>：I/O 完成由中断唤醒，不能直接回运行态。</div>
+    <div class="cn"><b>运行 → 就绪</b>：时间片到或被更高优先级进程抢占，被动让出 CPU；<b>运行 → 终止</b>：运行结束或异常退出，回收 PCB 与资源。</div>
+    <div class="cn"><b>进程 vs 线程</b>：进程是资源分配单位、地址空间独立；线程是 CPU 调度单位，同进程内共享代码、数据、堆，各自私有栈与寄存器。</div>
+  </div>
+</div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 12 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程概念</span>
+</div>
+<div class="exam-stem"><p>下列关于父进程与子进程的叙述中，错误的是（ ）。</p>
+<p>A. 父进程与子进程可以并发执行</p>
+<p>B. 父进程与子进程共享虚拟地址空间</p>
+<p>C. 父进程与子进程有不同的进程控制块</p>
+<p>D. 父进程与子进程不能同时使用同一临界资源</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>父进程与子进程 当然可以并发执行，选项 A 正确。父进程可与子进程共享一部分资源，但 不能共享虚拟地址空间，在创建子进程时，会为子进程分配资源，如虚拟地址空间等，选 项 B 错误。临界资源一次只能为一个进程所用，选项 D 正确。进程控制块 PCB 是进程存 在的唯一标志，每个进程都有自己的 PCB，选项 C 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程文件管理</span>
+</div>
+<div class="exam-stem"><p>若多个进程共享同一个文件 F，则下列叙述中，正确的是（ ）。</p>
+<p>A. 各进程只能用“读”方式打开文件 F</p>
+<p>B. 在系统打开文件表中仅有一个表项包含 F 的属性</p>
+<p>C. 各进程的用户打开文件表中关于 F 的表项内容相同</p>
+<p>D. 进程关闭 F 时，系统删除 F 在系统打开文件表中的表项</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>多个进程可同时以“读”或“写”方式打开文件，操作系统并不保证写操作的互斥性，进程可通过系统调用对文件加锁，保证互斥写（读者 - 写者问题），选项 A 错误。</p>
+<p>整个系统只有一个 系统文件打开表，同一个文件打开多次只需改变引用计数，选项 B 正确。</p>
+<p>用户进程的打开文件表关于同一个文件不一定相同，例如读写指针位置不一定相同，选项 C 错误。</p>
+<p>进程关闭文件时，文件的引用计数减 1 , 引用计数变为 0 时才删除系统打开文件表中的表项，选项 D 错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程状态</span>
+</div>
+<div class="exam-stem"><p>下列选项中，可能将进程唤醒的事件是（ ）。</p>
+<p>Ⅰ.I/O 结束</p>
+<p>Ⅱ.某进程退出临界区</p>
+<p>Ⅲ.当前进程的时间片用完</p>
+<p>A. 仅Ⅰ</p>
+<p>B. 仅Ⅲ</p>
+<p>C. 仅Ⅰ、Ⅱ</p>
+<p>D. Ⅰ、Ⅱ、Ⅲ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>参考 进程状态转化，当被阻塞进程等待的某资源为可用时，进程将会被唤醒。I/O 结束后，等待该 I/O 结束而被阻塞的有关进程就会被唤醒，Ⅰ正确；某进程退出临界区后，之前因需要进入该临界区而被阻塞的有关进程就会被唤醒，Ⅱ正确，当前进程的时间片用完后进入就绪队列等待重新调度，优先级最高的进程将获得处理机资源从就绪态变成执行态，Ⅲ错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程状态</span>
+</div>
+<div class="exam-stem"><p>下列选项中，可能导致当前进程 P 阻塞的事件是（  ）。</p>
+<p>Ⅰ.进程 P 申请临界资源</p>
+<p>Ⅱ.进程 P 从磁盘读数据</p>
+<p>Ⅲ.系统将 CPU 分配给高优先级的进程</p>
+<p>A. 仅Ⅰ</p>
+<p>B. 仅Ⅱ</p>
+<p>C. 仅Ⅰ、Ⅱ</p>
+<p>D. Ⅰ、Ⅱ、Ⅲ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察 进程的状态转化，进程等待某资源为可用（不包括处理机）或等待输入／输出完成均会进入阻塞状态，故 I、II 正确；III 中情况发生时，进程进入就绪状态，故 III 错误，答案选 C。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 25 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程和线程</span>
+</div>
+<div class="exam-stem"><p>属于同一进程的两个线程 thread1 和 thread2 并发执行，共享初值为 0 的全局变量 x。thread1 和 thread2 实现对全局变量 x 加 1 的机器级代码描述如下：</p>
+<p><code>`</code></p>
+<p>thread1</p>
+<p>mov R1, x // (x) → R1</p>
+<p>inc R1 // (R1) + 1 → R1</p>
+<p>mov x, R1 // (R1) → x</p>
+<p>thread2</p>
+<p>mov R2, x // (x) → R2</p>
+<p>inc R2 // (R2) + 1 → R2</p>
+<p>mov x, R2 // (R2) → x</p>
+<p><code>`</code></p>
+<p>在所有可能的指令执行序列中，使 x 的值为 2 的序列个数是（）。</p>
+<p>A. 1</p>
+<p>B. 2</p>
+<p>C. 3</p>
+<p>D. 4</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>仔细阅读两个线程代码可知，threadl 和 thread2 均是对 x 进行加 1 操作，x 初始值为 0，若要使得最终 x = 2，只有先执行 thread1 再执行 thread2，或先执行 thread2 再执行 threadl，故只有 2 种可能，选 B。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：处理机调度算法、时间片轮转</span>
+</div>
+<div class="exam-stem"><p>下列有关基于时间片的进程调度的叙述中，错误的是（ ）。</p>
+<p>A. 时间片越短，进程切换的次数越多，系统开销也越大</p>
+<p>B. 当前进程的时间片用完后，该进程状态由执行态变为阻塞态</p>
+<p>C. 时钟中断发生后，系统会修改当前进程在时间片内的剩余时间</p>
+<p>D. 影响时间片大小的主要因素包括响应时间、系统开销和进程数量等</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>进程切换带来系统开销，切换次数越多，开销越大，A 正确。当前进程的时间片用完后，它的状态由执行态变为就绪态，B 错误。时钟中断是系统中特定的周期性时钟节拍。操作系统通过它来确定时间间隔，实现时间的延时和任务的超时，C 正确。现代操作系统为了保证性能最优，通常根据响应时间、系统开销、进程数量、进程运行时间、进程切换开销等因素确定 时间片大小，D 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：处理机调度算法</span>
+</div>
+<div class="exam-stem"><p>某进程调度程序采用基于优先数 (priority) 的调度策略，即选择优先数最小的进程运行，进程创建时由用户指定一个 nice 作为静态优先数。为了动态调整优先数，引入运行时间 cpuTime 和等待时间 waitTime，初值均为 0。进程处于执行态时，cpuTime 定时加 1，且 waitTime 置 0；进程处于就绪态时，cpuTime 置 0，waitTime 定时加 1。请回答下列问题。</p>
+<p>(1) 若调度程序只将 nice 的值作为进程的优先数，即 priority=nice，则可能会出现饥饿现象，为什么？</p>
+<p>(2) 使用 nice、cpuTime 和 waitTime 设计一种动态优先数计算方法，以避免产生饥饿现象，并说明 waitTime 的作用。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）由于采用了静态优先数，当就绪队列中总有优先数较小的进程时，优先数较大的进程一直没有机会运行，因而会出现饥饿现象。（2 分）</p>
+<p>2）优先数 priority 的计算公式为 priority = nice + k1 × cpuTime - k2 × waitTime，其中 k1 &gt; 0，k2 &gt; 0，用来分别调整 cpuTime 和 waitTime 在 priority 中所占的比例。（3 分）waitTime 可使长时间等待的进程优先数减少，从而避免出现饥饿现象。（1 分）</p>
+<p>【评分说明】</p>
+<p>①公式中包含 nice 给 1 分，利用 cpuTime 增大优先数给 1 分，利用 waitTime 减少优先数 给 1 分；部分正确，酌情给分。</p>
+<p>②若考生给出包含 nice、cpuTime 和 waitTime 的其他合理的优先数计算方法，同样给分。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 25 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程状态</span>
+</div>
+<div class="exam-stem"><p>下列选项中，会导致进程从执行态变为就绪态的事件是（  ）。</p>
+<p>A. 执行 P(wait) 操作</p>
+<p>B. 申请内存失败</p>
+<p>C. 启动 I/O 设备</p>
+<p>D. 被高优先级进程抢占</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>参考 状态转化，A、B 和 C 都 因为请求某一资源会进入阻塞态，而 D 只是被剥夺了处理机资源，进入就绪态，一 旦得到处理机即可运行。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程间通信</span>
+</div>
+<div class="exam-stem"><p>下列关于管道（Pipe）通信的叙述中，正确的是（  ）。</p>
+<p>A. 一个管道可实现双向数据传输</p>
+<p>B. 管道的容量仅受磁盘容量大小限制</p>
+<p>C. 进程对管道进行读操作和写操作都可能被阻塞</p>
+<p>D. 一个管道只能有一个读进程或一个写进程对其操作</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>管道 实际上是一种固定大小的缓冲区，管道对于管道两端的进程而言，就是一个文件，但它不是普通的文件，它不属于某种文件系统，而是自立门户，单独构成一种文件系统，并且只存在于内存中。它是一种 半双工 的进程通信机制：同一时刻只能有一个方向的数据流动，因此一个管道 不能 实现双向数据传输，要实现父子进程双向通信必须建立两个管道，选项 A 错误。管道的容量通常为内存中的一页，受内存大小限制而不是磁盘容量限制，选项 B 错误。当管道满时写进程会被阻塞，当管道空时读进程会被阻塞，读、写都可能阻塞，选项 C 正确。一个管道允许多个进程对其进行读或写（只需互斥访问），并不限定只能有一个读进程或一个写进程，选项 D 错误。因此选 C。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程状态</span>
+</div>
+<div class="exam-stem"><p>一个进程的读磁盘操作完成后，操作系统针对该进程必做的是（  ）。</p>
+<p>A. 修改进程状态为就绪态</p>
+<p>B. 降低进程优先级</p>
+<p>C. 给进程分配用户内存空间</p>
+<p>D. 增加进程时间片大小</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察 状态种类，进程申请读磁盘操作的时候，因为要等待 I/O 操作完成，会把自身阻塞，此时进程就变为了阻塞状态，当 I/O 操作完成后，进程得到了想要的资源，就会从阻塞态转换到就绪态（这是操作系统的行为）。而降低进程优先级、分配用户内存空间和增加进程的时间片大小都不一定会发生，选 A。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程与线程-区别</span>
+</div>
+<div class="exam-stem"><p>下列关于进程和线程的叙述中，正确的是（）。</p>
+<p>A. 不管系统是否支持线程，进程都是资源分配的基本单位</p>
+<p>B. 线程是资源分配的基本单位，进程是调度的基本单位</p>
+<p>C. 系统级线程和用户级线程的切换都需要内核的支持</p>
+<p>D. 同一进程中的各个线程拥有各自不同的地址空间</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在引入线程后，进程依然还是资源分配的基本单位，线程是调度的基本单位，同一进程中的各个线程共享进程的地址空间。在用户级线程中，有关线程管理的所有工作都由应用程序完成，无须内核的干预，内核意识不到线程的存在。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程管理-进程创建</span>
+</div>
+<div class="exam-stem"><p>下列选项中，导致创建新进程的操作是（）。</p>
+<p>I. 用户登录成功</p>
+<p>II. 设备分配</p>
+<p>III. 启动程序执行</p>
+<p>A. 仅 I 和 II</p>
+<p>B. 仅 II 和 III</p>
+<p>C. 仅 I 和 III</p>
+<p>D. I、II 和 III</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>引起进程创建的事件有：用户登录、作业调度、提供服务、应用请求等。I. 用户登录成功后，系统要为此创建一个用户管理的进程，包括用户桌面、环境等。所有的用户进程会在该进程下创建和管理。II. 设备分配是通过在系统中设置相应的数据结构实现的，不需要创建进程。III. 启动程序执行是典型的引起创建进程的事件。</p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">进程</h4>
+<p>我们编写的代码只是一个存储在硬盘的静态文件，通过编译后就会生成二进制可执行文件，当我们运行这个可执行文件后，它会被装载到内存中，接着 CPU 会执行程序中的每一条指令，那么这个<strong>运行中的程序，就被称为「进程」（Process）</strong>。</p>
+<p>现在我们考虑有一个会读取硬盘文件数据的程序被执行了，那么当运行到读取文件的指令时，就会去从硬盘读取数据，但是硬盘的读写速度是非常慢的，那么在这个时候，如果 CPU 傻傻的等硬盘返回数据的话，那 CPU 的利用率是非常低的。</p>
+<p>做个类比，你去煮开水时，你会傻傻的等水壶烧开吗？很明显，小孩也不会傻等。我们可以在水壶烧开之前去做其他事情。当水壶烧开了，我们自然就会听到“嘀嘀嘀”的声音，于是再把烧开的水倒入到水杯里就好了。</p>
+<p>所以，当进程要从硬盘读取数据时，CPU 不需要阻塞等待数据的返回，而是去执行另外的进程。当硬盘数据返回时，CPU 会收到个<strong>中断</strong>，于是 CPU 再继续运行这个进程。</p>
+<figure>
+<img src="../../media/book/file130.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>这种<strong>多个程序、交替执行</strong>的思想，就有 CPU 管理多个进程的初步想法。</p>
+<p>对于一个支持多进程的系统，CPU 会从一个进程快速切换至另一个进程，其间每个进程各运行几十或几百个毫秒。</p>
+<p>虽然单核的 CPU 在某一个瞬间，只能运行一个进程。但在 1 秒钟期间，它可能会运行多个进程，这样就产生<strong>并行的错觉</strong>，实际上这是<strong>并发</strong>。</p>
+<blockquote>
+<p>并发和并行有什么区别？</p>
+</blockquote>
+<p>一图胜千言。</p>
+<figure>
+<img src="../../media/book/file131.jpg" alt="示意图" loading="lazy">
+</figure>
+<blockquote>
+<p>进程与程序的关系的类比</p>
+</blockquote>
+<p>到了晚饭时间，一对小情侣肚子都咕咕叫了，于是男生见机行事，就想给女生做晚饭，所以他就在网上找了辣子鸡的菜谱，接着买了一些鸡肉、辣椒、香料等材料，然后边看边学边做这道菜。</p>
+<figure>
+<img src="../../media/book/file132.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>突然，女生说她想喝可乐，那么男生只好把做菜的事情暂停一下，并在手机菜谱标记做到哪一个步骤，把状态信息记录了下来。</p>
+<p>然后男生听从女生的指令，跑去下楼买了一瓶冰可乐后，又回到厨房继续做菜。</p>
+<p><strong>这体现了，CPU 可以从一个进程（做菜）切换到另外一个进程（买可乐），在切换前必须要记录当前进程中运行的状态信息，以备下次切换回来的时候可以恢复执行。</strong></p>
+<p>所以，可以发现进程有着「<strong>运行 - 暂停 - 运行</strong>」的活动规律。</p>
+
+<h4 data-number="5.1.1.1">进程的状态</h4>
+<p>在上面，我们知道了进程有着「运行 - 暂停 - 运行」的活动规律。一般说来，一个进程并不是自始至终连续不停地运行的，它与并发执行中的其他进程的执行是相互制约的。</p>
+<p>它有时处于运行状态，有时又由于某种原因而暂停运行处于等待状态，当使它暂停的原因消失后，它又进入准备运行状态。</p>
+<p>所以，<strong>在一个进程的活动期间至少具备三种基本状态，即运行状态、就绪状态、阻塞状态。</strong></p>
+<figure>
+<img src="../../media/book/file133.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>上图中各个状态的意义：</p>
+<ul>
+<li><p>运行状态（<em>Runing</em>）：该时刻进程占用 CPU；</p></li>
+<li><p>就绪状态（<em>Ready</em>）：可运行，由于其他进程处于运行状态而暂时停止运行；</p></li>
+<li><p>阻塞状态（<em>Blocked</em>）：该进程正在等待某一事件发生（如等待输入/输出操作的完成）而暂时停止运行，这时，即使给它CPU控制权，它也无法运行；</p></li>
+</ul>
+<p>当然，进程还有另外两个基本状态：</p>
+<ul>
+<li><p>创建状态（<em>new</em>）：进程正在被创建时的状态；</p></li>
+<li><p>结束状态（<em>Exit</em>）：进程正在从系统中消失时的状态；</p></li>
+</ul>
+<p>于是，一个完整的进程状态的变迁如下图：</p>
+<figure>
+<img src="../../media/book/file134.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>再来详细说明一下进程的状态变迁：</p>
+<ul>
+<li><p><em>NULL -&gt; 创建状态</em>：一个新进程被创建时的第一个状态；</p></li>
+<li><p><em>创建状态 -&gt; 就绪状态</em>：当进程被创建完成并初始化后，一切就绪准备运行时，变为就绪状态，这个过程是很快的；</p></li>
+<li><p><em>就绪态 -&gt; 运行状态</em>：处于就绪状态的进程被操作系统的进程调度器选中后，就分配给 CPU 正式运行该进程；</p></li>
+<li><p><em>运行状态 -&gt; 结束状态</em>：当进程已经运行完成或出错时，会被操作系统作结束状态处理；</p></li>
+<li><p><em>运行状态 -&gt; 就绪状态</em>：处于运行状态的进程在运行过程中，由于分配给它的运行时间片用完，操作系统会把该进程变为就绪态，接着从就绪态选中另外一个进程运行；</p></li>
+<li><p><em>运行状态 -&gt; 阻塞状态</em>：当进程请求某个事件且必须等待时，例如请求 I/O 事件；</p></li>
+<li><p><em>阻塞状态 -&gt; 就绪状态</em>：当进程要等待的事件完成时，它从阻塞状态变到就绪状态；</p></li>
+</ul>
+<p>如果有大量处于阻塞状态的进程，进程可能会占用着物理内存空间，显然不是我们所希望的，毕竟物理内存空间是有限的，被阻塞状态的进程占用着物理内存就一种浪费物理内存的行为。</p>
+<p>所以，在虚拟内存管理的操作系统中，通常会把阻塞状态的进程的物理内存空间换出到硬盘，等需要再次运行的时候，再从硬盘换入到物理内存。</p>
+<figure>
+<img src="../../media/book/file135.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>那么，就需要一个新的状态，来<strong>描述进程没有占用实际的物理内存空间的情况，这个状态就是挂起状态</strong>。这跟阻塞状态是不一样，阻塞状态是等待某个事件的返回。</p>
+<p>另外，挂起状态可以分为两种：</p>
+<ul>
+<li><p>阻塞挂起状态：进程在外存（硬盘）并等待某个事件的出现；</p></li>
+<li><p>就绪挂起状态：进程在外存（硬盘），但只要进入内存，即刻立刻运行；</p></li>
+</ul>
+<p>这两种挂起状态加上前面的五种状态，就变成了七种状态变迁（留给我的颜色不多了），见如下图：</p>
+<figure>
+<img src="../../media/book/file136.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>导致进程挂起的原因不只是因为进程所使用的内存空间不在物理内存，还包括如下情况：</p>
+<ul>
+<li><p>通过 sleep 让进程间歇性挂起，其工作原理是设置一个定时器，到期后唤醒进程。</p></li>
+<li><p>用户希望挂起一个程序的执行，比如在 Linux 中用 <code>Ctrl+Z</code> 挂起进程；</p></li>
+</ul>
+
+
+
+<h4 data-number="5.1.1.2">进程的控制结构</h4>
+<p>在操作系统中，是用<strong>进程控制块</strong>（<em>process control block，PCB</em>）数据结构来描述进程的。</p>
+<p>那 PCB 是什么呢？打开知乎搜索你就会发现这个东西并不是那么简单。</p>
+<figure>
+<img src="../../media/book/file137.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>打住打住，我们是个正经的人，怎么会去看那些问题呢？是吧，回来回来。</p>
+<p><strong>PCB 是进程存在的唯一标识</strong>，这意味着一个进程的存在，必然会有一个 PCB，如果进程消失了，那么 PCB 也会随之消失。</p>
+<blockquote>
+<p>PCB 具体包含什么信息呢？</p>
+</blockquote>
+<p><strong>进程描述信息：</strong></p>
+<ul>
+<li><p>进程标识符：标识各个进程，每个进程都有一个并且唯一的标识符；</p></li>
+<li><p>用户标识符：进程归属的用户，用户标识符主要为共享和保护服务；</p></li>
+</ul>
+<p><strong>进程控制和管理信息：</strong></p>
+<ul>
+<li><p>进程当前状态，如 new、ready、running、waiting 或 blocked 等；</p></li>
+<li><p>进程优先级：进程抢占 CPU 时的优先级；</p></li>
+</ul>
+<p><strong>资源分配清单：</strong></p>
+<ul>
+<li><p>有关内存地址空间或虚拟地址空间的信息，所打开文件的列表和所使用的 I/O 设备信息。</p></li>
+</ul>
+<p><strong>CPU 相关信息：</strong></p>
+<ul>
+<li><p>CPU 中各个寄存器的值，当进程被切换时，CPU 的状态信息都会被保存在相应的 PCB 中，以便进程重新执行时，能从断点处继续执行。</p></li>
+</ul>
+<p>可见，PCB 包含信息还是比较多的。</p>
+<blockquote>
+<p>每个 PCB 是如何组织的呢？</p>
+</blockquote>
+<p>通常是通过<strong>链表</strong>的方式进行组织，把具有<strong>相同状态的进程链在一起，组成各种队列</strong>。比如：</p>
+<ul>
+<li><p>将所有处于就绪状态的进程链在一起，称为<strong>就绪队列</strong>；</p></li>
+<li><p>把所有因等待某事件而处于等待状态的进程链在一起就组成各种<strong>阻塞队列</strong>；</p></li>
+<li><p>另外，对于运行队列在单核 CPU 系统中则只有一个运行指针了，因为单核 CPU 在某个时间，只能运行一个程序。</p></li>
+</ul>
+<p>那么，就绪队列和阻塞队列链表的组织形式如下图：</p>
+<figure>
+<img src="../../media/book/file138.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>除了链接的组织方式，还有索引方式，它的工作原理：将同一状态的进程组织在一个索引表中，索引表项指向相应的 PCB，不同状态对应不同的索引表。</p>
+<p>一般会选择链表，因为可能面临进程创建，销毁等调度导致进程状态发生变化，所以链表能够更加灵活的插入和删除。</p>
+
+
+<h4 data-number="5.1.1.3">进程的控制</h4>
+<p>我们熟知了进程的状态变迁和进程的数据结构 PCB 后，再来看看进程的<strong>创建、终止、阻塞、唤醒</strong>的过程，这些过程也就是进程的控制。</p>
+<p><strong>01 创建进程</strong></p>
+<p>操作系统允许一个进程创建另一个进程，而且允许子进程继承父进程所拥有的资源，当子进程被终止时，其在父进程处继承的资源应当还给父进程。同时，终止父进程时同时也会终止其所有的子进程。</p>
+<p>注意：Linux 操作系统对于终止有子进程的父进程，会把子进程交给 1 号进程接管。本文所指出的进程终止概念是宏观操作系统的一种观点，最后怎么实现当然是看具体的操作系统。</p>
+<p>创建进程的过程如下：</p>
+<ul>
+<li><p>为新进程分配一个唯一的进程标识号，并申请一个空白的 PCB，PCB 是有限的，若申请失败则创建失败；</p></li>
+<li><p>为进程分配资源，此处如果资源不足，进程就会进入等待状态，以等待资源；</p></li>
+<li><p>初始化 PCB；</p></li>
+<li><p>如果进程的调度队列能够接纳新进程，那就将进程插入到就绪队列，等待被调度运行；</p></li>
+</ul>
+<p><strong>02 终止进程</strong></p>
+<p>进程可以有 3 种终止方式：正常结束、异常结束以及外界干预（信号 <code>kill</code> 掉）。</p>
+<p>终止进程的过程如下：</p>
+<ul>
+<li><p>查找需要终止的进程的 PCB；</p></li>
+<li><p>如果处于执行状态，则立即终止该进程的执行，然后将 CPU 资源分配给其他进程；</p></li>
+<li><p>如果其还有子进程，则应将其所有子进程终止；</p></li>
+<li><p>将该进程所拥有的全部资源都归还给父进程或操作系统；</p></li>
+<li><p>将其从 PCB 所在队列中删除；</p></li>
+</ul>
+<p><strong>03 阻塞进程</strong></p>
+<p>当进程需要等待某一事件完成时，它可以调用阻塞语句把自己阻塞等待。而一旦被阻塞等待，它只能由另一个进程唤醒。</p>
+<p>阻塞进程的过程如下：</p>
+<ul>
+<li><p>找到将要被阻塞进程标识号对应的 PCB；</p></li>
+<li><p>如果该进程为运行状态，则保护其现场，将其状态转为阻塞状态，停止运行；</p></li>
+<li><p>将该 PCB 插入到阻塞队列中去；</p></li>
+</ul>
+<p><strong>04 唤醒进程</strong></p>
+<p>进程由「运行」转变为「阻塞」状态是由于进程必须等待某一事件的完成，所以处于阻塞状态的进程是绝对不可能叫醒自己的。</p>
+<p>如果某进程正在等待 I/O 事件，需由别的进程发消息给它，则只有当该进程所期待的事件出现时，才由发现者进程用唤醒语句叫醒它。</p>
+<p>唤醒进程的过程如下：</p>
+<ul>
+<li><p>在该事件的阻塞队列中找到相应进程的 PCB；</p></li>
+<li><p>将其从阻塞队列中移出，并置其状态为就绪状态；</p></li>
+<li><p>把该 PCB 插入到就绪队列中，等待调度程序调度；</p></li>
+</ul>
+<p>进程的阻塞和唤醒是一对功能相反的语句，如果某个进程调用了阻塞语句，则必有一个与之对应的唤醒语句。</p>
+
+
+<h4 data-number="5.1.1.4">进程的上下文切换</h4>
+<p>各个进程之间是共享 CPU 资源的，在不同的时候进程之间需要切换，让不同的进程可以在 CPU 执行，那么这个<strong>一个进程切换到另一个进程运行，称为进程的上下文切换</strong>。</p>
+<blockquote>
+<p>在详细说进程上下文切换前，我们先来看看 CPU 上下文切换</p>
+</blockquote>
+<p>大多数操作系统都是多任务，通常支持大于 CPU 数量的任务同时运行。实际上，这些任务并不是同时运行的，只是因为系统在很短的时间内，让各个任务分别在 CPU 运行，于是就造成同时运行的错觉。</p>
+<p>任务是交给 CPU 运行的，那么在每个任务运行前，CPU 需要知道任务从哪里加载，又从哪里开始运行。</p>
+<p>所以，操作系统需要事先帮 CPU 设置好 <strong>CPU 寄存器和程序计数器</strong>。</p>
+<p>CPU 寄存器是 CPU 内部一个容量小，但是速度极快的内存（缓存）。我举个例子，寄存器像是你的口袋，内存像你的书包，硬盘则是你家里的柜子，如果你的东西存放到口袋，那肯定是比你从书包或家里柜子取出来要快的多。</p>
+<p>再来，程序计数器则是用来存储 CPU 正在执行的指令位置、或者即将执行的下一条指令位置。</p>
+<p>所以说，CPU 寄存器和程序计数是 CPU 在运行任何任务前，所必须依赖的环境，这些环境就叫做 <strong>CPU 上下文</strong>。</p>
+<p>既然知道了什么是 CPU 上下文，那理解 CPU 上下文切换就不难了。</p>
+<p>CPU 上下文切换就是先把前一个任务的 CPU 上下文（CPU 寄存器和程序计数器）保存起来，然后加载新任务的上下文到这些寄存器和程序计数器，最后再跳转到程序计数器所指的新位置，运行新任务。</p>
+<p>系统内核会存储保持下来的上下文信息，当此任务再次被分配给 CPU 运行时，CPU 会重新加载这些上下文，这样就能保证任务原来的状态不受影响，让任务看起来还是连续运行。</p>
+<p>上面说到所谓的「任务」，主要包含进程、线程和中断。所以，可以根据任务的不同，把 CPU 上下文切换分成：<strong>进程上下文切换、线程上下文切换和中断上下文切换</strong>。</p>
+<blockquote>
+<p>进程的上下文切换到底是切换什么呢？</p>
+</blockquote>
+<p>进程是由内核管理和调度的，所以进程的切换只能发生在内核态。</p>
+<p>所以，<strong>进程的上下文切换不仅包含了虚拟内存、栈、全局变量等用户空间的资源，还包括了内核堆栈、寄存器等内核空间的资源。</strong></p>
+<p>通常，会把交换的信息保存在进程的 PCB，当要运行另外一个进程的时候，我们需要从这个进程的 PCB 取出上下文，然后恢复到 CPU 中，这使得这个进程可以继续执行，如下图所示：</p>
+<figure>
+<img src="../../media/book/file139.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>大家需要注意，进程的上下文开销是很关键的，我们希望它的开销越小越好，这样可以使得进程可以把更多时间花费在执行程序上，而不是耗费在上下文切换。</p>
+<blockquote>
+<p>发生进程上下文切换有哪些场景？</p>
+</blockquote>
+<ul>
+<li><p>为了保证所有进程可以得到公平调度，CPU 时间被划分为一段段的时间片，这些时间片再被轮流分配给各个进程。这样，当某个进程的时间片耗尽了，进程就从运行状态变为就绪状态，系统从就绪队列选择另外一个进程运行；</p></li>
+<li><p>进程在系统资源不足（比如内存不足）时，要等到资源满足后才可以运行，这个时候进程也会被挂起，并由系统调度其他进程运行；</p></li>
+<li><p>当进程通过睡眠函数 sleep 这样的方法将自己主动挂起时，自然也会重新调度；</p></li>
+<li><p>当有优先级更高的进程运行时，为了保证高优先级进程的运行，当前进程会被挂起，由高优先级进程来运行；</p></li>
+<li><p>发生硬件中断时，CPU 上的进程会被中断挂起，转而执行内核中的中断服务程序；</p></li>
+</ul>
+<p>以上，就是发生进程上下文切换的常见场景了。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">线程</h4>
+<p>在早期的操作系统中都是以进程作为独立运行的基本单位，直到后面，计算机科学家们又提出了更小的能独立运行的基本单位，也就是<strong>线程。</strong></p>
+
+<h4 data-number="5.1.2.1">为什么使用线程？</h4>
+<p>我们举个例子，假设你要编写一个视频播放器软件，那么该软件功能的核心模块有三个：</p>
+<ul>
+<li><p>从视频文件当中读取数据；</p></li>
+<li><p>对读取的数据进行解压缩；</p></li>
+<li><p>把解压缩后的视频数据播放出来；</p></li>
+</ul>
+<p>对于单进程的实现方式，我想大家都会是以下这个方式：</p>
+<figure>
+<img src="../../media/book/file140.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>对于单进程的这种方式，存在以下问题：</p>
+<ul>
+<li><p>播放出来的画面和声音会不连贯，因为当 CPU 能力不够强的时候，<code>Read</code> 的时候可能进程就等在这了，这样就会导致等半天才进行数据解压和播放；</p></li>
+<li><p>各个函数之间不是并发执行，影响资源的使用效率；</p></li>
+</ul>
+<p>那改进成多进程的方式：</p>
+<figure>
+<img src="../../media/book/file141.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>对于多进程的这种方式，依然会存在问题：</p>
+<ul>
+<li><p>进程之间如何通信，共享数据？</p></li>
+<li><p>维护进程的系统开销较大，如创建进程时，分配资源、建立 PCB；终止进程时，回收资源、撤销 PCB；进程切换时，保存当前进程的状态信息；</p></li>
+</ul>
+<p>那到底如何解决呢？需要有一种新的实体，满足以下特性：</p>
+<ul>
+<li><p>实体之间可以并发运行；</p></li>
+<li><p>实体之间共享相同的地址空间；</p></li>
+</ul>
+<p>这个新的实体，就是<strong>线程( <em>Thread</em> )</strong>，线程之间可以并发运行且共享相同的地址空间。</p>
+
+
+<h4 data-number="5.1.2.2">什么是线程？</h4>
+<p><strong>线程是进程当中的一条执行流程。</strong></p>
+<p>同一个进程内多个线程之间可以共享代码段、数据段、打开的文件等资源，但每个线程各自都有一套独立的寄存器和栈，这样可以确保线程的控制流是相对独立的。</p>
+<figure>
+<img src="../../media/book/file142.jpg" alt="示意图" loading="lazy">
+</figure>
+<blockquote>
+<p>线程的优缺点？</p>
+</blockquote>
+<p>线程的优点：</p>
+<ul>
+<li><p>一个进程中可以同时存在多个线程；</p></li>
+<li><p>各个线程之间可以并发执行；</p></li>
+<li><p>各个线程之间可以共享地址空间和文件等资源；</p></li>
+</ul>
+<p>线程的缺点：</p>
+<ul>
+<li><p>当进程中的一个线程崩溃时，会导致其所属进程的所有线程崩溃。</p></li>
+</ul>
+<p>举个例子，对于游戏的用户设计，则不应该使用多线程的方式，否则一个用户挂了，会影响其他同个进程的线程。</p>
+
+
+<h4 data-number="5.1.2.3">线程与进程的比较</h4>
+<p>线程与进程的比较如下：</p>
+<ul>
+<li><p>进程是资源（包括内存、打开的文件等）分配的单位，线程是 CPU 调度的单位；</p></li>
+<li><p>进程拥有一个完整的资源平台，而线程只独享必不可少的资源，如寄存器和栈；</p></li>
+<li><p>线程同样具有就绪、阻塞、执行三种基本状态，同样具有状态之间的转换关系；</p></li>
+<li><p>线程能减少并发执行的时间和空间开销；</p></li>
+</ul>
+<p>对于，线程相比进程能减少开销，体现在：</p>
+<ul>
+<li><p>线程的创建时间比进程快，因为进程在创建的过程中，还需要资源管理信息，比如内存管理信息、文件管理信息，而线程在创建的过程中，不会涉及这些资源管理信息，而是共享它们；</p></li>
+<li><p>线程的终止时间比进程快，因为线程释放的资源相比进程少很多；</p></li>
+<li><p>同一个进程内的线程切换比进程切换快，因为线程具有相同的地址空间（虚拟内存共享），这意味着同一个进程的线程都具有同一个页表，那么在切换的时候不需要切换页表。而对于进程之间的切换，切换的时候要把页表给切换掉，而页表的切换过程开销是比较大的；</p></li>
+<li><p>由于同一进程的各线程间共享内存和文件资源，那么在线程之间数据传递的时候，就不需要经过内核了，这就使得线程之间的数据交互效率更高了；</p></li>
+</ul>
+<p>所以，不管是时间效率，还是空间效率线程比进程都要高。</p>
+
+
+<h4 data-number="5.1.2.4">线程的上下文切换</h4>
+<p>在前面我们知道了，线程与进程最大的区别在于：<strong>线程是调度的基本单位，而进程则是资源拥有的基本单位</strong>。</p>
+<p>所以，所谓操作系统的任务调度，实际上的调度对象是线程，而进程只是给线程提供了虚拟内存、全局变量等资源。</p>
+<p>对于线程和进程，我们可以这么理解：</p>
+<ul>
+<li><p>当进程只有一个线程时，可以认为进程就等于线程；</p></li>
+<li><p>当进程拥有多个线程时，这些线程会共享相同的虚拟内存和全局变量等资源，这些资源在上下文切换时是不需要修改的；</p></li>
+</ul>
+<p>另外，线程也有自己的私有数据，比如栈和寄存器等，这些在上下文切换时也是需要保存的。</p>
+<blockquote>
+<p>线程上下文切换的是什么？</p>
+</blockquote>
+<p>这还得看线程是不是属于同一个进程：</p>
+<ul>
+<li><p>当两个线程不是属于同一个进程，则切换的过程就跟进程上下文切换一样；</p></li>
+<li><p><strong>当两个线程是属于同一个进程，因为虚拟内存是共享的，所以在切换时，虚拟内存这些资源就保持不动，只需要切换线程的私有数据、寄存器等不共享的数据</strong>；</p></li>
+</ul>
+<p>所以，线程的上下文切换相比进程，开销要小很多。</p>
+
+
+<h4 data-number="5.1.2.5">线程的实现</h4>
+<p>主要有三种线程的实现方式：</p>
+<ul>
+<li><p><strong>用户线程（<em>User Thread</em>）</strong>：在用户空间实现的线程，不是由内核管理的线程，是由用户态的线程库来完成线程的管理；</p></li>
+<li><p><strong>内核线程（<em>Kernel Thread</em>）</strong>：在内核中实现的线程，是由内核管理的线程；</p></li>
+<li><p><strong>轻量级进程（<em>LightWeight Process</em>）</strong>：在内核中来支持用户线程；</p></li>
+</ul>
+<p>那么，这还需要考虑一个问题，用户线程和内核线程的对应关系。</p>
+<p>首先，第一种关系是<strong>多对一</strong>的关系，也就是多个用户线程对应同一个内核线程：</p>
+<figure>
+<img src="../../media/book/file143.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>第二种是<strong>一对一</strong>的关系，也就是一个用户线程对应一个内核线程：</p>
+<figure>
+<img src="../../media/book/file144.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>第三种是<strong>多对多</strong>的关系，也就是多个用户线程对应到多个内核线程：</p>
+<figure>
+<img src="../../media/book/file145.jpg" alt="示意图" loading="lazy">
+</figure>
+<blockquote>
+<p>用户线程如何理解？存在什么优势和缺陷？</p>
+</blockquote>
+<p>用户线程是基于用户态的线程管理库来实现的，那么<strong>线程控制块（<em>Thread Control Block, TCB</em>）</strong> 也是在库里面来实现的，对于操作系统而言是看不到这个 TCB 的，它只能看到整个进程的 PCB。</p>
+<p>所以，<strong>用户线程的整个线程管理和调度，操作系统是不直接参与的，而是由用户级线程库函数来完成线程的管理，包括线程的创建、终止、同步和调度等。</strong></p>
+<p>用户级线程的模型，也就类似前面提到的<strong>多对一</strong>的关系，即多个用户线程对应同一个内核线程，如下图所示：</p>
+<figure>
+<img src="../../media/book/file146.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>用户线程的<strong>优点</strong>：</p>
+<ul>
+<li><p>每个进程都需要有它私有的线程控制块（TCB）列表，用来跟踪记录它各个线程状态信息（PC、栈指针、寄存器），TCB 由用户级线程库函数来维护，可用于不支持线程技术的操作系统；</p></li>
+<li><p>用户线程的切换也是由线程库函数来完成的，无需用户态与内核态的切换，所以速度特别快；</p></li>
+</ul>
+<p>用户线程的<strong>缺点</strong>：</p>
+<ul>
+<li><p>由于操作系统不参与线程的调度，如果一个线程发起了系统调用而阻塞，那进程所包含的用户线程都不能执行了。</p></li>
+<li><p>当一个线程开始运行后，除非它主动地交出 CPU 的使用权，否则它所在的进程当中的其他线程无法运行，因为用户态的线程没法打断当前运行中的线程，它没有这个特权，只有操作系统才有，但是用户线程不是由操作系统管理的。</p></li>
+<li><p>由于时间片分配给进程，故与其他进程比，在多线程执行时，每个线程得到的时间片较少，执行会比较慢；</p></li>
+</ul>
+<p>以上，就是用户线程的优缺点了。</p>
+<blockquote>
+<p>那内核线程如何理解？存在什么优势和缺陷？</p>
+</blockquote>
+<p><strong>内核线程是由操作系统管理的，线程对应的 TCB 自然是放在操作系统里的，这样线程的创建、终止和管理都是由操作系统负责。</strong></p>
+<p>内核线程的模型，也就类似前面提到的<strong>一对一</strong>的关系，即一个用户线程对应一个内核线程，如下图所示：</p>
+<figure>
+<img src="../../media/book/file147.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>内核线程的<strong>优点</strong>：</p>
+<ul>
+<li><p>在一个进程当中，如果某个内核线程发起系统调用而被阻塞，并不会影响其他内核线程的运行；</p></li>
+<li><p>分配给线程，多线程的进程获得更多的 CPU 运行时间；</p></li>
+</ul>
+<p>内核线程的<strong>缺点</strong>：</p>
+<ul>
+<li><p>在支持内核线程的操作系统中，由内核来维护进程和线程的上下文信息，如 PCB 和 TCB；</p></li>
+<li><p>线程的创建、终止和切换都是通过系统调用的方式来进行，因此对于系统来说，系统开销比较大；</p></li>
+</ul>
+<p>以上，就是内核线程的优缺点了。</p>
+<blockquote>
+<p>最后的轻量级进程如何理解？</p>
+</blockquote>
+<p><strong>轻量级进程（<em>Light-weight process，LWP</em>）是内核支持的用户线程，一个进程可有一个或多个 LWP，每个 LWP 是跟内核线程一对一映射的，也就是 LWP 都是由一个内核线程支持。</strong></p>
+<p>另外，LWP 只能由内核管理并像普通进程一样被调度，Linux 内核是支持 LWP 的典型例子。</p>
+<p>在大多数系统中，<strong>LWP与普通进程的区别也在于它只有一个最小的执行上下文和调度程序所需的统计信息</strong>。一般来说，一个进程代表程序的一个实例，而 LWP 代表程序的执行线程，因为一个执行线程不像进程那样需要那么多状态信息，所以 LWP 也不带有这样的信息。</p>
+<p>在 LWP 之上也是可以使用用户线程的，那么 LWP 与用户线程的对应关系就有三种：</p>
+<ul>
+<li><p><code>1 : 1</code>，即一个 LWP 对应 一个用户线程；</p></li>
+<li><p><code>N : 1</code>，即一个 LWP 对应多个用户线程；</p></li>
+<li><p><code>M : N</code>，即多个 LMP 对应多个用户线程；</p></li>
+</ul>
+<p>接下来针对上面这三种对应关系说明它们优缺点。先看下图的 LWP 模型：</p>
+<figure>
+<img src="../../media/book/file148.jpg" alt="示意图" loading="lazy">
+</figure>
+<p><strong>1 : 1 模式</strong></p>
+<p>一个线程对应到一个 LWP 再对应到一个内核线程，如上图的进程 4，属于此模型。</p>
+<ul>
+<li><p>优点：实现并行，当一个 LWP 阻塞，不会影响其他 LWP；</p></li>
+<li><p>缺点：每一个用户线程，就产生一个内核线程，创建线程的开销较大。</p></li>
+</ul>
+<p><strong>N : 1 模式</strong></p>
+<p>多个用户线程对应一个 LWP 再对应一个内核线程，如上图的进程 2，线程管理是在用户空间完成的，此模式中用户的线程对操作系统不可见。</p>
+<ul>
+<li><p>优点：用户线程要开几个都没问题，且上下文切换发生用户空间，切换的效率较高；</p></li>
+<li><p>缺点：一个用户线程如果阻塞了，则整个进程都将会阻塞，另外在多核 CPU 中，是没办法充分利用 CPU 的。</p></li>
+</ul>
+<p><strong>M : N 模式</strong></p>
+<p>根据前面的两个模型混搭一起，就形成 <code>M:N</code> 模型，该模型提供了两级控制，首先多个用户线程对应到多个 LWP，LWP 再一一对应到内核线程，如上图的进程 3。</p>
+<ul>
+<li><p>优点：综合了前两种优点，大部分的线程上下文发生在用户空间，且多个线程又可以充分利用多核 CPU 的资源。</p></li>
+</ul>
+<p><strong>组合模式</strong></p>
+<p>如上图的进程 5，此进程结合 <code>1:1</code> 模型和 <code>M:N</code> 模型。开发人员可以针对不同的应用特点调节内核线程的数目来达到物理并行性和逻辑并行性的最佳方案。</p>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian">
+<div class="panel">
+<h2 class="sec">进程与线程 · 真实系统实现</h2>
+<nav class="tabbar tabbar-os" role="tablist">
+<button type="button" class="tab on" data-os="linux" role="tab" aria-selected="true">Linux</button>
+<button type="button" class="tab" data-os="windows" role="tab" aria-selected="false">Windows</button>
+<button type="button" class="tab" data-os="harmony" role="tab" aria-selected="false">HarmonyOS</button>
+<button type="button" class="tab" data-os="android" role="tab" aria-selected="false">Android</button>
+<button type="button" class="tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
+</nav>
+<div class="os-board">
+
+
+<div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · fork / clone / exec 与 task_struct</h3>
+<p>Linux 用统一的 <code>struct task_struct</code>（定义于内核源码 <code>include/linux/sched.h</code>）描述进程和线程，其中保存状态、优先级、地址空间指针、打开的文件与调度信息。<code>fork()</code> 通过<strong>写时复制（COW）</strong>创建子进程，初期父子共享页面、写入时才复制；<code>clone()</code> 带 <code>CLONE_VM | CLONE_FS | CLONE_FILES | CLONE_SIGHAND</code> 等标志时创建共享地址空间的线程；<code>execve()</code> 用新程序映像替换当前进程的用户空间，不改进程 ID。</p>
+<pre><code><span class="cm"># 观察进程、线程与进程树</span>
+ps -eLf | head                          <span class="cm"># -L 列出线程（LWP）</span>
+ps -T -p 1234                           <span class="cm"># 查看指定进程的各线程</span>
+pstree -p                               <span class="cm"># 按树形显示父子进程关系</span>
+cat /proc/self/status | grep -E 'Name|Threads|Pid'
+ls /proc/self/task                      <span class="cm"># 该进程的各线程 ID</span></code></pre>
+<div class="note">
+  <span class="label">要点</span><br>
+  Linux 不严格区分"进程"与"线程"：<strong>是否算线程取决于 clone 共享了哪些资源</strong>。共享地址空间的就是同一进程内的线程，否则是独立进程。这也是 Linux 线程切换开销小的原因。
+</div>
+
+</div><div class="os-pane" data-os="windows" role="tabpanel"><h3 class="sub">Windows · CreateProcess、线程与纤程</h3>
+<p>Win32 用 <code>CreateProcess</code> 创建新进程及其初始线程，用 <code>CreateThread</code> 在已有进程内追加线程；一个进程至少有一个主线程，各线程共享进程地址空间与内核对象句柄表，各自拥有栈与寄存器现场。此外 Windows 还提供<strong>纤程（Fiber）</strong>：<code>CreateFiber</code>、<code>ConvertThreadToFiber</code>、<code>SwitchToFiber</code> 由应用在用户态自行调度，内核不可见，正对应"用户级线程"模型。日常可用 <code>tasklist</code> 与 PowerShell 的 <code>Get-Process</code> 查询进程及其线程。</p>
+<pre><code><span class="cm">:: cmd：列出进程，并按映像名过滤</span>
+tasklist
+tasklist /FI "IMAGENAME eq notepad.exe"
+tasklist /V
+<span class="cm"># PowerShell：启动进程并查看其线程集合</span>
+Start-Process notepad.exe
+Get-Process -Name notepad | Select-Object Id, ProcessName, Threads
+Get-Process -Name notepad | Select-Object -ExpandProperty Threads</code></pre>
+<div class="trap">
+  <span class="label">易错点</span><br>
+  <code>CreateProcess</code> 创建的是<strong>进程</strong>（含一个主线程），<code>CreateThread</code> 才是在进程内增线程；纤程的调度由应用自己负责，一个纤程阻塞会阻塞其所在线程，不能自动利用多核。
+</div>
+
+</div><div class="os-pane" data-os="harmony" role="tabpanel"><h3 class="sub">HarmonyOS · LiteOS 任务与任务控制块</h3>
+<p>在轻量系统（LiteOS-M）中，执行流称为<strong>任务（Task）</strong>，由任务控制块描述，<code>LOS_TaskCreate</code> 创建任务并分配独立栈，<code>LOS_TaskDelay</code> 使任务阻塞若干 tick 并触发重新调度。任务优先级数值<strong>越小越高</strong>（0 为最高），初始化参数 <code>TSK_INIT_PARAM_S</code> 指定入口函数、栈大小、优先级和名称。任务切换时，内核把当前任务的寄存器现场保存到其栈和任务控制块，再恢复下一个任务的现场。</p>
+<p>标准系统基于 OpenHarmony 的 Linux 内核，用户态同样使用 pthread 创建线程；LiteOS-A 则在带 MMU 的环境中以进程承载任务、提供地址空间隔离。三种形态的任务最终都对应各自控制块中的现场信息。</p>
+<div class="note">
+  <span class="label">对照</span><br>
+  Linux 的 <code>fork/clone</code>、Windows 的 <code>CreateProcess/CreateThread</code>、LiteOS 的 <code>LOS_TaskCreate</code> 都是"创建执行实体"这一抽象在不同系统中的落地；三者都把现场信息保存在各自的控制块中（task_struct / EPROCESS+ETHREAD / 任务控制块）。
+</div>
+
+</div><div class="os-pane" data-os="android" role="tabpanel"><h3 class="sub">Android · Zygote 分叉与应用进程</h3>
+<p>Android 以<strong>Linux 进程</strong>作为应用隔离边界：安装时系统为每个应用分配唯一的 Linux UID，每个应用进程在自己的沙箱中运行，无权访问其他应用的数据。所有应用进程都由 <strong>Zygote</strong> 通过 <code>fork</code> 孵化，借助写时复制共享已经预加载的运行时和框架代码，因此既快速又保持隔离。</p>
+<p>每个应用进程有一个<strong>主线程（UI 线程）</strong>，默认负责组件生命周期与界面绘制；耗时工作应交由 <code>Thread</code>、<code>HandlerThread</code>、线程池或 Kotlin 协程，它们最终都映射为 Linux 线程。跨进程通信使用 <strong>Binder</strong>，由内核中的 Binder 驱动中转。运行时方面，每个应用进程内运行一个 <strong>ART</strong> 实例（取代早期的 Dalvik），安装时把字节码编译为机器码，运行时配合 JIT 与垃圾回收。进程被 lmkd 回收后，组件会在下次需要时由 Zygote 重新分叉出来。</p>
+
+</div><div class="os-pane" data-os="macos" role="tabpanel"><h3 class="sub">macOS · Mach 任务、线程与 GCD</h3>
+<p>XNU 中，BSD 的"进程"对应 Mach 的 <strong>task（任务）</strong>：一个 task 拥有独立的虚拟地址空间和端口权限，task 内部包含一个或多个 <strong>thread（线程）</strong>，线程才是真正被调度和拥有寄存器现场的对象。用户可用 pthread 或 <code>NSThread</code> 创建线程，也可用 <code>fork</code> / <code>exec</code> 或 <code>posix_spawn</code> 创建新进程；Mach 端口（<code>mach_port_t</code>）与 Mach 消息构成进程间通信的基础。</p>
+<p><strong>GCD（Grand Central Dispatch，libdispatch）</strong>把任务以 block 形式提交到串行或并发队列，由系统维护的工作队列线程池执行，开发者不必直接管理线程。AppKit 应用的主线程运行事件循环，耗时操作应派发到其他队列；若新线程属于另一个 task，内核切换现场时还要通过 pmap 切换地址空间。</p>
+<div class="note">
+  <span class="label">对照</span><br>
+  Android 与 macOS 的"进程"最终都是内核级对象（Linux task_struct / Mach task），ART 虚拟机和 GCD 都只是用户态的执行组织方式；线程在三个系统中都是调度实体，纤程与协程则是用户态调度，内核不可见。
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="pager"><a href="../ch1-4/index.html"><span class="d">← 上一知识点</span><span class="t">操作系统结构、引导与虚拟机</span></a><a class="nx" href="../ch2-2/index.html"><span class="d">下一知识点 →</span><span class="t">CPU 调度与上下文切换</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · 进程与线程</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>

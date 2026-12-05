@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>操作系统的基本概念与特征 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item on" href="../ch1-1/index.html" aria-current="true"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第1章 操作系统概述</span><span class="sep">/</span><span class="cur">操作系统的基本概念与特征</span></div>
+<span class="eyebrow">第1章 · 操作系统概述</span>
+<h1>操作系统的基本概念与特征</h1>
+<p class="lead">并发、共享、虚拟、异步四大特征与五大功能</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <div class="def">
+    <div class="label">定义</div>
+    操作系统是控制和管理计算机硬件与软件资源、合理组织与调度计算机工作流程、方便用户使用的一组程序集合；它是最靠近硬件的一层系统软件，向上为应用程序提供运行环境与接口。
+  </div>
+  <h4 class="sub-title">四大基本特征</h4>
+  <ul>
+    <li><strong>并发</strong>：多个程序在一段时间内宏观上同时推进，微观上交替使用 CPU。并发是操作系统最基本的特征。</li>
+    <li><strong>共享</strong>：系统资源可供多个并发进程共同使用，分为互斥共享（临界资源同一时刻只允许一个访问）与同时访问（宏观同时、微观交替）。</li>
+    <li><strong>虚拟</strong>：把一个物理实体映射为多个逻辑上的对应实体，包括时分复用（虚拟处理机）与空分复用（虚拟内存、虚拟设备）。</li>
+    <li><strong>异步</strong>：进程以不可预知的速度向前推进，何时执行、何时暂停由系统调度决定，但只要环境相同，结果应可重现。</li>
+  </ul>
+  <div class="trap">
+    <span class="label">易混点：并发 ≠ 并行</span><br>
+    并发指同一时间段内多个任务交替推进（单核也可实现）；并行指同一时刻真正同时执行，需要多个处理单元支持。
+  </div>
+  <h4 class="sub-title">五大功能</h4>
+  <ul>
+    <li>处理机管理（进程控制、调度、同步互斥）</li>
+    <li>存储器管理（分配、回收、地址映射、内存保护、虚拟内存）</li>
+    <li>设备管理（缓冲、分配、驱动、中断处理）</li>
+    <li>文件管理（存储空间、目录、文件读写与共享保护）</li>
+    <li>用户接口（命令接口、程序接口即系统调用、图形接口）</li>
+  </ul></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 一图解构</h2>
+
+<figure>
+<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="操作系统四大基本特征关系图">
+  <defs>
+    <marker id="a11" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+    <marker id="b11" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C25450"/></marker>
+  </defs>
+  <rect width="860" height="300" fill="#fff"/>
+  <text x="430" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">四大基本特征：并发是核心，共享是条件，虚拟与异步以并发为前提</text>
+
+  <rect x="30" y="75" width="225" height="82" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="142" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#16467A">共享</text>
+  <text x="142" y="128" text-anchor="middle" font-size="12" fill="#4A5568">互斥共享 · 同时访问</text>
+  <text x="142" y="147" text-anchor="middle" font-size="12" fill="#7A8699">资源供多个并发进程共同使用</text>
+
+  <rect x="350" y="85" width="160" height="70" rx="10" fill="#1F5C99"/>
+  <text x="430" y="115" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">并发</text>
+  <text x="430" y="139" text-anchor="middle" font-size="12" fill="#CFE2F3">最基本的特征</text>
+
+  <rect x="605" y="75" width="225" height="82" rx="10" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="2"/>
+  <text x="717" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#2E6E43">虚拟</text>
+  <text x="717" y="128" text-anchor="middle" font-size="12" fill="#4A5568">时分复用 · 空分复用</text>
+  <text x="717" y="147" text-anchor="middle" font-size="12" fill="#7A8699">一个物理实体映射为多个逻辑实体</text>
+
+  <rect x="350" y="215" width="160" height="60" rx="10" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/>
+  <text x="430" y="242" text-anchor="middle" font-size="15" font-weight="700" fill="#A96A17">异步</text>
+  <text x="430" y="263" text-anchor="middle" font-size="12" fill="#7A8699">推进速度不可预知</text>
+
+  <path d="M255 110 L345 118" stroke="#1F5C99" stroke-width="2" marker-end="url(#a11)" fill="none"/>
+  <path d="M350 133 L260 143" stroke="#C25450" stroke-width="2" marker-end="url(#b11)" fill="none"/>
+  <path d="M515 117 L600 117" stroke="#1F5C99" stroke-width="2" marker-end="url(#a11)" fill="none"/>
+  <path d="M430 160 L430 210" stroke="#1F5C99" stroke-width="2" marker-end="url(#a11)" fill="none"/>
+  <text x="300" y="180" text-anchor="middle" font-size="11" fill="#7A8699">互为存在条件</text>
+  <text x="558" y="105" text-anchor="middle" font-size="11" fill="#7A8699">以并发为前提</text>
+  <text x="478" y="193" text-anchor="middle" font-size="11" fill="#7A8699">以并发为前提</text>
+</svg>
+<figcaption>四大特征关系图：没有并发就无需共享，虚拟与异步都是在并发基础上产生的</figcaption>
+</figure>
+
+<div class="def">
+  <div class="label">定义</div>
+  操作系统是控制和管理计算机硬件与软件资源、合理组织与调度计算机工作流程、方便用户使用的一组程序集合；它是最靠近硬件的一层系统软件，向上为应用程序提供运行环境与接口。
+</div>
+
+<div class="grid">
+  <div class="card"><h5>并发 <span class="tag">核心特征</span></h5><p>多个程序在<strong>同一时间段</strong>内宏观同时推进、微观交替占用 CPU，单核处理器也能实现。</p></div>
+  <div class="card"><h5>共享 <span class="tag g">资源维度</span></h5><p>资源可供多个并发进程共同使用：互斥共享（临界资源）与同时访问（宏观同时、微观交替）。</p></div>
+  <div class="card"><h5>虚拟 <span class="tag">复用技术</span></h5><p>时分复用实现虚拟处理机，空分复用实现虚拟内存与虚拟设备，把有限物理资源"变多"。</p></div>
+  <div class="card"><h5>异步 <span class="tag r">推进方式</span></h5><p>进程以不可预知的速度向前推进，但环境相同时结果必须可重现，这也是正确性的底线。</p></div>
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">五大功能 · 从用户到硬件</h2>
+
+<figure>
+<svg viewBox="0 0 860 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="操作系统五大功能层次图">
+  <defs>
+    <marker id="c11" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="290" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">操作系统：向下管理资源，向上提供接口</text>
+
+  <rect x="330" y="42" width="200" height="38" rx="9" fill="#4A5568"/>
+  <text x="430" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">应用程序 / 用户</text>
+
+  <path d="M430 80 L430 100" stroke="#1F5C99" stroke-width="2" fill="none"/>
+  <path d="M105 100 L760 100" stroke="#1F5C99" stroke-width="2" fill="none"/>
+  <path d="M105 100 L105 116" stroke="#1F5C99" stroke-width="2" marker-end="url(#c11)" fill="none"/>
+  <path d="M265 100 L265 116" stroke="#1F5C99" stroke-width="2" marker-end="url(#c11)" fill="none"/>
+  <path d="M425 100 L425 116" stroke="#1F5C99" stroke-width="2" marker-end="url(#c11)" fill="none"/>
+  <path d="M585 100 L585 116" stroke="#1F5C99" stroke-width="2" marker-end="url(#c11)" fill="none"/>
+  <path d="M745 100 L745 116" stroke="#1F5C99" stroke-width="2" marker-end="url(#c11)" fill="none"/>
+
+  <g font-size="13" font-weight="700" text-anchor="middle" fill="#16467A">
+    <rect x="35" y="120" width="140" height="62" rx="9" fill="#E8F1F9" stroke="#1F5C99"/>
+    <text x="105" y="146">处理机管理</text><text x="105" y="167" font-size="11" font-weight="400" fill="#7A8699">进程控制与调度</text>
+    <rect x="195" y="120" width="140" height="62" rx="9" fill="#E8F1F9" stroke="#1F5C99"/>
+    <text x="265" y="146">存储器管理</text><text x="265" y="167" font-size="11" font-weight="400" fill="#7A8699">分配与地址映射</text>
+    <rect x="355" y="120" width="140" height="62" rx="9" fill="#E8F1F9" stroke="#1F5C99"/>
+    <text x="425" y="146">设备管理</text><text x="425" y="167" font-size="11" font-weight="400" fill="#7A8699">缓冲与驱动</text>
+    <rect x="515" y="120" width="140" height="62" rx="9" fill="#E8F1F9" stroke="#1F5C99"/>
+    <text x="585" y="146">文件管理</text><text x="585" y="167" font-size="11" font-weight="400" fill="#7A8699">目录与存取保护</text>
+    <rect x="675" y="120" width="140" height="62" rx="9" fill="#ECF5EE" stroke="#3E8E5A"/>
+    <text x="745" y="146" fill="#2E6E43">用户接口</text><text x="745" y="167" font-size="11" font-weight="400" fill="#7A8699">命令 / 程序 / 图形</text>
+  </g>
+
+  <path d="M105 182 L105 206" stroke="#1F5C99" stroke-width="2" fill="none"/>
+  <path d="M265 182 L265 206" stroke="#1F5C99" stroke-width="2" fill="none"/>
+  <path d="M425 182 L425 206" stroke="#1F5C99" stroke-width="2" fill="none"/>
+  <path d="M585 182 L585 206" stroke="#1F5C99" stroke-width="2" fill="none"/>
+  <path d="M745 182 L745 206" stroke="#1F5C99" stroke-width="2" fill="none"/>
+  <path d="M105 206 L745 206" stroke="#1F5C99" stroke-width="2" fill="none"/>
+  <path d="M430 206 L430 228" stroke="#1F5C99" stroke-width="2" marker-end="url(#c11)" fill="none"/>
+
+  <rect x="250" y="232" width="360" height="44" rx="9" fill="#1B2430"/>
+  <text x="430" y="259" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">计算机硬件：CPU · 内存 · 设备 · 外存</text>
+</svg>
+<figcaption>五大功能层次图：用户接口面向上层，其余四类功能面向底层资源的管理</figcaption>
+</figure>
+
+<div class="note">
+  <span class="label">理解线索</span><br>
+  并发与共享由<strong>处理机管理</strong>和<strong>存储器管理</strong>直接支撑；虚拟处理机来自处理机调度，虚拟内存来自存储管理；异步则源于中断与调度。程序接口（系统调用）正是"用户接口"中最重要的一类。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">易混点 · 对比小结</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>对照</th><th>关键区别</th><th>例子</th></tr></thead>
+<tbody>
+<tr><td><strong>并发 / 并行</strong></td><td>并发是同一时间段交替推进，单核即可；并行是同一时刻真正同时执行，需多处理单元</td><td>单核上的多任务 / 多核同时跑两个线程</td></tr>
+<tr><td><strong>互斥共享 / 同时访问</strong></td><td>互斥共享要求同一时刻只允许一个进程访问；同时访问宏观同时、微观仍可能交替</td><td>打印机 / 磁盘文件的读取</td></tr>
+<tr><td><strong>时分复用 / 空分复用</strong></td><td>时分是按时间片轮流使用同一实体；空分是把实体按空间划分给多个对象</td><td>虚拟处理机 / 虚拟内存</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="trap">
+  <span class="label">易错点</span><br>
+  "并发"不等于"并行"：单 CPU 系统通过时间片轮转同样能实现并发，因此并发不要求多个处理机；而并行是物理上的真正同时，必须以多核或多机为前提。另注意异步性并不等于结果不确定——在相同初始环境与输入下，运行结果应可重现。
+</div>
+<div class="ok">
+  <span class="label">要点</span><br>
+  并发与共享互为存在条件，是操作系统两个最基本的特征；虚拟、异步建立在并发之上。五大功能中处理机管理与存储器管理是核心，用户接口是操作系统区别于其他系统软件的重要标志。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27789" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》1.1 操作系统的目标和作用</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27789" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27789</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/1_Introduction.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 1 章 导论</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/1_Introduction.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/1_Introduction.html</a><p class="ref-d">伊利诺伊大学芝加哥分校的公开课程讲义，第 1 章讲操作系统的定义、作用与计算机系统组成，可直接对照本节的四大特征与五大功能。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf" target="_blank" rel="noopener">Operating Systems: Three Easy Pieces · 第 2 章 Introduction</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf</a><p class="ref-d">威斯康星大学 Remzi 教授的免费操作系统教材第 2 章，用一个程序运行的例子说明操作系统在中间做了什么，适合建立整体直觉。</p></li><li class="ref-item"><a class="ref-t" href="https://gs.statcounter.com/" target="_blank" rel="noopener">Statcounter 全球操作系统市场份额</a><a class="ref-u" href="https://gs.statcounter.com/" target="_blank" rel="noopener">https://gs.statcounter.com/</a><p class="ref-d">按月统计 Windows、Android、iOS、macOS、Linux 的真实使用占比，用来验证“分时/实时/移动”各类系统今天的实际格局。</p></li><li class="ref-item"><a class="ref-t" href="https://cyc2018.xyz/#/notes/%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%20-%20%E7%9B%AE%E5%BD%95" target="_blank" rel="noopener">CS-Notes 中文操作系统笔记</a><a class="ref-u" href="https://cyc2018.xyz/#/notes/%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%20-%20%E7%9B%AE%E5%BD%95" target="_blank" rel="noopener">https://cyc2018.xyz/#/notes/%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%20-%20%E7%9B%AE%E5%BD%95</a><p class="ref-d">中文整理的计算机基础笔记，操作系统部分按概述、进程、内存、文件、设备分节，适合快速对照复习。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch1-1.js">
+<style>
+/* ===== ch1-1 私有样式 ===== */
+.feat-stage{padding:14px 16px}
+.f-dual{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f-sub{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:12px}
+.f-sub .col-title{margin-bottom:10px}
+.f-cpu{border:2px solid var(--line);border-radius:9px;min-height:56px;display:flex;align-items:center;justify-content:center;background:var(--bg);font-size:13px;color:var(--ink-faint)}
+.f-cpu.busy{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-deep);font-weight:700}
+.f-gantt{display:flex;height:30px;margin-top:10px;border-radius:5px;overflow:hidden;background:var(--bg)}
+.f-gseg{height:30px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;border-right:2px solid #fff;min-width:18px;transition:width .3s}
+.f-prog{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.f-badge{width:28px;height:28px;border-radius:7px;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex:0 0 28px}
+.f-badge.dim{opacity:.45}
+.f-pname{width:26px;font-size:12px;font-weight:600;color:var(--ink-soft)}
+.f-bar{flex:1;height:13px;background:var(--bg);border-radius:7px;overflow:hidden;position:relative}
+.f-fill{height:100%;border-radius:7px;transition:width .3s}
+.f-pct{width:38px;text-align:right;font-size:11.5px;color:var(--ink-faint);font-family:var(--mono)}
+.f-queue{font-size:12px;color:var(--ink-soft);margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.f-queue b{color:var(--accent-deep)}
+.f-hint{font-size:12px;color:var(--ink-faint);line-height:1.6}
+
+.f-share-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.f-res{background:var(--paper);border:2px solid var(--line);border-radius:9px;padding:12px;transition:.2s}
+.f-res.hold{border-color:#3E8E5A;background:var(--ok-bg)}
+.f-res.wait{border-color:#E8A33D;background:var(--warn-bg)}
+.f-res-title{font-size:13px;font-weight:700;color:var(--accent-deep);margin-bottom:8px}
+.f-tag{display:inline-block;padding:4px 9px;border-radius:6px;font-size:11.5px;margin:2px;background:var(--bg);color:var(--ink-soft);border:1px solid var(--line)}
+.f-tag.hot{background:var(--accent);color:#fff;border-color:var(--accent)}
+.f-tag.vhot{background:#3E8E5A;color:#fff;border-color:#3E8E5A}
+.f-procs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.f-pr{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;min-width:112px;color:var(--ink-soft)}
+.f-pr b{color:var(--ink)}
+.f-st{display:inline-block;padding:1px 6px;border-radius:5px;font-size:11px;margin-top:4px;background:var(--bg)}
+.f-st.run{background:var(--accent-soft);color:var(--accent-deep)}
+.f-st.wait{background:var(--warn-bg);color:#A96A17}
+.f-st.done{background:var(--ok-bg);color:#3E8E5A}
+.f-log{font-size:12px;color:var(--ink-soft);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;line-height:1.9;min-height:56px;max-height:104px;overflow:auto}
+.f-log .lg{color:var(--accent-deep);font-family:var(--mono);margin-right:6px}
+
+.f-virt-top{margin-bottom:12px}
+.f-spaces{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.f-vsp{flex:1;min-width:230px;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.f-vsp-h{font-size:12.5px;font-weight:700;color:var(--accent-deep);margin-bottom:8px}
+.f-vpages{display:flex;gap:6px;flex-wrap:wrap}
+.f-vp{width:46px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink-soft);position:relative}
+.f-vp.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-deep);font-weight:700;box-shadow:0 0 0 2px rgba(31,92,153,.12)}
+.f-vp.miss{border-color:#C25450;background:#FBEFEF;color:#C25450}
+.f-vp small{position:absolute;bottom:1px;font-size:9px;color:var(--ink-faint)}
+.f-virt-bot{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f-vcol{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.f-maps{display:flex;flex-direction:column;gap:5px;min-height:70px}
+.f-map{display:flex;align-items:center;gap:8px;font-size:11.5px;background:var(--bg);border-radius:6px;padding:5px 8px;color:var(--ink-soft)}
+.f-map.hit{border-left:3px solid #3E8E5A}
+.f-map.miss{border-left:3px solid #C25450}
+.f-map .arw{color:var(--accent);font-weight:700}
+.f-frames{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
+.f-fr{border:1px solid var(--line);border-radius:6px;min-height:44px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--ink-faint);padding:3px;transition:.2s}
+.f-fr.on{border-color:#3E8E5A;background:var(--ok-bg);color:#3E8E5A;font-weight:700;box-shadow:0 0 0 2px rgba(62,142,90,.12)}
+.f-fr.evict{border-color:#C25450;background:#FBEFEF;color:#C25450}
+.f-fr b{font-size:10.5px;font-family:var(--mono)}
+.f-disk{display:flex;gap:5px;flex-wrap:wrap;min-height:30px}
+.f-dk{border:1px dashed var(--line);border-radius:5px;padding:3px 7px;font-size:10.5px;color:var(--ink-faint);background:var(--bg)}
+.f-dk.on{border-style:solid;border-color:var(--accent);color:var(--accent-deep);background:var(--accent-soft);font-weight:700}
+.f-addr{margin-top:10px;font-size:12.5px;color:var(--accent-deep);background:var(--accent-soft);border-radius:7px;padding:8px 12px;font-family:var(--mono)}
+
+.f-async-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.f-abox{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:66px}
+.f-abox .col-title{margin-bottom:7px}
+.f-abig{font-size:13px;color:var(--ink-soft)}
+.f-abig.act{color:var(--accent-deep);font-weight:700}
+.f-aproc{display:flex;align-items:center;gap:9px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-bottom:7px;font-size:12px}
+.f-aproc .nm{width:26px;font-weight:700;color:#fff;border-radius:6px;height:26px;display:flex;align-items:center;justify-content:center;font-size:11.5px}
+.f-aproc .mini{flex:1;height:10px;background:var(--bg);border-radius:5px;overflow:hidden}
+.f-aproc .mini i{display:block;height:100%;background:#5B8FF9;transition:width .3s}
+.f-aproc .lb{width:70px;text-align:right;color:var(--ink-faint);font-size:11px}
+.f-trow{display:flex;align-items:center;gap:4px;margin-bottom:5px}
+.f-tlabel{width:34px;font-size:11px;color:var(--ink-soft);font-weight:700;flex:0 0 34px}
+.f-cell{width:18px;height:17px;border-radius:3px;flex:0 0 18px;background:var(--bg);border:1px solid var(--line)}
+.f-cell.run{background:#5B8FF9;border-color:#5B8FF9}
+.f-cell.ready{background:#F6BD16;border-color:#F6BD16}
+.f-cell.block{background:#9270CA;border-color:#9270CA}
+.f-cell.io{background:#5AD8A6;border-color:#5AD8A6}
+.f-cell.done{background:#CBD5E0;border-color:#CBD5E0}
+.f-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--ink-faint);margin-top:6px}
+.f-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+@media(max-width:820px){.f-dual,.f-share-grid,.f-virt-bot,.f-async-top{grid-template-columns:1fr}}
+</style>
+<div class="panel viz-panel">
+  <h2 class="sec">操作系统的基本概念与特征 · 交互式动画演示</h2>
+  <p class="viz-intro">操作系统是管理软硬件资源、组织工作流程并为用户提供接口的系统软件。它有四个基本特征：<strong>并发、共享、虚拟、异步</strong>。下面切换四个视角逐步观察——单 CPU 上多进程"微观交替、宏观同时"；打印机互斥共享与文件同时共享；私有虚拟地址空间与请求调页；以及由中断驱动、走走停停却结果确定的异步推进。</p>
+
+  <div class="viz-toolbar">
+    <div class="algo-tabs" role="tablist">
+      <button type="button" class="algo-tab on" data-mode="concur">① 并发</button>
+      <button type="button" class="algo-tab" data-mode="share">② 共享</button>
+      <button type="button" class="algo-tab" data-mode="virt">③ 虚拟</button>
+      <button type="button" class="algo-tab" data-mode="async">④ 异步</button>
+    </div>
+    <span class="viz-note" style="margin:0">切换视角会重新生成动画，点击播放观察状态逐步变化。</span>
+  </div>
+
+  <div class="viz-stage">
+    <div class="stage-head">
+      <span class="policy-name" id="stageTitle">并发 · 单 CPU 多进程</span>
+      <span class="clock">t = <b id="clock">0</b></span>
+    </div>
+
+    <!-- ① 并发 -->
+    <div id="stageConcur" class="feat-stage">
+      <div class="f-dual">
+        <div class="f-sub">
+          <div class="col-title">宏观视图 · 三个程序都在向前推进</div>
+          <div id="concurMacro"></div>
+          <div class="f-hint" style="margin-top:8px">从一段时间看，三个程序"同时"在跑——这就是并发。</div>
+        </div>
+        <div class="f-sub">
+          <div class="col-title">微观视图 · 任一瞬间只有一个进程占用 CPU</div>
+          <div class="f-cpu" id="concurCpu">CPU 空闲</div>
+          <div class="f-gantt" id="concurGantt"></div>
+          <div class="f-queue">就绪队列：<b id="concurQueue">—</b></div>
+          <div class="f-hint" style="margin-top:6px">放大到某一时刻，CPU 上只有一个进程——并发并非并行。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ② 共享 -->
+    <div id="stageShare" class="feat-stage" hidden>
+      <div class="f-share-grid">
+        <div class="f-res" id="sharePrinter">
+          <div class="f-res-title">打印机 · 互斥共享（临界资源）</div>
+          <div class="f-hint">同一时刻只允许一个进程使用</div>
+        </div>
+        <div class="f-res" id="shareFile">
+          <div class="f-res-title">只读文件 · 同时共享</div>
+          <div class="f-hint">同一时刻允许多个进程同时读取</div>
+        </div>
+      </div>
+      <div class="col-title">各进程状态</div>
+      <div id="shareProcs" class="f-procs"></div>
+      <div class="col-title">资源访问记录</div>
+      <div id="shareLog" class="f-log"></div>
+    </div>
+
+    <!-- ③ 虚拟 -->
+    <div id="stageVirt" class="feat-stage" hidden>
+      <div class="f-virt-top">
+        <div class="col-title">进程私有虚拟地址空间（各自完整、连续，互不干扰）</div>
+        <div id="virtSpaces" class="f-spaces"></div>
+      </div>
+      <div class="f-virt-bot">
+        <div class="f-vcol">
+          <div class="col-title">页表 · 地址转换结果</div>
+          <div id="virtTables" class="f-maps"></div>
+        </div>
+        <div class="f-vcol">
+          <div class="col-title">物理内存 · 6 个页框（由所有进程共享）</div>
+          <div id="virtFrames" class="f-frames"></div>
+          <div class="col-title" style="margin:0 0 6px">磁盘交换区（存放暂时不用的页）</div>
+          <div id="virtDisk" class="f-disk"></div>
+        </div>
+      </div>
+      <div class="f-addr" id="virtAddr">访问：等待开始……</div>
+    </div>
+
+    <!-- ④ 异步 -->
+    <div id="stageAsync" class="feat-stage" hidden>
+      <div class="f-async-top">
+        <div class="f-abox"><div class="col-title">CPU</div><div class="f-abig" id="asyncCpu">空闲</div></div>
+        <div class="f-abox"><div class="col-title">I/O 设备</div><div class="f-abig" id="asyncIo">空闲</div></div>
+        <div class="f-abox"><div class="col-title">事件 / 中断</div><div class="f-abig" id="asyncEvent">—</div></div>
+      </div>
+      <div id="asyncProcs"></div>
+      <div class="col-title">状态轨迹（每列 = 一个时间单位；走走停停即为异步性）</div>
+      <div id="asyncTrack" class="f-trow" style="display:block;overflow-x:auto"></div>
+      <div class="f-legend">
+        <span><i style="background:#5B8FF9"></i>运行</span><span><i style="background:#F6BD16"></i>就绪</span>
+        <span><i style="background:#9270CA"></i>阻塞</span><span><i style="background:#5AD8A6"></i>I/O</span>
+        <span><i style="background:#CBD5E0"></i>完成</span>
+      </div>
+      <button type="button" class="ctrl-btn" id="btnAlt" style="margin-top:10px;width:auto;padding:0 12px;gap:6px" title="改变就绪进程的选择次序">↻ 换一种调度次序再跑一次（结果相同、时序不同）</button>
+    </div>
+  </div>
+
+  <div class="viz-controls">
+    <span class="step-info">步骤 <b id="stepCur">1</b> / <b id="stepTotal">1</b></span>
+    <button type="button" class="ctrl-btn" id="btnReset" title="重置">⟲</button>
+    <button type="button" class="ctrl-btn" id="btnPrev" title="上一步">◀</button>
+    <button type="button" class="ctrl-btn play" id="btnPlay" title="播放/暂停">▶</button>
+    <button type="button" class="ctrl-btn" id="btnNext" title="下一步">▶|</button>
+    <div class="speed-ctrl">
+      <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+      <button type="button" class="speed-btn on" data-speed="1">1×</button>
+      <button type="button" class="speed-btn" data-speed="2">2×</button>
+    </div>
+    <span class="time-info">t = <b id="timeCur">0</b> / <b id="timeTotal">0</b></span>
+  </div>
+
+  <div class="viz-stats">
+    <div class="stats-title">本步状态说明</div>
+    <div class="step-desc" id="stepDesc">点击播放或下一步开始演示。</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>对象</th><th>当前状态</th><th>进度 / 数值</th><th>说明</th></tr></thead>
+        <tbody id="statBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="compare-area">
+    <div class="stats-title">四大特征对照</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>特征</th><th>含义</th><th>本演示中的体现</th></tr></thead>
+        <tbody>
+          <tr><td><strong>并发</strong></td><td>同一时间间隔内多个程序都在运行；单 CPU 上微观交替、宏观同时</td><td>三个进程轮换占用 CPU，进度条同时增长</td></tr>
+          <tr><td><strong>共享</strong></td><td>系统中的资源供多个进程共同使用：互斥共享与同时共享</td><td>打印机一次一个进程；只读文件可被多个进程同读</td></tr>
+          <tr><td><strong>虚拟</strong></td><td>把物理实体映射为多个逻辑对象，或扩充逻辑容量</td><td>私有连续虚存 + 页表映射到离散页框，缺页时请求调入</td></tr>
+          <tr><td><strong>异步</strong></td><td>进程以不可预知的速度推进、走走停停，但结果确定</td><td>I/O 阻塞与中断唤醒造成不同时间线，最终进度一致</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 4 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：操作系统概念</span>
+</div>
+<div class="exam-stem"><p>下列关于多任务操作系统的叙述中，正确的是（  ）。</p>
+<p>Ⅰ.具有并发和并行的特点</p>
+<p>Ⅱ.需要实现对共享资源的保护</p>
+<p>Ⅲ.需要运行在多 CPU 的硬件平台上</p>
+<p>A. 仅Ⅰ</p>
+<p>B. 仅Ⅱ</p>
+<p>C. 仅Ⅰ、Ⅱ</p>
+<p>D. Ⅰ、Ⅱ、Ⅲ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>多任务操作系统可以在同一时间内运行多个应用程序，故 Ⅰ 正确。多个任务必须互斥地访问共享资源，为达到这一目标必须对共享资源进行必要的保护，故 Ⅱ 正确。现代操作系统都是多任务的（主要特点是并发和并行），并不一定需要运行在多 CPU 的硬件上，单个 CPU 也可以满足要求，Ⅲ 错误。综上所述，Ⅰ、Ⅱ 正确，Ⅲ 错误，故选 C。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：操作系统概念</span>
+</div>
+<div class="exam-stem"><p>与单道程序系统相比，多道程序系统的优点是（  ）</p>
+<p>Ⅰ.CPU 利用率高</p>
+<p>Ⅱ.系统开销小</p>
+<p>Ⅲ.系统吞吐量大</p>
+<p>Ⅳ.I/O 设备利用率高</p>
+<p>A. 仅Ⅰ、Ⅲ</p>
+<p>B. 仅Ⅰ、Ⅳ</p>
+<p>C. 仅Ⅱ 、Ⅲ</p>
+<p>D. 仅Ⅰ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>多道程序系统通过组织作业（编码或数据）使 CPU 总有一个作业可执行，从而提高了 CPU 的利用率、系统吞吐量和 I/O 设备利用率，I、III、IV 是优点。但系统要付出额外的开销来组织作业和切换作业，II 错误。所以选 D。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：操作系统概念</span>
+</div>
+<div class="exam-stem"><p>下列关于批处理系统的叙述中，正确的是（  ）</p>
+<p>Ⅰ.批处理系统允许多个用户与计算机直接交互</p>
+<p>Ⅱ.批处理系统分为单道批处理系统和多道批处理系统</p>
+<p>Ⅲ.中断技术使得多道批处理系统的 I/O 设备可与 CPU 并行工作</p>
+<p>A. 仅Ⅱ、Ⅲ</p>
+<p>B. 仅Ⅱ</p>
+<p>C. 仅Ⅰ、Ⅱ</p>
+<p>D. 仅Ⅰ、Ⅲ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察操作系统 发展历程。批处理系统中，作业执行时用户无法干预其运行，只能通过事先配置作业控制来间接干预，缺少交互能力，也因此才发展出分时系统，I 错误。批处理系统按发展历程又分为单道批处理系统、多道批处理系统，II 正确。多道程序设计技术允许同时把多个程序放入内存，并允许它们交替在 CPU 中运行，它们共享系统中的各种硬、软件资源，当 一道程序因 I/O 请求而暂停运行时，CPU 便立即转去运行另 一道程序，即多道批处理系统的 I/O 设备可与 CPU 并行工作，这都是借助于中断技术实现的，III 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：系统结构-并行性（单处理机）</span>
+</div>
+<div class="exam-stem"><p>单处理机系统中，可并行的是（）。</p>
+<p>Ⅰ. 进程与进程  Ⅱ. 处理机与设备  Ⅲ. 处理机与通道  Ⅳ. 设备与设备</p>
+<p>A. Ⅰ、Ⅱ、Ⅲ</p>
+<p>B. Ⅰ、Ⅱ、Ⅳ</p>
+<p>C. Ⅰ、Ⅲ、Ⅳ</p>
+<p>D. Ⅱ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在单处理机系统（不包含多核的情况）中，同一时刻只能有一个进程占用处理机，因此进程之间不能并行执行。通道是独立于 CPU 的控制输入／输出的设备，两者可以并行，显然，设备与设备之间也是可以并行的。</p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">图灵机的工作方式</h4>
+<p>要想知道程序执行的原理，我们可以先从「图灵机」说起，图灵的基本思想是用机器来模拟人们用纸笔进行数学运算的过程，而且还定义了计算机由哪些部分组成，程序又是如何执行的。</p>
+<p>图灵机长什么样子呢？你从下图可以看到图灵机的实际样子：</p>
+<figure>
+<img src="../../media/book/file3.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>图灵机的基本组成如下：</p>
+<ul>
+<li><p>有一条「纸带」，纸带由一个个连续的格子组成，每个格子可以写入字符，纸带就好比内存，而纸带上的格子的字符就好比内存中的数据或程序；</p></li>
+<li><p>有一个「读写头」，读写头可以读取纸带上任意格子的字符，也可以把字符写入到纸带的格子；</p></li>
+<li><p>读写头上有一些部件，比如存储单元、控制单元以及运算单元：<br />
+1、存储单元用于存放数据；<br />
+2、控制单元用于识别字符是数据还是指令，以及控制程序的流程等；<br />
+3、运算单元用于执行运算指令；</p></li>
+</ul>
+<p>知道了图灵机的组成后，我们以简单数学运算的 <code>1 + 2</code> 作为例子，来看看它是怎么执行这行代码的。</p>
+<ul>
+<li><p>首先，用读写头把 「1、2、+」这 3 个字符分别写入到纸带上的 3 个格子，然后读写头先停在 1 字符对应的格子上；</p></li>
+</ul>
+<figure>
+<img src="../../media/book/file4.png" alt="示意图" loading="lazy">
+</figure>
+<ul>
+<li><p>接着，读写头读入 1 到存储设备中，这个存储设备称为图灵机的状态；</p></li>
+</ul>
+<figure>
+<img src="../../media/book/file5.png" alt="示意图" loading="lazy">
+</figure>
+<ul>
+<li><p>然后读写头向右移动一个格，用同样的方式把 2 读入到图灵机的状态，于是现在图灵机的状态中存储着两个连续的数字， 1 和 2；</p></li>
+</ul>
+<figure>
+<img src="../../media/book/file6.png" alt="示意图" loading="lazy">
+</figure>
+<ul>
+<li><p>读写头再往右移动一个格，就会碰到 + 号，读写头读到 + 号后，将 + 号传输给「控制单元」，控制单元发现是一个 + 号而不是数字，所以没有存入到状态中，因为 <code>+</code> 号是运算符指令，作用是加和目前的状态，于是通知「运算单元」工作。运算单元收到要加和状态中的值的通知后，就会把状态中的 1 和 2 读入并计算，再将计算的结果 3 存放到状态中；</p></li>
+</ul>
+<figure>
+<img src="../../media/book/file7.png" alt="示意图" loading="lazy">
+</figure>
+<ul>
+<li><p>最后，运算单元将结果返回给控制单元，控制单元将结果传输给读写头，读写头向右移动，把结果 3 写入到纸带的格子中；</p></li>
+</ul>
+<figure>
+<img src="../../media/book/file8.png" alt="示意图" loading="lazy">
+</figure>
+<p>通过上面的图灵机计算 <code>1 + 2</code> 的过程，可以发现图灵机主要功能就是读取纸带格子中的内容，然后交给控制单元识别字符是数字还是运算符指令，如果是数字则存入到图灵机状态中，如果是运算符，则通知运算符单元读取状态中的数值进行计算，计算结果最终返回给读写头，读写头把结果写入到纸带的格子中。</p>
+<p>事实上，图灵机这个看起来很简单的工作方式，和我们今天的计算机是基本一样的。接下来，我们一同再看看当今计算机的组成以及工作方式。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">冯诺依曼模型</h4>
+<p>在 1945 年冯诺依曼和其他计算机科学家们提出了计算机具体实现的报告，其遵循了图灵机的设计，而且还提出用电子元件构造计算机，并约定了用二进制进行计算和存储，还定义计算机基本结构为 5 个部分，分别是<strong>中央处理器（CPU）、内存、输入设备、输出设备、总线</strong>。 </p>
+<figure>
+<img src="../../media/book/file9.png" alt="示意图" loading="lazy">
+</figure>
+<p>这 5 个部分也被称为冯诺依曼模型，接下来看看这 5 个部分的具体作用。</p>
+
+<h4 data-number="2.1.2.1">内存</h4>
+<p>我们的程序和数据都是存储在内存，存储的区域是线性的。</p>
+<p>数据存储的单位是一个<strong>二进制位（<em>bit</em>）</strong>，即 0 或 1。最小的存储单位是<strong>字节（<em>byte</em>）</strong>，1 字节等于 8 位。</p>
+<p>内存的地址是从 0 开始编号的，然后自增排列，最后一个地址为内存总字节数 - 1，这种结构好似我们程序里的数组，所以内存的读写任何一个数据的速度都是一样的。</p>
+
+
+<h4 data-number="2.1.2.2">中央处理器</h4>
+<p>中央处理器也就是我们常说的 CPU，32 位和 64 位 CPU 最主要区别在于一次能计算多少字节数据：</p>
+<ul>
+<li><p>32 位 CPU 一次可以计算 4 个字节；</p></li>
+<li><p>64 位 CPU 一次可以计算 8 个字节；</p></li>
+</ul>
+<p>这里的 32 位和 64 位，通常称为 CPU 的位宽。</p>
+<p>之所以 CPU 要这样设计，是为了能计算更大的数值，如果是 8 位的 CPU，那么一次只能计算 1 个字节 <code>0~255</code> 范围内的数值，这样就无法一次完成计算 <code>10000 * 500</code> ，于是为了能一次计算大数的运算，CPU 需要支持多个 byte 一起计算，所以 CPU 位宽越大，可以计算的数值就越大，比如说 32 位 CPU 能计算的最大整数是 <code>4294967295</code>。</p>
+<p>CPU 内部还有一些组件，常见的有寄存器、控制单元和逻辑运算单元等。其中，控制单元负责控制 CPU 工作，逻辑运算单元负责计算，而寄存器可以分为多种类，每种寄存器的功能又不尽相同。</p>
+<p>CPU 中的寄存器主要作用是存储计算时的数据，你可能好奇为什么有了内存还需要寄存器？原因很简单，因为内存离 CPU 太远了，而寄存器就在 CPU 里，还紧挨着控制单元和逻辑运算单元，自然计算时速度会很快。</p>
+<p>常见的寄存器种类：</p>
+<ul>
+<li><p><em>通用寄存器</em>，用来存放需要进行运算的数据，比如需要进行加和运算的两个数据。</p></li>
+<li><p><em>程序计数器</em>，用来存储 CPU 要执行下一条指令「所在的内存地址」，注意不是存储了下一条要执行的指令，此时指令还在内存中，程序计数器只是存储了下一条指令的地址。</p></li>
+<li><p><em>指令寄存器</em>，用来存放程序计数器指向的指令，也就是指令本身，指令被执行完成之前，指令都存储在这里。</p></li>
+</ul>
+
+
+<h4 data-number="2.1.2.3">总线</h4>
+<p>总线是用于 CPU 和内存以及其他设备之间的通信，总线可分为 3 种：</p>
+<ul>
+<li><p><em>地址总线</em>，用于指定 CPU 将要操作的内存地址；</p></li>
+<li><p><em>数据总线</em>，用于读写内存的数据；</p></li>
+<li><p><em>控制总线</em>，用于发送和接收信号，比如中断、设备复位等信号，CPU 收到信号后自然进行响应，这时也需要控制总线；</p></li>
+</ul>
+<p>当 CPU 要读写内存数据的时候，一般需要通过两个总线：</p>
+<ul>
+<li><p>首先要通过「地址总线」来指定内存的地址；</p></li>
+<li><p>再通过「数据总线」来传输数据；</p></li>
+</ul>
+
+
+<h4 data-number="2.1.2.4">输入、输出设备</h4>
+<p>输入设备向计算机输入数据，计算机经过计算后，把数据输出给输出设备。期间，如果输入设备是键盘，按下按键时是需要和 CPU 进行交互的，这时就需要用到控制总线了。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">内核</h4>
+<p>什么是内核呢？</p>
+<p>计算机是由各种外部硬件设备组成的，比如内存、cpu、硬盘等，如果每个应用都要和这些硬件设备对接通信协议，那这样太累了，所以这个中间人就由内核来负责，<strong>让内核作为应用连接硬件设备的桥梁</strong>，应用程序只需关心与内核交互，不用关心硬件的细节。</p>
+<figure>
+<img src="../../media/book/file99.png" alt="示意图" loading="lazy">
+</figure>
+<p>内核有哪些能力呢？</p>
+<p>现代操作系统，内核一般会提供 4 个基本能力：</p>
+<ul>
+<li><p>管理进程、线程，决定哪个进程、线程使用 CPU，也就是进程调度的能力；</p></li>
+<li><p>管理内存，决定内存的分配和回收，也就是内存管理的能力；</p></li>
+<li><p>管理硬件设备，为进程与硬件设备之间提供通信能力，也就是硬件通信能力；</p></li>
+<li><p>提供系统调用，如果应用程序要运行更高权限运行的服务，那么就需要有系统调用，它是用户程序与操作系统之间的接口。</p></li>
+</ul>
+<p>内核是怎么工作的？</p>
+<p>内核具有很高的权限，可以控制 cpu、内存、硬盘等硬件，而应用程序具有的权限很小，因此大多数操作系统，把内存分成了两个区域：</p>
+<ul>
+<li><p>内核空间，这个内存空间只有内核程序可以访问；</p></li>
+<li><p>用户空间，这个内存空间专门给应用程序使用；</p></li>
+</ul>
+<p>用户空间的代码只能访问一个局部的内存空间，而内核空间的代码可以访问所有内存空间。因此，当程序使用用户空间时，我们常说该程序在<strong>用户态</strong>执行，而当程序使内核空间时，程序则在<strong>内核态</strong>执行。</p>
+<p>应用程序如果需要进入内核空间，就需要通过系统调用，下面来看看系统调用的过程：</p>
+<figure>
+<img src="../../media/book/file100.png" alt="示意图" loading="lazy">
+</figure>
+<p>内核程序执行在内核态，用户程序执行在用户态。当应用程序使用系统调用时，会产生一个中断。发生中断后， CPU 会中断当前在执行的用户程序，转而跳转到中断处理程序，也就是开始执行内核程序。内核处理完后，主动触发中断，把 CPU 执行权限交回给用户程序，回到用户态继续工作。</p>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian">
+<div class="panel">
+<h2 class="sec">基本特征 · 真实系统实现</h2>
+<nav class="tabbar tabbar-os" role="tablist">
+<button type="button" class="tab on" data-os="linux" role="tab" aria-selected="true">Linux</button>
+<button type="button" class="tab" data-os="windows" role="tab" aria-selected="false">Windows</button>
+<button type="button" class="tab" data-os="harmony" role="tab" aria-selected="false">HarmonyOS</button>
+<button type="button" class="tab" data-os="android" role="tab" aria-selected="false">Android</button>
+<button type="button" class="tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
+</nav>
+<div class="os-board">
+
+
+<div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · CFS 调度、抢占与虚拟内存</h3>
+<p>Linux 把"并发"落地为<strong>多道程序驻留内存 + 抢占式调度</strong>：多个进程的虚拟地址空间同时存在，由 CFS（完全公平调度器，源码位于 <code>kernel/sched/fair.c</code>）按虚拟运行时间 <code>vruntime</code> 在红黑树中挑选下一个任务，<code>pick_next_task_fair()</code> 即为选中函数。开启 <code>CONFIG_PREEMPT</code> 后内核态也可被抢占；SMP 系统上多核带来真正的并行。</p>
+<p>"虚拟"则由 MMU 与页表实现：每个进程看到独立的虚拟地址空间，访问未映射的页会触发缺页异常，由 <code>handle_mm_fault()</code> 处理。用户程序只需操作虚拟地址，物理页的分配对它是透明的。</p>
+<pre><code><span class="cm"># 并发的物理基础与运行态观察</span>
+nproc                       <span class="cm"># 在线 CPU 个数</span>
+cat /proc/loadavg           <span class="cm"># 1/5/15 分钟平均负载</span>
+ps -eo pid,ni,pri,comm | head  <span class="cm"># 查看 nice 值与优先级</span>
+
+<span class="cm"># 虚拟内存：查看当前进程的映射区间（代码段、堆、栈、共享库）</span>
+cat /proc/self/maps | head -n 12
+
+<span class="cm"># 调整静态优先级：nice 值越大越"谦让"，范围是 -20 ~ 19</span>
+renice -n 5 -p $$</code></pre>
+<div class="note">对照：并发对应 CFS 的时间片轮转与抢占；虚拟对应页表与按需调页。多核并行不等于并发：单核上靠调度实现并发，多核上才可能同时执行。可进一步用 <code>taskset -pc</code> 观察进程与 CPU 的绑定关系。</div>
+
+</div><div class="os-pane" data-os="windows" role="tabpanel"><h3 class="sub">Windows · 优先级驱动抢占与独立地址空间</h3>
+<p>Windows 内核调度器使用 <strong>32 级优先级（0~31）</strong>：0~15 为普通动态优先级，16~31 为实时静态优先级；高优先级线程可抢占低优先级线程。每个进程拥有独立的虚拟地址空间，32 位 x86 默认划分 2 GB 用户态 / 2 GB 内核态，64 位则提供大得多的用户空间；<code>Working Set</code>（工作集）记录进程当前驻留内存的页面集合。</p>
+<pre><code><span class="cm"># 查看处理器与内存概况</span>
+systeminfo
+
+<span class="cm"># 列出当前进程</span>
+tasklist
+
+<span class="cm"># 查看 CPU 核心数与逻辑处理器数</span>
+wmic cpu get NumberOfCores,NumberOfLogicalProcessors
+
+<span class="cm"># PowerShell：观察进程优先级类（Normal / High / RealTime 等）</span>
+Get-Process | Select-Object -First 10 Name, Id, PriorityClass</code></pre>
+<div class="note">接口：进程地址空间可用 <code>VirtualAlloc</code> / <code>VirtualFree</code> 完成预留与提交，用 <code>VirtualQuery</code> 查询某段地址的状态；这些接口返回的都是虚拟地址，物理内存的换入换出由内存管理器完成。</div>
+
+</div><div class="os-pane" data-os="harmony" role="tabpanel"><h3 class="sub">HarmonyOS · 实时抢占与轻量内存管理</h3>
+<p>面向 IoT 的 <strong>LiteOS-M</strong> 是抢占式实时内核：任务按优先级调度（数值越小优先级越高），同优先级任务可按时间片轮转，高优先级任务就绪后立即抢占当前任务。它通常不带 MMU，应用与内核常处于同一地址空间，因此采用静态内存池 <code>LOS_MemInit</code> / <code>LOS_MemAlloc</code> 获得确定的分配时间。带 MMU 的 LiteOS-A / 标准系统则支持进程隔离与虚拟内存。</p>
+<div class="trap">易错点：优先级方向相反。Linux 的 <code>nice</code> 值越大优先级越低；Windows 线程优先级 0~31 数值越大越高；LiteOS-M 任务优先级数值越小越高。三者口径不同，做跨平台对照时切勿混淆。</div>
+
+</div><div class="os-pane" data-os="android" role="tabpanel"><h3 class="sub">Android · Linux 内核上的多进程并发与虚拟内存</h3>
+<p>Android 以 Linux 内核为底座，"并发"与"虚拟"的机制与 Linux 一脉相承：每个应用运行在独立的 Linux 进程中，拥有由 MMU 页表隔离的虚拟地址空间；进程内的 Java/Kotlin 线程最终映射为内核线程（pthread），由 CFS 统一调度并支持抢占。应用进程由 Zygote 进程 <code>fork()</code> 产生，与父进程以写时复制（COW）方式共享只读的系统库与运行时代码页，既加快启动又节省内存。</p>
+<p>在 ART（Android Runtime）层，应用代码由虚拟机解释或执行机器码，其线程依托底层 Linux 线程运行。内存紧张时由用户态守护进程 <code>lmkd</code> 依据进程的 <code>oom_score_adj</code> 回收低优先级进程，zRAM 压缩交换则把不常用页面压缩后换出，这些都是"虚拟内存按需调页"思想在移动设备上的落地。</p>
+<div class="note">对照：Android 的并发最终仍由内核调度器完成，ART 只负责应用语义层的执行；虚拟地址的隔离与换页则由 Linux 内存管理统一负责，应用看到的是连续且私有的地址空间。</div>
+
+</div><div class="os-pane" data-os="macos" role="tabpanel"><h3 class="sub">macOS · XNU 的线程调度与压缩虚拟内存</h3>
+<p>macOS 的 XNU 是 Mach 与 BSD 结合的混合内核。并发由 Mach 线程调度器实现，线程是调度实体，支持抢占与多核 SMP；系统层面通过 GCD（Grand Central Dispatch）把任务提交到全局或私有并发队列，由内核管理的线程池自动映射到工作线程，开发者无需手工维护大量线程。</p>
+<p>虚拟内存方面，每个 64 位进程拥有独立的地址空间，由 Mach VM 子系统与 MMU 页表负责映射和隔离，缺页时按需调页；系统库通过 dyld 共享缓存映射以供多个进程共享，写时复制用于 fork 后的页面共享。自 OS X Mavericks 起，内存紧张时 XNU 先把冷页面压缩后留在内存中（Compressed Memory），仍不足时才换出到磁盘，比传统交换显著减少了 I/O 开销。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="pager"><a href="../../index.html"><span class="d">← 返回</span><span class="t">大纲首页</span></a><a class="nx" href="../ch1-2/index.html"><span class="d">下一知识点 →</span><span class="t">操作系统的发展与分类</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · 操作系统的基本概念与特征</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>

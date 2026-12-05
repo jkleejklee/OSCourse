@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设备独立软件 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item on" href="../ch5-2/index.html" aria-current="true"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第5章 I/O 管理</span><span class="sep">/</span><span class="cur">设备独立软件</span></div>
+<span class="eyebrow">第5章 · I/O 管理</span>
+<h1>设备独立软件</h1>
+<p class="lead">缓冲管理、设备分配回收与 SPOOLing 假脱机</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <h4 class="sub-title">缓冲区管理</h4>
+  <ul>
+    <li>引入缓冲：缓和 CPU 与 I/O 设备速度不匹配、协调数据粒度差异、减少中断频率。</li>
+    <li>类型：单缓冲、双缓冲、循环缓冲、缓冲池。</li>
+  </ul>
+
+  <h4 class="sub-title">设备分配与 SPOOLing</h4>
+  <ul>
+    <li>分配方式：独占设备、共享设备、虚拟设备。</li>
+    <li><strong>SPOOLing（假脱机）</strong>：利用外存的输入井/输出井和后台进程，把独占设备改造为可共享的虚拟设备；由预输入程序、缓输出程序与井管理程序组成，提高设备利用率与并发度。</li>
+  </ul>
+
+  <h4 class="sub-title">补充 · 设备驱动程序接口</h4>
+  <ul>
+    <li>设备驱动程序是设备独立软件与设备控制器之间的桥梁：向上接收与设备无关的读写请求，向下把抽象操作转换为对具体设备寄存器的控制命令。</li>
+    <li><strong>统一接口</strong>：内核为同类驱动定义统一的操作集合（如 <code>open</code>、<code>read</code>、<code>write</code>、<code>ioctl</code>、<code>release</code> 等），驱动只需实现并注册这些回调函数，设备独立软件即可用一致方式调用，体现设备独立性。</li>
+    <li>驱动响应设备中断：中断处理程序只做最紧急的现场处理，把耗时工作交给底半部（如 Linux 的 tasklet / 工作队列）延后执行。</li>
+  </ul></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 一图解构</h2>
+
+<figure>
+<svg viewBox="0 0 860 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="单缓冲 双缓冲 循环缓冲 缓冲池四种缓冲方式示意">
+  <defs>
+    <marker id="d1" markerWidth="8" markerHeight="8" refX="6" refY="2.5" orient="auto"><path d="M0,0 L6,2.5 L0,5 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="340" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">四种缓冲组织方式</text>
+  <g fill="none" stroke="#E2E7EE" stroke-width="1.5">
+    <rect x="18" y="40" width="404" height="136" rx="10"/><rect x="438" y="40" width="404" height="136" rx="10"/>
+    <rect x="18" y="188" width="404" height="136" rx="10"/><rect x="438" y="188" width="404" height="136" rx="10"/>
+  </g>
+  <g font-size="13.5" font-weight="700" fill="#16467A">
+    <text x="34" y="64">① 单缓冲</text><text x="454" y="64">② 双缓冲</text>
+    <text x="34" y="212">③ 循环缓冲</text><text x="454" y="212">④ 缓冲池</text>
+  </g>
+  <g font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">
+    <rect x="34" y="100" width="62" height="34" rx="6" fill="#7A8699"/><text x="65" y="122">设备</text>
+    <rect x="156" y="96" width="90" height="42" rx="6" fill="#1F5C99"/><text x="201" y="122">缓冲区</text>
+    <rect x="318" y="100" width="62" height="34" rx="6" fill="#3E8E5A"/><text x="349" y="122">CPU</text>
+    <rect x="454" y="100" width="56" height="34" rx="6" fill="#7A8699"/><text x="482" y="122">设备</text>
+    <rect x="556" y="96" width="62" height="42" rx="6" fill="#1F5C99"/><text x="587" y="122">buf1</text>
+    <rect x="624" y="96" width="62" height="42" rx="6" fill="#1F5C99"/><text x="655" y="122">buf2</text>
+    <rect x="752" y="100" width="56" height="34" rx="6" fill="#3E8E5A"/><text x="780" y="122">CPU</text>
+  </g>
+  <g stroke="#1F5C99" stroke-width="1.8" marker-end="url(#d1)" fill="none">
+    <path d="M98 117 L152 117"/><path d="M248 117 L314 117"/>
+    <path d="M512 117 L552 117"/><path d="M688 117 L748 117"/>
+  </g>
+  <text x="220" y="164" text-anchor="middle" font-size="11.5" fill="#7A8699">只有一块缓冲，设备与 CPU 不能完全并行</text>
+  <text x="640" y="164" text-anchor="middle" font-size="11.5" fill="#7A8699">装满一块时另一块可同时被取用，可流水线并行</text>
+  <g font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">
+    <rect x="40" y="256" width="52" height="38" rx="5" fill="#1F5C99"/><text x="66" y="280">①</text>
+    <rect x="100" y="256" width="52" height="38" rx="5" fill="#1F5C99"/><text x="126" y="280">②</text>
+    <rect x="160" y="256" width="52" height="38" rx="5" fill="#1F5C99"/><text x="186" y="280">③</text>
+    <rect x="220" y="256" width="52" height="38" rx="5" fill="#E8F1F9" stroke="#1F5C99"/><text x="246" y="280" fill="#1F5C99">in</text>
+    <rect x="280" y="256" width="52" height="38" rx="5" fill="#1F5C99"/><text x="306" y="280">④</text>
+    <rect x="340" y="256" width="52" height="38" rx="5" fill="#1F5C99"/><text x="366" y="280">⑤</text>
+  </g>
+  <text x="220" y="312" text-anchor="middle" font-size="11.5" fill="#7A8699">环形组织，in / out 指针推进；适合连续数据流</text>
+  <g font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">
+    <rect x="468" y="250" width="108" height="34" rx="5" fill="#3E8E5A"/><text x="522" y="272">空闲缓冲队列</text>
+    <rect x="468" y="288" width="108" height="30" rx="5" fill="#C25450"/><text x="522" y="308">输入队列</text>
+    <rect x="600" y="250" width="108" height="34" rx="5" fill="#E8A33D"/><text x="654" y="272">输出队列</text>
+    <rect x="600" y="288" width="108" height="30" rx="5" fill="#1F5C99"/><text x="654" y="308">缓冲池管理</text>
+  </g>
+  <text x="640" y="312" text-anchor="middle" font-size="11.5" fill="#7A8699">统一分配与回收，可供多个进程 / 设备共享</text>
+</svg>
+<figcaption>四种缓冲：从单块的串行，到双缓冲、循环缓冲的并行，再到缓冲池的共享复用</figcaption>
+</figure>
+
+<div class="def">
+  <div class="label">为什么引入缓冲</div>
+  缓和 <strong>CPU 与 I/O 设备速度不匹配</strong>的矛盾；协调数据<strong>粒度</strong>差异（如块与字节）；减少中断频率；提高 CPU 与设备的并行度。
+</div>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>类型</th><th>结构</th><th>特点</th></tr></thead>
+<tbody>
+<tr><td><strong>单缓冲</strong></td><td>一个缓冲区</td><td>设备与 CPU 串行工作，实现简单</td></tr>
+<tr><td><strong>双缓冲</strong></td><td>两个缓冲区交替使用</td><td>设备与 CPU 可并行，适合双向通信</td></tr>
+<tr><td><strong>循环缓冲</strong></td><td>多个缓冲组成环形，in / out 指针</td><td>适合连续、成批的数据流</td></tr>
+<tr><td><strong>缓冲池</strong></td><td>空闲 / 输入 / 输出等多队列统一管理</td><td>多进程共享，资源利用率最高</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">SPOOLing（假脱机）原理</h2>
+
+<figure>
+<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SPOOLing 输入井输出井与预输入缓输出程序工作原理">
+  <defs>
+    <marker id="e1" markerWidth="8" markerHeight="8" refX="6" refY="2.5" orient="auto"><path d="M0,0 L6,2.5 L0,5 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="300" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">SPOOLing：用磁盘上的井把独占设备改造成虚拟共享设备</text>
+  <g font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">
+    <rect x="24" y="56" width="110" height="38" rx="6" fill="#7A8699"/><text x="79" y="80">输入设备</text>
+    <rect x="176" y="56" width="120" height="38" rx="6" fill="#3E8E5A"/><text x="236" y="80">预输入程序</text>
+    <rect x="396" y="52" width="176" height="46" rx="6" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/><text x="484" y="80" fill="#16467A">输入井（磁盘）</text>
+    <rect x="670" y="56" width="150" height="38" rx="6" fill="#1F5C99"/><text x="745" y="80">用户进程</text>
+    <rect x="670" y="146" width="150" height="38" rx="6" fill="#1F5C99"/><text x="745" y="170">用户进程</text>
+    <rect x="396" y="142" width="176" height="46" rx="6" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/><text x="484" y="170" fill="#A96A17">输出井（磁盘）</text>
+    <rect x="176" y="146" width="120" height="38" rx="6" fill="#C25450"/><text x="236" y="170">缓输出程序</text>
+    <rect x="24" y="146" width="110" height="38" rx="6" fill="#7A8699"/><text x="79" y="170">打印机</text>
+  </g>
+  <g stroke="#1F5C99" stroke-width="1.8" marker-end="url(#e1)" fill="none">
+    <path d="M136 75 L172 75"/><path d="M298 75 L392 75"/><path d="M574 75 L666 75"/>
+    <path d="M666 165 L574 165"/><path d="M392 165 L300 165"/><path d="M172 165 L136 165"/>
+  </g>
+  <rect x="366" y="226" width="236" height="40" rx="7" fill="#E8F1F9" stroke="#1F5C99"/>
+  <text x="484" y="252" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16467A">井管理程序（管理输入井 / 输出井）</text>
+  <path d="M440 226 L450 202" stroke="#1F5C99" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>
+  <path d="M530 226 L520 188" stroke="#E8A33D" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>
+  <text x="430" y="290" text-anchor="middle" font-size="12" fill="#7A8699">用户进程只与磁盘上的井打交道，不必直接等待慢速的独占设备</text>
+</svg>
+<figcaption>SPOOLing 组成：预输入程序、井管理程序、缓输出程序 + 输入井 / 输出井</figcaption>
+</figure>
+
+<ol class="steps">
+  <li><strong>预输入</strong> —— 输入设备的数据由预输入程序提前读入磁盘的"输入井"，用户进程要数据时直接从井中取。</li>
+  <li><strong>井管理</strong> —— 井管理程序负责输入井 / 输出井的组织、分配与读写调度。</li>
+  <li><strong>缓输出</strong> —— 用户进程的输出先写入"输出井"即可返回，由缓输出程序在后台慢慢送到打印机等独占设备。</li>
+</ol>
+
+<div class="ok">
+  <span class="label">要点</span><br>
+  SPOOLing 并没有真正把独占设备变成共享设备，而是用<strong>磁盘空间 + 后台进程</strong>模拟出多个"虚拟设备"，使多个用户进程"同时"使用一台物理设备，从而提高设备利用率与系统并发度。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">设备分配与驱动程序接口</h2>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>设备类别</th><th>分配策略</th><th>关键数据结构 / 机制</th></tr></thead>
+<tbody>
+<tr><td><strong>独占设备</strong></td><td>一次只分配给一个进程，用完后回收</td><td>设备控制表 DCT、控制器表 COCT、通道表 CHCT</td></tr>
+<tr><td><strong>共享设备</strong></td><td>多进程交替访问，需对请求排队与互斥</td><td>磁盘请求队列、调度算法</td></tr>
+<tr><td><strong>虚拟设备</strong></td><td>经 SPOOLing 改造，逻辑上可共享</td><td>输入井 / 输出井、井管理程序</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="grid">
+  <div class="card"><h5>分配原则 <span class="tag">效率与安全</span></h5><p>既要充分发挥设备利用率，又要避免死锁；静态分配不易死锁但利用率低，动态分配利用率高但需防范死锁。</p></div>
+  <div class="card"><h5>逻辑设备名 <span class="tag g">设备独立性</span></h5><p>应用程序使用逻辑设备名，由系统映射到具体物理设备。更换设备时无需修改程序，这正是设备独立性的体现。</p></div>
+</div>
+
+<div class="def">
+  <div class="label">设备驱动程序接口</div>
+  设备独立软件通过<strong>统一接口</strong>调用驱动程序（如 <code>open</code> / <code>close</code> / <code>read</code> / <code>write</code> / <code>ioctl</code> 一类操作），驱动程序再把请求翻译成针对具体控制器的命令序列。接口统一使得上层软件与具体设备无关。
+</div>
+
+<div class="trap">
+  <span class="label">易错点</span><br>
+  缓冲是<strong>内存</strong>中的临时存储，井是<strong>外存（磁盘）</strong>上的存储区域，二者位置与作用不同；SPOOLing 依赖外存与大容量缓冲，不能把"缓冲"等同于"SPOOLing"。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27836" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》7.5 与设备无关的IO软件</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27836" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27836</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/13_IOSystems.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 13 章 I/O 系统</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/13_IOSystems.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/13_IOSystems.html</a><p class="ref-d">缓冲（单缓冲、双缓冲、循环缓冲、缓冲池）、设备分配与回收、SPOOLing 假脱机技术的讲解。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-devices.pdf" target="_blank" rel="noopener">OSTEP · 第 36 章 I/O Devices</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-devices.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/file-devices.pdf</a><p class="ref-d">看真实系统如何用中断合并、DMA 与缓冲来掩盖设备速度差，理解「设备独立性」的由来。</p></li><li class="ref-item"><a class="ref-t" href="https://os.aimersociety.com/io-scheduling.html" target="_blank" rel="noopener">OS Algorithms · I/O 调度模拟</a><a class="ref-u" href="https://os.aimersociety.com/io-scheduling.html" target="_blank" rel="noopener">https://os.aimersociety.com/io-scheduling.html</a><p class="ref-d">通过可调参数的队列动画观察缓冲与调度对吞吐的影响。</p></li><li class="ref-item"><a class="ref-t" href="https://www.kernel.org/doc/html/latest/block/index.html" target="_blank" rel="noopener">Linux 内核文档 · 块设备层</a><a class="ref-u" href="https://www.kernel.org/doc/html/latest/block/index.html" target="_blank" rel="noopener">https://www.kernel.org/doc/html/latest/block/index.html</a><p class="ref-d">Linux 的 I/O 调度器（mq-deadline、BFQ 等）与缓冲区管理的实现说明。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch5-2.js">
+<style>
+.sp-stage{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.sp-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.sp-phase{font-size:12px;color:var(--accent);font-weight:600}
+.sp-body{padding:14px 16px;background:var(--paper)}
+.sp-block-title{font-size:12px;font-weight:700;color:var(--ink-faint);letter-spacing:.05em;margin:2px 0 10px}
+.sp-comps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:16px}
+.sp-comp{border:1px solid var(--line);border-radius:7px;padding:8px 4px;background:var(--bg);text-align:center;font-size:11.5px;color:var(--ink-faint);transition:.2s}
+.sp-comp.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-deep);font-weight:700;box-shadow:0 2px 8px rgba(31,92,153,.14)}
+.sp-grid{display:grid;grid-template-columns:1.05fr .95fr 1fr;gap:12px}
+.sp-col{border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--bg)}
+.sp-procs{display:flex;flex-direction:column;gap:8px}
+.sp-proc{border:1px solid var(--line);border-radius:7px;padding:8px 10px;background:var(--paper);transition:.2s}
+.sp-proc.waiting{border-color:#F6BD16;background:#FFFBF0}
+.sp-proc.done{opacity:.62}
+.sp-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.sp-badge{width:24px;height:24px;border-radius:6px;background:#5B8FF9;color:#fff;font-weight:700;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px}
+.sp-badge.sm{width:20px;height:20px;flex-basis:20px;font-size:10px;border-radius:5px}
+.sp-st{font-size:11px;color:var(--ink-soft)}
+.sp-line{font-size:11.5px;color:var(--ink-faint);margin-bottom:6px}
+.sp-line b{color:var(--ink-soft)}
+.tag{font-size:10.5px;padding:1px 5px;border-radius:4px}
+.tag.ok{background:#ECF5EE;color:#3E8E5A}
+.tag.warn{background:#F6BD16;color:#6B4E00}
+.sp-bar{height:5px;background:var(--bg);border-radius:3px;overflow:hidden}
+.sp-bar-in{height:100%;background:#3E8E5A;transition:width .25s}
+.sp-buffers{display:flex;flex-direction:column;gap:8px}
+.sp-buf{border:1px dashed var(--line);border-radius:7px;padding:9px 10px;background:var(--paper);min-height:56px}
+.sp-buf.used{border:1px solid #3E8E5A;background:#ECF5EE}
+.btitle{font-size:11px;font-weight:700;color:var(--ink-faint);margin-bottom:6px}
+.bjob{display:flex;align-items:center;gap:8px;font-size:12px;color:#2E6B44;font-weight:600}
+.bempty{font-size:12px;color:var(--ink-faint);font-style:italic}
+.well-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:var(--paper);font-size:12px;color:var(--ink-soft);margin-bottom:7px;animation:qin .25s ease}
+.wq{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint)}
+.well-empty{font-size:12px;color:var(--ink-faint);font-style:italic;padding:8px 0}
+.printer-box{display:flex;align-items:center;gap:10px;border:2px dashed var(--line);border-radius:9px;padding:12px;background:var(--paper)}
+.printer-box.busy{border:2px solid #C25450;background:#FDF3F2}
+.printer-icon{width:42px;height:42px;border-radius:9px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ink-faint)}
+.printer-box.busy .printer-icon{background:#C25450;color:#fff}
+.printer-info{flex:1;min-width:0}
+.pj{font-size:12px;color:var(--ink-soft);margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.printer-bar{height:7px;background:var(--bg);border-radius:4px;overflow:hidden}
+.printer-bar-in{height:100%;background:#C25450;transition:width .25s}
+.sp-metrics{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:12px;color:var(--ink-soft)}
+.sp-metrics span b{color:var(--accent-deep);font-family:var(--mono)}
+@media(max-width:860px){.sp-grid{grid-template-columns:1fr}.sp-comps{grid-template-columns:repeat(3,1fr)}}
+</style>
+<div class="panel viz-panel">
+  <h2 class="sec">SPOOLing 假脱机打印 · 交互式动画演示</h2>
+  <p class="viz-intro">打印机是典型的<strong>独占设备</strong>，一次只能服务一个进程。SPOOLing（假脱机）用磁盘上的输入井/输出井和内存缓冲区，配合输入进程/输出进程，把多个进程的打印请求排队，再依次真正输出到打印机。逐步观察请求如何入井排队、进程为何“以为自己已打印完”，从而理解<strong>独占设备变共享</strong>；还可切换单缓冲 / 双缓冲观察并行重叠。</p>
+
+  <div class="viz-toolbar">
+    <div class="algo-tabs" role="tablist">
+      <button type="button" class="buf-tab on" data-buf="single">单缓冲</button>
+      <button type="button" class="buf-tab" data-buf="double">双缓冲（并行重叠）</button>
+    </div>
+  </div>
+
+  <div class="sp-stage">
+    <div class="sp-head">
+      <span class="policy-name" id="spPolicy">假脱机打印 · 单缓冲</span>
+      <span class="sp-phase" id="spPhase">阶段：初始</span>
+    </div>
+    <div class="sp-body">
+      <div class="sp-block-title">① SPOOLing 系统组成（高亮者为本步工作部件）</div>
+      <div class="sp-comps">
+        <div class="sp-comp" id="spCompInProc">输入进程</div>
+        <div class="sp-comp" id="spCompInWell">输入井（磁盘）</div>
+        <div class="sp-comp" id="spCompOutBuf">输出缓冲区</div>
+        <div class="sp-comp" id="spCompOutProc">输出进程</div>
+        <div class="sp-comp" id="spCompOutWell">输出井（磁盘）</div>
+        <div class="sp-comp" id="spCompPrinter">打印机</div>
+      </div>
+
+      <div class="sp-grid">
+        <div class="sp-col">
+          <div class="sp-block-title">② 用户进程（各带一个打印作业）</div>
+          <div class="sp-procs" id="spProcs"></div>
+        </div>
+        <div class="sp-col">
+          <div class="sp-block-title">③ 内存 <span id="spBufMode">输出缓冲区 × 1</span></div>
+          <div class="sp-buffers" id="spBuffers"></div>
+          <div class="sp-block-title" style="margin-top:14px">④ 磁盘输出井（FIFO 队列）</div>
+          <div class="sp-well" id="spWell"></div>
+        </div>
+        <div class="sp-col">
+          <div class="sp-block-title">⑤ 物理打印机（独占设备）</div>
+          <div class="printer-box" id="spPrinterBox"></div>
+          <div class="sp-metrics"><span>已完成打印 <b id="spDone">0</b> / 3</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="viz-controls">
+    <span class="step-info">步骤 <b id="stepCur">1</b> / <b id="stepTotal">1</b></span>
+    <button type="button" class="ctrl-btn" id="btnReset" title="重置">⟲</button>
+    <button type="button" class="ctrl-btn" id="btnPrev" title="上一步">◀</button>
+    <button type="button" class="ctrl-btn play" id="btnPlay" title="播放/暂停">▶</button>
+    <button type="button" class="ctrl-btn" id="btnNext" title="下一步">▶|</button>
+    <div class="speed-ctrl">
+      <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+      <button type="button" class="speed-btn on" data-speed="1">1×</button>
+      <button type="button" class="speed-btn" data-speed="2">2×</button>
+    </div>
+    <span class="time-info">已打印 <b id="timeCur">0</b> / <b id="timeTotal">3</b></span>
+  </div>
+
+  <div class="viz-stats">
+    <div class="stats-title">本步状态说明</div>
+    <div class="step-desc" id="stepDesc">点击播放或下一步开始演示。</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>进程</th><th>作业块数</th><th>提交请求</th><th>写入输出井</th><th>实际打印</th><th>当前状态</th></tr></thead>
+        <tbody id="spStatBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="compare-area">
+    <div class="stats-title">SPOOLing 原理要点</div>
+    <div class="compare-note">
+      <div class="cn"><b>组成：</b>输入井 / 输出井（磁盘）、输入缓冲区 / 输出缓冲区（内存）、输入进程与输出进程。输入进程把低速输入设备的数据预读入输入井；输出进程把输出井中的数据送低速输出设备。</div>
+      <div class="cn ok"><b>独占变共享：</b>用户进程并不直接占用打印机，而是把打印数据假脱机写入输出井后立即继续运行，由输出进程统一排队、依次打印。每个进程都“以为”自己有一台打印机，逻辑上成为可共享的虚拟设备。</div>
+      <div class="cn"><b>好处：</b>缓和 CPU 与低速 I/O 设备的速度矛盾；把独占设备改造成共享设备；实现虚拟设备，提高设备利用率与系统效率。</div>
+      <div class="cn"><b>缓冲：</b>单缓冲时输出进程与打印机交替使用缓冲区；双缓冲时一方打印、另一方装入下一块，可重叠进行，进一步提高并行度。</div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 12 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：设备分配和回收</span>
+</div>
+<div class="exam-stem"><p>对于具备设备独立性的系统，下列叙述中，错误的是（ ）。</p>
+<p>A. 可以使用文件名访问物理设备</p>
+<p>B. 用户程序使用逻辑设备名访问物理设备</p>
+<p>C. 需要建立逻辑设备与物理设备之间的映射关系</p>
+<p>D. 更换物理设备后必须修改访问该设备的应用程序</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>设备可视为特殊文件，选项 A 正确。用户使用 逻辑设备名 来访问物理文件，有利于设备独 立性，选项 B 正确。通过逻辑设备名访问物理设备时，需要建立逻辑设备和物理设备之间 的 映射关系，选项 C 正确。应用程序按逻辑设备名访问设备，再经驱动程序的处理来控制物理设备，若更换物理设备，则只需更换驱动程序，而无须修改应用程序，选项 D 错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：缓冲区</span>
+</div>
+<div class="exam-stem"><p>下列优化方法中，可以提高文件访问速度的是（ ）。</p>
+<p>Ⅰ. 提前读</p>
+<p>Ⅱ. 为文件分配连续的簇</p>
+<p>Ⅲ. 延迟写</p>
+<p>Ⅳ. 采用磁盘高速缓存</p>
+<p>A. 仅Ⅰ、Ⅱ</p>
+<p>B. 仅Ⅱ、Ⅲ</p>
+<p>C. 仅Ⅰ、Ⅲ、Ⅳ</p>
+<p>D. Ⅰ、Ⅱ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>II 和 IV 显然均能提高文件访问速度。对于 I，提前读是指在读当前盘块时，将下一个可能要访问的盘块数据读入缓冲区，以便需要时直接从缓冲区中读取，提高了文件的访问速度。对于 III，延迟写是先将写数据写入缓冲区，并置上“延迟写”标志，以备不久之后访问，当缓冲区需要再次被分配出去时才将缓冲区数据写入磁盘，减少了访问磁盘的次数，提高了文件的访问速度，III 也正确，答案选 D。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：DMA</span>
+</div>
+<div class="exam-stem"><p>系统将数据从磁盘读到内存的过程包括以下操作：</p>
+<p>① DMA 控制器发出中断请求</p>
+<p>② 初始化 DMA 控制器并启动磁盘</p>
+<p>③ 从磁盘传输一块数据到内存缓冲区</p>
+<p>④ 执行“DMA 结束”中断服务程序</p>
+<p>正确的执行顺序是（ ）。</p>
+<p>A. ③→①→②→④</p>
+<p>B. ②→③→①→④</p>
+<p>C. ②→①→③→④</p>
+<p>D. ①→②→④→③</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在开始 DMA 传输时，主机向内存写入 DMA 命令块，向 DMA 控制器写入该命令块的地址，启动 I/O 设备。然后，CPU 继续其他工作，DMA 控制器则继续下去直接操作内存总线，将地址放到总线上开始传输。当整个传输完成后，DMA 控制器中断 CPU。因此执行顺序是 ②→③→①→④ 选 B。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：SPOOLing</span>
+</div>
+<div class="exam-stem"><p>下列关于 SPOOLing 技术的叙述中，错误的是（ ）。</p>
+<p>A. 需要外存的支持</p>
+<p>B. 需要多道程序设计技术的支持</p>
+<p>C. 可以让多个作业共享一台独占设备</p>
+<p>D. 由用户作业控制设备与输入/输出井之间的数据传送</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>SPOOLing 是利用专门的外围控制机，将低速 I/O 设备上的数据传送到高速磁盘上，或者相反。SPOOLing 的意思是外部设备同时联机操作，又称为假脱机输入／输出操作，是操作系统中采用的一项将独占设备改造成共享设备的技术。高速磁盘即外存，A 正确。SPOOLing 技术需要进行输入/输出操作，单道批处理系统无法满足，B 正确。SPOOLing 技术实现了将独占设备改造成共享设备的技术，C 正确。设备与输入／输出井之间数据的传送是由系统实现的，D 错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：缓冲区</span>
+</div>
+<div class="exam-stem"><p>在系统内存中设置磁盘缓冲区的主要目的是（ ）。</p>
+<p>A. 减少磁盘 I/O 次数</p>
+<p>B. 减少平均寻道时间</p>
+<p>C. 提高磁盘数据可靠性</p>
+<p>D. 实现设备无关性</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>磁盘和内存的速度差异，决定了可以将内存经常访问的文件调入磁盘缓冲区，从高速缓存中复制的访问比磁盘 I/O 的机械操作要快很多。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 47 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：同步问题设计</span>
+</div>
+<div class="exam-stem"><p>系统中有多个生产者进程和多个消费者进程，共享一个能存放 1000 件产品的环形缓冲区（初始为空）。当缓冲区未满时，生产者进程可以放入其生产的一件产品，否则等待；当缓冲区未空时，消费者进程可以从缓冲区取走一件产品，否则等待。要求一个消费者进程从缓冲区连续取出 10 件产品后，其他消费者进程才可以取产品。请使用信号量 P、V（wait()，signal()）操作实现进程间的互斥与同步，要求写出完整的过程，并说明所用信号量的含义和初值。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>这是典型的生产者和消费者问题，只对典型问题加了一个条件，只需在标准模型上新加一 个信号量，即可完成指定要求。</p>
+<p>设置四个变量 consumer_mutex、buffer_mutex、empty 和 full, consumer_mutex 用于一个控制一个消费者进程一个 周期（10 次）内对于缓冲区的控制，初值为 1；buffer_mutex 用于进程单次互斥的访问缓冲区，初值 为 1；empty 代表缓冲区的空位数，初值为 0；full 代表缓冲区的产品数，初值为 1000，具体进 程的描述如下：</p>
+<p><code>`</code></p>
+<p>semaphore consumer_mutex = 1;</p>
+<p>semaphore buffer_mutex = 1;</p>
+<p>semaphore full = 0;</p>
+<p>semaphore empty = 1000;</p>
+<p>Consumer() {</p>
+<p>  while (1) {</p>
+<p>    P(consumer_mutex);</p>
+<p>    for (int i = 0; i &lt; 10; i++) {</p>
+<p>      P(full);</p>
+<p>      P(buffer_mutex);</p>
+<p>      从缓冲区取出产品;</p>
+<p>      V(buffer_mutex);</p>
+<p>      V(empty);</p>
+<p>      消费产品;</p>
+<p>    }</p>
+<p>    V(consumer_mutex);</p>
+<p>  }</p>
+<p>}</p>
+<p>Producer() {</p>
+<p>  while (1) {</p>
+<p>    P(empty);</p>
+<p>    生产产品;</p>
+<p>    P(buffer_mutex);</p>
+<p>    将产品放入缓冲区;</p>
+<p>    V(buffer_mutex);</p>
+<p>    V(full);</p>
+<p>  }</p>
+<p>}</p>
+<p><code>`</code></p>
+<p>【评分说明】</p>
+<p>①信号量的初值和含义都正确给 2 分。</p>
+<p>②生产者之间的互斥操作正确给 1 分；生产者与消费者之间的同步操作正确给 2 分；消费者之间互斥操作正确给 1 分。</p>
+<p>③控制消费者连续取产品数量正确给 2 分。</p>
+<p>④仅给出经典生产者 - 消费者问题的信号量定义和伪代码描述最多给 3 分。</p>
+<p>⑤若考生将题意理解成缓冲区至少有 10 件产品，消费者才能开始取，其他均正确，得 6 分。</p>
+<p>⑥部分完全正确，酌情给分。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：inode</span>
+</div>
+<div class="exam-stem"><p>在一个文件被用户进程首次打开的过程中，操作系统需要做的是（ ）。</p>
+<p>A. 将文件内容读到内存中</p>
+<p>B. 将文件控制块读到内存中</p>
+<p>C. 修改文件控制块中的读写权限</p>
+<p>D. 将文件的数据缓冲区首指针返回给用户进程</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>一个文件被用户进程首次打开即被执行了 open 操作，会把文件的 FCB 调入内存，而不会把文件内容读到内存中，只有进程希望获取文件内容的时候才会读入文件内容；C、D 明显错误，选 B。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：缓冲区</span>
+</div>
+<div class="exam-stem"><p>设系统缓冲区和用户工作区均采用单缓冲，从外设读入 1 个数据块到系统缓冲区的时间为 100，从系统缓冲区读入 1 个数据块到用户工作区的时间为 5，对用户工作区中的 1 个数据块进行分析的时间为 90（如下图所示）。</p>
+<p>[图表] 外设 系统缓冲区 用户工作区 100 5 90</p>
+<p>进程从外设读入并分析 2 个数据块的最短时间是（ ）。</p>
+<p>A. 200</p>
+<p>B. 295</p>
+<p>C. 300</p>
+<p>D. 390</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在 单缓冲 中，数据块 1 从外设到用户工作区的总时间为 105，在这段时间中，数据块 2 没有进行操作。在数据块 1 进行分析处理 时，数据块 2 从外设到用户工作区的总时间为 105，这段时间是并行的。再加上处理数据块 2 的时间 90，总时间为 300，答案为 C。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：inode</span>
+</div>
+<div class="exam-stem"><p>用户在删除某文件的过程中，操作系统不可能执行的操作是（ ）。</p>
+<p>A. 删除此文件所在的目录</p>
+<p>B. 删除与此文件关联的目录项</p>
+<p>C. 删除与此文件对应的文件控制块</p>
+<p>D. 释放与此文件关联的内存缓冲区</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>此文件所在目录下可能还存在其他文件，因此删除文件时不能（也不需要）删除文件所在的目录，而与此文件关联的目录项和文件控制块需要随着文件一同删除，同时释放文件关联的内存缓冲区。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：I/O 管理-单缓冲与双缓冲</span>
+</div>
+<div class="exam-stem"><p>某文件占 10 个磁盘块，现要把该文件磁盘块逐个读入主存缓冲区，并送用户区进行分析，假设一个缓冲区与一个磁盘块大小相同，把一个磁盘块读入缓冲区的时间为 100μs，将缓冲区的数据传送到用户区的时间是 50μs，CPU 对一块数据进行分析的时间为 50μs。在单缓冲区和双缓冲区结构下，读入并分析完该文件的时间分别是（）。</p>
+<p>A. 1500μs、1000μs</p>
+<p>B. 1550μs、1100μs</p>
+<p>C. 1550μs、1550μs</p>
+<p>D. 2000μs、2000μs</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在单缓冲区中，当上一个磁盘块从缓冲区读入用户区完成时，下一磁盘块才能开始读入，也就是当最后一块磁盘块读入用户区完毕时所用时间为 150×10=1500μs，加上处理最后一个磁盘块的时间 50μs，得 1550μs。在双缓冲中，不存在等待磁盘块从缓冲区读入用户区的问题，10 个磁盘块可以连续从外存读入主存缓冲区，加上将最后一个磁盘块从缓冲区送到用户区的传输时间 50μs 以及处理时间 50μs，也就是 100×10+50+50=1100μs。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程管理-进程创建</span>
+</div>
+<div class="exam-stem"><p>下列选项中，导致创建新进程的操作是（）。</p>
+<p>I. 用户登录成功</p>
+<p>II. 设备分配</p>
+<p>III. 启动程序执行</p>
+<p>A. 仅 I 和 II</p>
+<p>B. 仅 II 和 III</p>
+<p>C. 仅 I 和 III</p>
+<p>D. I、II 和 III</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>引起进程创建的事件有：用户登录、作业调度、提供服务、应用请求等。I. 用户登录成功后，系统要为此创建一个用户管理的进程，包括用户桌面、环境等。所有的用户进程会在该进程下创建和管理。II. 设备分配是通过在系统中设置相应的数据结构实现的，不需要创建进程。III. 启动程序执行是典型的引起创建进程的事件。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 45 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：进程同步与互斥-信号量、生产者-消费者</span>
+</div>
+<div class="exam-stem"><p>三个进程 P1、P2、P3（补全）互斥使用一个包含 N（N&gt;0）（补全）个单元的缓冲区。P1（补全）每次用 <code>produce()</code> 生成一个正整数并用 <code>put()</code> 送入缓冲区某一空单元中；P2（补全）每次用 <code>getodd()</code> 从该缓冲区中取出一个奇数并用 <code>countodd()</code> 统计奇数个数；P3（补全）每次用 <code>geteven()</code> 从该缓冲区中取出一个偶数并用 <code>counteven()</code> 统计偶数个数。请用信号量机制实现这三个进程的同步与互斥活动，并说明所定义信号量的含义。要求用伪代码描述。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>定义信号量：<code>odd = 0</code>（控制 P1 与 P2 之间奇数的同步）、<code>even = 0</code>（控制 P1 与 P3 之间偶数的同步）、<code>empty = N</code>（空缓冲区数量）、<code>mutex = 1</code>（互斥使用缓冲区）。</p>
+<p><code>`</code></p>
+<p>semaphore odd = 0, even = 0, empty = N, mutex = 1;</p>
+<p>P1() {</p>
+<p>    while (1) {</p>
+<p>        x = produce();          // 生成一个数</p>
+<p>        P(empty);               // 判断缓冲区是否有空单元</p>
+<p>        P(mutex);               // 申请缓冲区使用权</p>
+<p>        put(x);</p>
+<p>        V(mutex);               // 释放缓冲区</p>
+<p>        if (x % 2 == 0)</p>
+<p>            V(even);            // 偶数，通知 P3</p>
+<p>        else</p>
+<p>            V(odd);             // 奇数，通知 P2</p>
+<p>    }</p>
+<p>}</p>
+<p>P2() {</p>
+<p>    while (1) {</p>
+<p>        P(odd);                 // 等待奇数</p>
+<p>        P(mutex);</p>
+<p>        x = getodd();</p>
+<p>        V(mutex);</p>
+<p>        V(empty);               // 多出一个空单元</p>
+<p>        countodd();</p>
+<p>    }</p>
+<p>}</p>
+<p>P3() {</p>
+<p>    while (1) {</p>
+<p>        P(even);                // 等待偶数</p>
+<p>        P(mutex);</p>
+<p>        x = geteven();</p>
+<p>        V(mutex);</p>
+<p>        V(empty);</p>
+<p>        counteven();</p>
+<p>    }</p>
+<p>}</p>
+<p><code>`</code></p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">设备驱动程序</h4>
+<p>虽然设备控制器屏蔽了设备的众多细节，但每种设备的控制器的寄存器、缓冲区等使用模式都是不同的，所以为了屏蔽「设备控制器」的差异，引入了<strong>设备驱动程序</strong>。</p>
+<figure>
+<img src="../../media/book/file262.png" alt="示意图" loading="lazy">
+</figure>
+<p>设备控制器不属于操作系统范畴，它是属于硬件，而设备驱动程序属于操作系统的一部分，操作系统的内核代码可以像本地调用代码一样使用设备驱动程序的接口，而设备驱动程序是面向设备控制器的代码，它发出操控设备控制器的指令后，才可以操作设备控制器。</p>
+<p>不同的设备控制器虽然功能不同，但是<strong>设备驱动程序会提供统一的接口给操作系统</strong>，这样不同的设备驱动程序，就可以以相同的方式接入操作系统。如下图：</p>
+<figure>
+<img src="../../media/book/file263.png" alt="示意图" loading="lazy">
+</figure>
+<p>前面提到了不少关于中断的事情，设备完成了事情，则会发送中断来通知操作系统。那操作系统就需要有一个地方来处理这个中断，这个地方也就是在设备驱动程序里，它会及时响应控制器发来的中断请求，并根据这个中断的类型调用响应的<strong>中断处理程序</strong>进行处理。</p>
+<p>通常，设备驱动程序初始化的时候，要先注册一个该设备的中断处理函数。</p>
+<figure>
+<img src="../../media/book/file264.png" alt="示意图" loading="lazy">
+</figure>
+<p>我们来看看，中断处理程序的处理流程：</p>
+<ol type="1">
+<li><p>在 I/O 时，设备控制器如果已经准备好数据，则会通过中断控制器向 CPU 发送中断请求；</p></li>
+<li><p>保护被中断进程的 CPU 上下文；</p></li>
+<li><p>转入相应的设备中断处理函数；</p></li>
+<li><p>进行中断处理；</p></li>
+<li><p>恢复被中断进程的上下文；</p></li>
+</ol>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">通用块层</h4>
+<p>对于块设备，为了减少不同块设备的差异带来的影响，Linux 通过一个统一的<strong>通用块层</strong>，来管理不同的块设备。</p>
+<p>通用块层是处于文件系统和磁盘驱动中间的一个块设备抽象层，它主要有两个功能：</p>
+<ul>
+<li><p>第一个功能，向上为文件系统和应用程序，提供访问块设备的标准接口，向下把各种不同的磁盘设备抽象为统一的块设备，并在内核层面，提供一个框架来管理这些设备的驱动程序；</p></li>
+<li><p>第二功能，通用层还会给文件系统和应用程序发来的 I/O 请求排队，接着会对队列重新排序、请求合并等方式，也就是 I/O 调度，主要目的是为了提高磁盘读写的效率。</p></li>
+</ul>
+<p>Linux 内存支持 5 种 I/O 调度算法，分别是：</p>
+<ul>
+<li><p>没有调度算法</p></li>
+<li><p>先入先出调度算法</p></li>
+<li><p>完全公平调度算法</p></li>
+<li><p>优先级调度</p></li>
+<li><p>最终期限调度算法</p></li>
+</ul>
+<p>第一种，没有调度算法，是的，你没听错，它不对文件系统和应用程序的 I/O 做任何处理，这种算法常用在虚拟机 I/O 中，此时磁盘 I/O 调度算法交由物理机系统负责。</p>
+<p>第二种，先入先出调度算法，这是最简单的 I/O 调度算法，先进入 I/O 调度队列的 I/O 请求先发生。</p>
+<p>第三种，完全公平调度算法，大部分系统都把这个算法作为默认的 I/O 调度器，它为每个进程维护了一个 I/O 调度队列，并按照时间片来均匀分布每个进程的 I/O 请求。</p>
+<p>第四种，优先级调度算法，顾名思义，优先级高的 I/O 请求先发生， 它适用于运行大量进程的系统，像是桌面环境、多媒体应用等。</p>
+<p>第五种，最终期限调度算法，分别为读、写请求创建了不同的 I/O 队列，这样可以提高机械磁盘的吞吐量，并确保达到最终期限的请求被优先处理，适用于在 I/O 压力比较大的场景，比如数据库等。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">为什么要有 DMA 技术?</h4>
+<p>在没有 DMA 技术前，I/O 的过程是这样的：</p>
+<ul>
+<li><p>CPU 发出对应的指令给磁盘控制器，然后返回；</p></li>
+<li><p>磁盘控制器收到指令后，于是就开始准备数据，会把数据放入到磁盘控制器的内部缓冲区中，然后产生一个<strong>中断</strong>；</p></li>
+<li><p>CPU 收到中断信号后，停下手头的工作，接着把磁盘控制器的缓冲区的数据一次一个字节地读进自己的寄存器，然后再把寄存器里的数据写入到内存，而在数据传输的期间 CPU 是无法执行其他任务的。</p></li>
+</ul>
+<p>为了方便你理解，我画了一副图：</p>
+<figure>
+<img src="../../media/book/file272.png" alt="示意图" loading="lazy">
+</figure>
+<p>可以看到，整个数据的传输过程，都要需要 CPU 亲自参与搬运数据的过程，而且这个过程，CPU 是不能做其他事情的。</p>
+<p>简单的搬运几个字符数据那没问题，但是如果我们用千兆网卡或者硬盘传输大量数据的时候，都用 CPU 来搬运的话，肯定忙不过来。</p>
+<p>计算机科学家们发现了事情的严重性后，于是就发明了 DMA 技术，也就是<strong>直接内存访问（<em>Direct Memory Access</em>）</strong> 技术。</p>
+<p>什么是 DMA 技术？简单理解就是，<strong>在进行 I/O 设备和内存的数据传输的时候，数据搬运的工作全部交给 DMA 控制器，而 CPU 不再参与任何与数据搬运相关的事情，这样 CPU 就可以去处理别的事务</strong>。</p>
+<p>那使用 DMA 控制器进行数据传输的过程究竟是什么样的呢？下面我们来具体看看。</p>
+<figure>
+<img src="../../media/book/file273.png" alt="示意图" loading="lazy">
+</figure>
+<p>具体过程：</p>
+<ul>
+<li><p>用户进程调用 read 方法，向操作系统发出 I/O 请求，请求读取数据到自己的内存缓冲区中，进程进入阻塞状态；</p></li>
+<li><p>操作系统收到请求后，进一步将 I/O 请求发送 DMA，然后让 CPU 执行其他任务；</p></li>
+<li><p>DMA 进一步将 I/O 请求发送给磁盘；</p></li>
+<li><p>磁盘收到 DMA 的 I/O 请求，把数据从磁盘读取到磁盘控制器的缓冲区中，当磁盘控制器的缓冲区被读满后，向 DMA 发起中断信号，告知自己缓冲区已满；</p></li>
+<li><p><strong>DMA 收到磁盘的信号，将磁盘控制器缓冲区中的数据拷贝到内核缓冲区中，此时不占用 CPU，CPU 可以执行其他任务</strong>；</p></li>
+<li><p>当 DMA 读取了足够多的数据，就会发送中断信号给 CPU；</p></li>
+<li><p>CPU 收到 DMA 的信号，知道数据已经准备好，于是将数据从内核拷贝到用户空间，系统调用返回；</p></li>
+</ul>
+<p>可以看到， 整个数据传输的过程，CPU 不再参与数据搬运的工作，而是全程由 DMA 完成，但是 CPU 在这个过程中也是必不可少的，因为传输什么数据，从哪里传输到哪里，都需要 CPU 来告诉 DMA 控制器。</p>
+<p>早期 DMA 只存在在主板上，如今由于 I/O 设备越来越多，数据传输的需求也不尽相同，所以每个 I/O 设备里面都有自己的 DMA 控制器。</p>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian">
+<div class="panel">
+<h2 class="sec">设备独立软件 · 真实系统实现</h2>
+<nav class="tabbar tabbar-os" role="tablist">
+<button type="button" class="tab on" data-os="linux" role="tab" aria-selected="true">Linux</button>
+<button type="button" class="tab" data-os="windows" role="tab" aria-selected="false">Windows</button>
+<button type="button" class="tab" data-os="harmony" role="tab" aria-selected="false">HarmonyOS</button>
+<button type="button" class="tab" data-os="android" role="tab" aria-selected="false">Android</button>
+<button type="button" class="tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
+</nav>
+<div class="os-board">
+
+
+<div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · 缓冲、设备节点与预读</h3>
+<p>Linux 块层以 <code>struct bio</code> 描述一次 I/O：<code>bio_alloc</code> 分配，设置 <code>bi_disk</code> 与 <code>bi_iter.bi_sector</code>，<code>bio_add_page</code> 挂上内存页，再 <code>submit_bio</code> 提交给请求队列。上层页缓存（page cache）把多次小写合并为较大块，起到的正是"缓冲、协调粒度"的作用；预读量可在 <code>/sys/block/&lt;dev&gt;/queue/read_ahead_kb</code> 调整。</p>
+<pre><code><span class="cm"># 设备节点由 devtmpfs + udev 动态创建，主/次设备号可查</span>
+ls -l /dev/ttyS0 /dev/sda1
+udevadm info -q all -n /dev/sda1 | head -20
+
+<span class="cm"># 查看页缓存相关内存统计与预读参数</span>
+grep -E '^(Cached|Buffers|Dirty):' /proc/meminfo
+cat /sys/block/sda/queue/read_ahead_kb</code></pre>
+<div class="note">
+  <span class="label">设备回收</span><br>
+  设备关闭时驱动依次释放请求、注销 cdev（<code>cdev_del</code>）与设备号（<code>unregister_chrdev_region</code>），udev 根据 uevent 删除对应 <code>/dev</code> 节点。
+</div>
+
+</div><div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · 统一驱动接口与假脱机打印</h3>
+<p>设备独立层通过 <code>struct file_operations</code> 向上提供统一接口，驱动实现 <code>.open</code> / <code>.read</code> / <code>.write</code> / <code>.unlocked_ioctl</code> 等；用户缓冲与内核缓冲之间用 <code>copy_from_user</code> / <code>copy_to_user</code> 传递。SPOOLing 在 Linux 上体现为 CUPS 打印系统：作业先进入 <code>/var/spool/cups</code> 假脱机目录，由 <code>cupsd</code> 后台送到物理打印机，用户提交后无需等待真正打印完成。</p>
+<pre><code><span class="cm"># CUPS / 传统打印工具：作业先入假脱机队列</span>
+lpstat -p -d
+lpr -P myprinter report.pdf
+lpq -P myprinter
+lprm -P myprinter
+
+<span class="cm"># 观察统一接口上的系统调用</span>
+strace -e trace=openat,read,write,ioctl -p 1234</code></pre>
+<div class="trap"><span class="label">易错点</span><br>设备独立性来自"逻辑设备名 → 统一接口 → 具体驱动"的映射链；把物理设备名写死在应用里就失去了可移植性。缓冲池的具体实现可以不同，但向上提供的语义应保持一致。</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">Windows、HarmonyOS、Android 与 macOS</h2>
+
+</div><div class="os-pane" data-os="windows" role="tabpanel"><h3 class="sub">Windows · I/O 管理器与打印后台处理程序</h3>
+<p>Windows 的 I/O 管理器提供与设备无关的统一接口：Win32 的 <code>CreateFile</code> / <code>ReadFile</code> / <code>WriteFile</code> / <code>DeviceIoControl</code> 被包装为 IRP 下发，缓存管理器（Cache Manager）在内核中做数据缓存与延迟写，使应用面对的是一致的文件/设备视图。独占打印机的"假脱机"由 <strong>Print Spooler</strong>（<code>spoolsv.exe</code>）实现：应用调用 <code>OpenPrinter</code>、<code>WritePrinter</code> 把作业写入后台队列，spooler 再调度送到物理设备，<code>WritePrinter</code> 返回时打印往往还没真正完成。</p>
+<pre><code><span class="cm">:: cmd：查询打印后台服务状态</span>
+sc query Spooler
+
+<span class="cm">:: cmd：查看打印机名称、驱动与端口</span>
+wmic printer get Name,DriverName,PortName
+
+<span class="cm"># PowerShell：查看后台服务与假脱机目录</span>
+Get-Service -Name Spooler | Format-List Name,Status,StartType
+Get-ChildItem C:\Windows\System32\spool\PRINTERS</code></pre>
+<div class="note"><span class="label">对照</span><br>Windows 打印 spooler ≈ Linux CUPS：<code>WritePrinter</code> 与 <code>lpr</code> 都只是把数据交给后台队列，真正的设备输出是异步的，这正是"把独占设备改造成逻辑上可共享的虚拟设备"的落地。</div>
+
+</div><div class="os-pane" data-os="harmony" role="tabpanel"><h3 class="sub">HarmonyOS · HDF 统一服务接口与缓冲</h3>
+<p>HDF 通过 <code>HdfIoService</code> 与 <code>Dispatch</code> 回调提供设备无关的访问入口：用户态按服务名绑定服务并发送请求，驱动实现 <code>Dispatch</code> 处理具体命令，框架负责请求封装与跨进程传递，应用因此不必关心设备挂在哪条总线上。内存受限设备上用 <code>LOS_MemAlloc</code> / <code>LOS_MemFree</code>（LiteOS-M）管理缓冲块，通过预分配缓冲池避免频繁分配造成碎片；缓冲池实现可以不同，但向上提供的读写语义保持一致。</p>
+
+</div><div class="os-pane" data-os="android" role="tabpanel"><h3 class="sub">Android · HAL 服务化与共享缓冲</h3>
+<p>Android 的设备独立性体现为 Binder + HAL：硬件抽象层（HIDL/AIDL 接口）把 <code>/dev</code> 设备的差异隐藏在稳定接口之后，Framework 通过 Binder 调用 <code>CameraService</code>、<code>AudioFlinger</code> 等系统服务，再由服务访问具体设备节点。缓冲方面用 <code>BufferQueue</code> / <code>GraphicBuffer</code> 配合 <code>dma_buf</code> 在生产者与消费者之间共享，避免多次拷贝；打印则由系统打印服务把作业排入后台队列，应用提交后即可返回。</p>
+
+</div><div class="os-pane" data-os="macos" role="tabpanel"><h3 class="sub">macOS · IOKit 统一接口与假脱机</h3>
+<p>IOKit 提供设备无关的访问方式：驱动注册为 <code>IOService</code>，用户态通过 <code>IOServiceGetMatchingService</code> 匹配服务，再用 <code>IOConnectCallStructMethod</code> 发出请求，应用不依赖具体端口或寄存器。缓冲方面 XNU 的统一缓冲缓存（unified buffer cache）同时服务文件页与设备页，<code>IOSurface</code> 让图形缓冲在进程间共享。打印走 CUPS 假脱机：作业进入 <code>/var/spool/cups</code>，由 <code>cupsd</code> 后台调度到物理打印机。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="pager"><a href="../ch5-1/index.html"><span class="d">← 上一知识点</span><span class="t">I/O 基础与控制方式</span></a><a class="nx" href="../ch5-3/index.html"><span class="d">下一知识点 →</span><span class="t">外存管理与磁盘调度</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · 设备独立软件</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>

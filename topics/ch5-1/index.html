@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I/O 基础与控制方式 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item on" href="../ch5-1/index.html" aria-current="true"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第5章 I/O 管理</span><span class="sep">/</span><span class="cur">I/O 基础与控制方式</span></div>
+<span class="eyebrow">第5章 · I/O 管理</span>
+<h1>I/O 基础与控制方式</h1>
+<p class="lead">设备分类、四种 I/O 控制方式与软件层次</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <h4 class="sub-title">设备分类与接口</h4>
+  <ul>
+    <li>按交换单位：<strong>块设备</strong>（以块为单位，如磁盘，可寻址）与<strong>字符设备</strong>（流式字节，如键盘、鼠标）。</li>
+    <li>按共享属性：独占设备、共享设备、虚拟设备。</li>
+    <li><strong>I/O 接口</strong>通过端口与 CPU 交换信息，端口分数据寄存器、状态寄存器、控制寄存器。</li>
+  </ul>
+
+  <h4 class="sub-title">四种 I/O 控制方式</h4>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>方式</th><th>工作过程</th><th>CPU 负担 / 特点</th></tr></thead>
+      <tbody>
+        <tr><td><strong>程序轮询（程序直接控制）</strong></td><td>CPU 不断查询设备状态，就绪后收发一字节</td><td>忙等待，CPU 与设备串行，利用率最低</td></tr>
+        <tr><td><strong>中断驱动</strong></td><td>设备就绪后发中断，CPU 每传一个单位中断一次</td><td>CPU 与设备可并行；频繁中断仍有开销</td></tr>
+        <tr><td><strong>DMA 方式</strong></td><td>DMA 控制器控制整块数据在设备与内存间直接传输，整块完成后中断一次</td><td>传输单位为数据块，中断次数少</td></tr>
+        <tr><td><strong>通道方式</strong></td><td>专用 I/O 处理机执行通道程序，完成一组数据传输</td><td>进一步减轻 CPU 负担，能力依赖通道</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4 class="sub-title">I/O 软件层次（自底向上）</h4>
+  <ol class="bullets">
+    <li>中断处理程序</li>
+    <li>设备驱动程序（操作硬件寄存器、发命令）</li>
+    <li>设备独立软件（设备命名、保护、缓冲、分配与回收）</li>
+    <li>用户层 I/O 软件（库函数、SPOOLing 等）</li>
+  </ol>
+  <p>阻塞 I/O 发起后等待完成；非阻塞 I/O 调用立即返回，后续再查询结果。</p>
+
+  <h4 class="sub-title">补充 · 输入/输出应用程序接口</h4>
+  <ul>
+    <li><strong>字符设备接口</strong>：以字节流方式访问，如键盘、串口，常用 <code>get</code>/<code>put</code> 系统调用，支持顺序读写。</li>
+    <li><strong>块设备接口</strong>：以数据块为单位、可寻址，如磁盘；通过 <code>read</code>/<code>write</code> 与 <code>seek</code> 定位，也是内存映射文件的基础。</li>
+    <li><strong>网络设备接口</strong>：通过套接字（socket）抽象，提供 <code>connect</code>/<code>send</code>/<code>recv</code> 等，屏蔽不同网络协议与网卡差异。</li>
+    <li><strong>阻塞 / 非阻塞 I/O</strong>：阻塞 I/O 在设备未就绪时使调用进程睡眠等待；非阻塞 I/O 立即返回（通常返回错误码或稍后再试），进程可继续做别的事，常与 I/O 多路复用（select/poll/epoll）配合。</li>
+  </ul></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 一图解构</h2>
+
+<figure>
+<svg viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CPU 通过 I/O 接口的端口与设备交换信息">
+  <defs>
+    <marker id="a1" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+    <marker id="a2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#3E8E5A"/></marker>
+  </defs>
+  <rect width="860" height="250" fill="#fff"/>
+  <text x="430" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">CPU 通过读写端口与设备控制器交换信息</text>
+  <rect x="30" y="95" width="150" height="70" rx="10" fill="#1F5C99"/>
+  <text x="105" y="124" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">CPU</text>
+  <text x="105" y="146" text-anchor="middle" font-size="11.5" fill="#CFE2F3">地址 / 数据 / 控制总线</text>
+  <path d="M182 130 L296 130" stroke="#1F5C99" stroke-width="2" marker-end="url(#a1)" fill="none"/>
+  <text x="238" y="122" text-anchor="middle" font-size="11.5" fill="#1F5C99">读写端口</text>
+  <rect x="300" y="62" width="256" height="136" rx="12" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="428" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#16467A">I/O 接口（设备控制器）</text>
+  <g font-size="12" font-weight="700" fill="#fff" text-anchor="middle">
+    <rect x="316" y="104" width="70" height="44" rx="7" fill="#1F5C99"/><text x="351" y="131">数据寄存器</text>
+    <rect x="393" y="104" width="70" height="44" rx="7" fill="#C25450"/><text x="428" y="131">状态寄存器</text>
+    <rect x="470" y="104" width="70" height="44" rx="7" fill="#3E8E5A"/><text x="505" y="131">控制寄存器</text>
+  </g>
+  <text x="428" y="177" text-anchor="middle" font-size="12" fill="#4A5568">地址译码 · 数据缓冲 · 命令解释</text>
+  <path d="M558 130 L646 130" stroke="#3E8E5A" stroke-width="2" marker-end="url(#a2)" fill="none"/>
+  <path d="M646 172 L558 172" stroke="#C25450" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#a1)" fill="none"/>
+  <text x="602" y="122" text-anchor="middle" font-size="11" fill="#3E8E5A">命令 / 数据</text>
+  <text x="602" y="192" text-anchor="middle" font-size="11" fill="#C25450">状态</text>
+  <rect x="650" y="95" width="180" height="70" rx="10" fill="#3E8E5A"/>
+  <text x="740" y="124" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">I/O 设备</text>
+  <text x="740" y="146" text-anchor="middle" font-size="11.5" fill="#D7EFDE">磁盘 / 键盘 / 打印机</text>
+  <text x="430" y="230" text-anchor="middle" font-size="12" fill="#7A8699">端口 = 寄存器地址；CPU 只能通过这些寄存器间接控制设备</text>
+</svg>
+<figcaption>I/O 接口与端口：数据、状态、控制三类寄存器是 CPU 与设备之间唯一的通道</figcaption>
+</figure>
+
+<div class="grid">
+  <div class="card"><h5>块设备 <span class="tag">可寻址</span></h5><p>以<strong>数据块</strong>为单位交换，每块可独立寻址，如磁盘、SSD。支持随机访问，常作为文件系统的载体。</p></div>
+  <div class="card"><h5>字符设备 <span class="tag g">流式</span></h5><p>以<strong>字节流</strong>为单位顺序存取，不可寻址，如键盘、鼠标、串口。通常按中断方式逐字节收发。</p></div>
+  <div class="card"><h5>按共享属性 <span class="tag r">分配依据</span></h5><p>独占设备（打印机）、共享设备（磁盘）、虚拟设备（SPOOLing 改造后的打印机）。</p></div>
+</div>
+
+<div class="def">
+  <div class="label">I/O 接口</div>
+  又称设备控制器，是 CPU 与外设之间的<strong>中间电路</strong>。CPU 通过<strong>端口</strong>（数据 / 状态 / 控制寄存器）向它发命令、传数据、查状态，由它再去驱动具体设备，从而屏蔽设备细节。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">四种 I/O 控制方式</h2>
+
+<figure>
+<svg viewBox="0 0 860 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="程序轮询 中断驱动 DMA 通道四种控制方式中 CPU 参与程度对比">
+  <defs>
+    <marker id="b1" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="400" fill="#fff"/>
+  <text x="430" y="25" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">四种控制方式：CPU 介入越来越少，传输粒度越来越大</text>
+  <g font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">
+    <rect x="24" y="46" width="140" height="70" rx="9" fill="#C25450"/><text x="94" y="76">程序轮询</text><text x="94" y="98" font-size="11">程序直接控制</text>
+    <rect x="24" y="134" width="140" height="70" rx="9" fill="#E8A33D"/><text x="94" y="164">中断驱动</text><text x="94" y="186" font-size="11">中断方式</text>
+    <rect x="24" y="222" width="140" height="70" rx="9" fill="#1F5C99"/><text x="94" y="252">DMA 方式</text><text x="94" y="274" font-size="11">直接内存存取</text>
+    <rect x="24" y="310" width="140" height="70" rx="9" fill="#3E8E5A"/><text x="94" y="340">通道方式</text><text x="94" y="362" font-size="11">I/O 处理机</text>
+  </g>
+  <g font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">
+    <rect x="198" y="62" width="82" height="38" rx="7" fill="#16467A"/><text x="239" y="87">CPU</text>
+    <rect x="352" y="62" width="82" height="38" rx="7" fill="#7A8699"/><text x="393" y="87">设备</text>
+    <rect x="198" y="150" width="82" height="38" rx="7" fill="#16467A"/><text x="239" y="175">CPU</text>
+    <rect x="352" y="150" width="82" height="38" rx="7" fill="#7A8699"/><text x="393" y="175">设备</text>
+    <rect x="198" y="238" width="82" height="38" rx="7" fill="#16467A"/><text x="239" y="263">CPU</text>
+    <rect x="352" y="238" width="82" height="38" rx="7" fill="#7A8699"/><text x="393" y="263">设备</text>
+    <rect x="198" y="326" width="82" height="38" rx="7" fill="#16467A"/><text x="239" y="351">CPU</text>
+    <rect x="352" y="326" width="82" height="38" rx="7" fill="#7A8699"/><text x="393" y="351">设备</text>
+  </g>
+  <g stroke="#1F5C99" stroke-width="2" marker-end="url(#b1)" fill="none">
+    <path d="M282 81 L348 81"/><path d="M282 169 L348 169"/><path d="M282 257 L348 257"/><path d="M282 345 L348 345"/>
+  </g>
+  <g font-size="12" fill="#4A5568">
+    <text x="456" y="70" font-weight="700" fill="#C25450">逐字节 · CPU 主动反复查询状态</text>
+    <text x="456" y="94">CPU 忙等，与设备串行，利用率最低</text>
+    <text x="456" y="158" font-weight="700" fill="#A96A17">逐字节 · 就绪才发中断</text>
+    <text x="456" y="182">CPU 与设备可并行；每字节一次中断，开销仍大</text>
+    <text x="456" y="246" font-weight="700" fill="#1F5C99">整块 · DMA 控制器直接访存</text>
+    <text x="456" y="270">仅在整块传输开始 / 结束时中断，CPU 负担大减</text>
+    <text x="456" y="334" font-weight="700" fill="#2E6E43">一组 · 执行通道程序</text>
+    <text x="456" y="358">专用 I/O 处理机管理传输，CPU 几乎不介入，成本最高</text>
+  </g>
+  <text x="430" y="396" text-anchor="middle" font-size="12" fill="#7A8699">CPU 干预程度：程序轮询 &gt; 中断驱动 &gt; DMA &gt; 通道</text>
+</svg>
+<figcaption>四种控制方式对比：核心差别在于"谁来完成数据搬运"以及"多久打扰一次 CPU"</figcaption>
+</figure>
+
+<ol class="steps">
+  <li><strong>程序轮询</strong> —— CPU 反复读状态寄存器，设备未就绪就一直循环等待（忙等），就绪后收发一个字。</li>
+  <li><strong>中断驱动</strong> —— CPU 发完命令就去干别的事；设备就绪后主动发中断，CPU 在中断处理程序中传输一个字。</li>
+  <li><strong>DMA</strong> —— CPU 只给出内存起始地址与传送字数，DMA 控制器接管总线直接在设备与内存间搬完整块数据，结束才中断一次。</li>
+  <li><strong>通道</strong> —— 通道（专用 I/O 处理机）执行通道程序，可管理多台设备与多组数据，CPU 仅发出启动指令。</li>
+</ol>
+
+<div class="note">
+  <span class="label">中断与 DMA 的关键区别</span><br>
+  中断方式下每个数据单位都要经过 CPU（中断处理程序中转）；DMA 方式下数据<strong>不经过 CPU</strong>，由控制器直接在设备与内存间传递，CPU 只在开头和结尾参与。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">I/O 软件层次与阻塞 / 非阻塞</h2>
+
+<figure>
+<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="I_O 软件四个层次与请求下行 完成上行">
+  <defs>
+    <marker id="c1" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+    <marker id="c2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#3E8E5A"/></marker>
+  </defs>
+  <rect width="860" height="300" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">I/O 软件层次：请求自上而下，完成自下而上</text>
+  <g font-size="13" font-weight="700" fill="#16467A" text-anchor="middle">
+    <rect x="180" y="44" width="500" height="46" rx="8" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/><text x="430" y="73">用户层 I/O 软件（库函数、SPOOLing）</text>
+    <rect x="180" y="98" width="500" height="46" rx="8" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/><text x="430" y="127">设备独立软件（命名、保护、缓冲、分配与回收）</text>
+    <rect x="180" y="152" width="500" height="46" rx="8" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/><text x="430" y="181">设备驱动程序（解释命令、读写设备寄存器）</text>
+    <rect x="180" y="206" width="500" height="46" rx="8" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/><text x="430" y="235">中断处理程序（处理完成中断、唤醒等待进程）</text>
+  </g>
+  <rect x="180" y="260" width="500" height="28" rx="6" fill="#4A5568"/>
+  <text x="430" y="279" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">I/O 硬件 / 设备控制器</text>
+  <path d="M120 54 L120 248" stroke="#1F5C99" stroke-width="2" marker-end="url(#c1)" fill="none"/>
+  <path d="M742 248 L742 54" stroke="#3E8E5A" stroke-width="2" marker-end="url(#c2)" fill="none"/>
+  <text x="120" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#1F5C99">请求 ↓</text>
+  <text x="742" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#3E8E5A">完成 ↑</text>
+</svg>
+<figcaption>I/O 软件四层结构：下层为上层提供服务，上层调用下层；设备独立性由中间两层实现</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>层次</th><th>主要职责</th><th>典型内容</th></tr></thead>
+<tbody>
+<tr><td><strong>用户层 I/O</strong></td><td>向用户提供调用接口</td><td>标准库函数、SPOOLing 系统</td></tr>
+<tr><td><strong>设备独立软件</strong></td><td>与设备无关的通用管理</td><td>设备命名与保护、缓冲管理、分配与回收</td></tr>
+<tr><td><strong>设备驱动程序</strong></td><td>把抽象请求转为设备命令</td><td>设置寄存器、启动设备、响应中断</td></tr>
+<tr><td><strong>中断处理程序</strong></td><td>响应设备完成信号</td><td>读状态、唤醒阻塞进程</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="grid">
+  <div class="card"><h5>阻塞 I/O <span class="tag">常见</span></h5><p>发起调用后进程<strong>阻塞等待</strong>数据传输完成，完成后才继续执行。编程简单，但等待期间不能做别的事。</p></div>
+  <div class="card"><h5>非阻塞 I/O <span class="tag g">高并发</span></h5><p>调用<strong>立即返回</strong>（数据未就绪时返回"稍后再试"），进程可继续做其他工作，随后再查询或使用就绪通知。</p></div>
+</div>
+
+<div class="trap">
+  <span class="label">易错点</span><br>
+  "中断驱动"和"DMA"都需要中断，但中断的<strong>频率与数据搬运者</strong>不同：前者每传一个字就中断且数据经 CPU；后者整块传完才中断且数据不经 CPU。通道仍属于硬件控制方式，不要把它和"通道 = 软件通信机制"混淆。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27832" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》7.1 IO系统的功能、模型和接口</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27832" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27832</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/13_IOSystems.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 13 章 I/O 系统</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/13_IOSystems.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/13_IOSystems.html</a><p class="ref-d">I/O 硬件原理、轮询/中断/DMA/通道四种控制方式的对比、以及 I/O 软件的分层结构。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-devices.pdf" target="_blank" rel="noopener">OSTEP · 第 36 章 I/O Devices</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-devices.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/file-devices.pdf</a><p class="ref-d">讲设备与设备控制器的交互、中断与 DMA 的代价，以及设备驱动与文件系统之间的接口。</p></li><li class="ref-item"><a class="ref-t" href="https://os.aimersociety.com/io-scheduling.html" target="_blank" rel="noopener">OS Algorithms · I/O 调度模拟</a><a class="ref-u" href="https://os.aimersociety.com/io-scheduling.html" target="_blank" rel="noopener">https://os.aimersociety.com/io-scheduling.html</a><p class="ref-d">交互演示不同 I/O 调度策略下请求队列的变化，配合本节理解中断与缓冲的作用。</p></li><li class="ref-item"><a class="ref-t" href="https://www.kernel.org/doc/html/latest/block/index.html" target="_blank" rel="noopener">Linux 内核文档 · 块设备层</a><a class="ref-u" href="https://www.kernel.org/doc/html/latest/block/index.html" target="_blank" rel="noopener">https://www.kernel.org/doc/html/latest/block/index.html</a><p class="ref-d">Linux 块 I/O 子系统的官方文档，看请求队列、bio、多队列等真实实现细节。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch5-1.js">
+<style>
+.io-stage{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.io-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.io-hint{font-size:12px;color:var(--ink-faint)}
+.io-body{padding:14px 16px;background:var(--paper)}
+.io-block-title{font-size:12px;font-weight:700;color:var(--ink-faint);letter-spacing:.05em;margin:2px 0 10px}
+.io-comps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.io-comp{border:1px solid var(--line);border-radius:8px;padding:10px 6px;background:var(--bg);text-align:center;transition:.2s}
+.io-comp .ct{font-size:13px;font-weight:700;color:var(--ink-soft)}
+.io-comp .cs{font-size:11px;color:var(--ink-faint);margin-top:3px}
+.io-comp.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 2px 8px rgba(31,92,153,.16)}
+.io-comp.active .ct{color:var(--accent-deep)}
+.io-comp.active .cs{color:var(--accent)}
+.io-flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
+.fnode{border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:var(--bg);font-size:12.5px;color:var(--ink-faint);min-width:60px;text-align:center;transition:.25s}
+.fnode.hot{border-color:#3E8E5A;background:#ECF5EE;color:#2E6B44;font-weight:700}
+.farrow{width:24px;text-align:center;color:var(--line);font-size:15px;transition:.25s}
+.farrow.hot{color:#3E8E5A;font-weight:700}
+.io-flow-note{font-size:12px;color:var(--ink-soft);text-align:center;margin-bottom:14px;min-height:18px}
+.io-tl{margin-top:4px}
+.tl-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.tl-label{width:92px;flex:0 0 92px;font-size:11.5px;color:var(--ink-faint);text-align:right}
+.tl-cells{display:flex;gap:3px;flex:1}
+.tl-cell{height:26px;flex:1;border-radius:4px;background:var(--bg);border:1px solid var(--line);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--ink-faint);transition:.25s}
+.tl-cell.cur{outline:2px solid var(--accent);outline-offset:1px}
+.tl-cell.s-init{background:#F6BD16;border-color:#F6BD16;color:#6B4E00}
+.tl-cell.s-poll{background:#FCE8E6;border-color:#C25450;color:#C25450}
+.tl-cell.s-xfer{background:#5B8FF9;border-color:#5B8FF9;color:#fff}
+.tl-cell.s-irq{background:#9270CA;border-color:#9270CA;color:#fff}
+.tl-cell.s-idle{background:#ECF5EE;border-color:#9CCFB0;color:#3E8E5A}
+.tl-cell.s-done{background:#E2E7EE;border-color:#CBD5E0;color:var(--ink-soft)}
+.tl-cell.s-work{background:#5AD8A6;border-color:#5AD8A6;color:#fff}
+.tl-cell.s-none{background:var(--bg)}
+.tl-cell.s-future{background:repeating-linear-gradient(45deg,#F6F7F9,#F6F7F9 4px,#EEF1F5 4px,#EEF1F5 8px)}
+.io-legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px;font-size:11.5px;color:var(--ink-soft)}
+.io-legend .lg{display:flex;align-items:center;gap:5px}
+.io-legend .sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+.io-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.met{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 8px;text-align:center}
+.met .mv{font-size:19px;font-weight:800;color:var(--accent-deep);font-family:var(--mono)}
+.met .ml{font-size:11.5px;color:var(--ink-faint);margin-top:3px}
+.viz-table tr.cur td{background:var(--accent-soft);color:var(--accent-deep)}
+@media(max-width:760px){.io-comps{grid-template-columns:repeat(2,1fr)}.io-metrics{grid-template-columns:repeat(2,1fr)}.tl-label{width:64px;flex-basis:64px}}
+</style>
+<div class="panel viz-panel">
+  <h2 class="sec">I/O 控制方式 · 交互式动画演示</h2>
+  <p class="viz-intro">一次 I/O 数据传输到底要 CPU 操多少心？这里对同一块数据（4 个字）分别采用 <strong>程序查询、中断驱动、DMA、通道</strong> 四种控制方式，逐步观察 CPU、设备控制器、DMA 与通道谁在工作、数据沿哪条通路流动，并用时间轴对比 CPU 忙碌 / 空闲 / 被中断的时隙，直观看出 CPU 介入程度与效率的差别。</p>
+
+  <div class="viz-toolbar">
+    <div class="algo-tabs" role="tablist">
+      <button type="button" class="algo-tab on" data-algo="poll">程序查询（轮询）</button>
+      <button type="button" class="algo-tab" data-algo="irq">中断驱动</button>
+      <button type="button" class="algo-tab" data-algo="dma">DMA 控制</button>
+      <button type="button" class="algo-tab" data-algo="ch">通道控制</button>
+    </div>
+  </div>
+
+  <div class="io-stage">
+    <div class="io-head">
+      <span class="policy-name" id="ioPolicy">程序查询（轮询） · Programmed I/O</span>
+      <span class="clock">时隙 <b id="ioTick">1</b></span>
+      <span class="io-hint" id="ioHint">数据块 = 4 个字　|　数据通路：经过 CPU</span>
+    </div>
+    <div class="io-body">
+      <div class="io-block-title">① 当前工作部件（高亮者为正在工作的部件）</div>
+      <div class="io-comps">
+        <div class="io-comp" id="compCpu"><div class="ct">CPU</div><div class="cs">中央处理器</div></div>
+        <div class="io-comp" id="compDev"><div class="ct">设备控制器</div><div class="cs">设备接口</div></div>
+        <div class="io-comp" id="compDma"><div class="ct">DMA 控制器</div><div class="cs">块传送</div></div>
+        <div class="io-comp" id="compCh"><div class="ct">通道</div><div class="cs">专用 I/O 处理器</div></div>
+      </div>
+
+      <div class="io-block-title">② 数据通路（绿色高亮表示此刻有数据在流动）</div>
+      <div class="io-flow" id="ioFlow"></div>
+      <div class="io-flow-note" id="ioFlowNote">点击播放或下一步开始演示。</div>
+
+      <div class="io-block-title">③ CPU 与设备活动时间轴（逐时隙累积）</div>
+      <div class="io-tl">
+        <div class="tl-row"><div class="tl-label">CPU 状态</div><div class="tl-cells" id="ioCpuRow"></div></div>
+        <div class="tl-row"><div class="tl-label">设备/DMA/通道</div><div class="tl-cells" id="ioDevRow"></div></div>
+      </div>
+      <div class="io-legend">
+        <span class="lg"><i class="sw" style="background:#F6BD16"></i>启=初始化</span>
+        <span class="lg"><i class="sw" style="background:#FCE8E6;border:1px solid #C25450"></i>查=查询忙等</span>
+        <span class="lg"><i class="sw" style="background:#5B8FF9"></i>传=CPU 搬运数据</span>
+        <span class="lg"><i class="sw" style="background:#9270CA"></i>中=中断处理</span>
+        <span class="lg"><i class="sw" style="background:#ECF5EE;border:1px solid #9CCFB0"></i>闲=可做其他工作</span>
+        <span class="lg"><i class="sw" style="background:#5AD8A6"></i>工=设备侧在工作</span>
+      </div>
+
+      <div class="io-metrics">
+        <div class="met"><div class="mv" id="metTick">1</div><div class="ml">当前时隙</div></div>
+        <div class="met"><div class="mv" id="metBusy">0</div><div class="ml">累计 CPU 忙碌</div></div>
+        <div class="met"><div class="mv" id="metFree">0</div><div class="ml">累计 CPU 可另用</div></div>
+        <div class="met"><div class="mv" id="metWord">0 / 4</div><div class="ml">已搬字数</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="viz-controls">
+    <span class="step-info">步骤 <b id="stepCur">1</b> / <b id="stepTotal">1</b></span>
+    <button type="button" class="ctrl-btn" id="btnReset" title="重置">⟲</button>
+    <button type="button" class="ctrl-btn" id="btnPrev" title="上一步">◀</button>
+    <button type="button" class="ctrl-btn play" id="btnPlay" title="播放/暂停">▶</button>
+    <button type="button" class="ctrl-btn" id="btnNext" title="下一步">▶|</button>
+    <div class="speed-ctrl">
+      <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+      <button type="button" class="speed-btn on" data-speed="1">1×</button>
+      <button type="button" class="speed-btn" data-speed="2">2×</button>
+    </div>
+    <span class="time-info">时隙 <b id="timeCur">1</b> / <b id="timeTotal">1</b></span>
+  </div>
+
+  <div class="viz-stats">
+    <div class="stats-title">本步状态说明</div>
+    <div class="step-desc" id="stepDesc">点击播放或下一步开始演示。</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>控制方式</th><th>数据通路</th><th>CPU 介入</th><th>CPU 忙碌时隙</th><th>CPU 可另用时隙</th><th>效率评价</th></tr></thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="compare-area">
+    <div class="stats-title">四种方式原理要点</div>
+    <div class="compare-note">
+      <div class="cn"><b>程序查询：</b>CPU 不断读状态寄存器忙等，且每个字都由 CPU 亲自搬运。接口简单，但 CPU 与设备串行工作，效率最低。</div>
+      <div class="cn"><b>中断驱动：</b>设备准备好才发中断，设备准备期间 CPU 可并行工作；但每传一个字（字节）就中断一次，数据仍要经过 CPU。</div>
+      <div class="cn ok"><b>DMA：</b>CPU 只设置首址/字数/方向并启动，整块数据由 DMA 控制器直接经总线送入主存，仅在结束时中断 CPU，适合块设备。</div>
+      <div class="cn"><b>通道：</b>通道是专用处理器，可执行通道程序完成多块、多台设备的复杂 I/O，CPU 介入最少，大型系统效率最高。</div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 31 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：设备分配和回收</span>
+</div>
+<div class="exam-stem"><p>对于具备设备独立性的系统，下列叙述中，错误的是（ ）。</p>
+<p>A. 可以使用文件名访问物理设备</p>
+<p>B. 用户程序使用逻辑设备名访问物理设备</p>
+<p>C. 需要建立逻辑设备与物理设备之间的映射关系</p>
+<p>D. 更换物理设备后必须修改访问该设备的应用程序</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>设备可视为特殊文件，选项 A 正确。用户使用 逻辑设备名 来访问物理文件，有利于设备独 立性，选项 B 正确。通过逻辑设备名访问物理设备时，需要建立逻辑设备和物理设备之间 的 映射关系，选项 C 正确。应用程序按逻辑设备名访问设备，再经驱动程序的处理来控制物理设备，若更换物理设备，则只需更换驱动程序，而无须修改应用程序，选项 D 错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 25 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：中断IO</span>
+</div>
+<div class="exam-stem"><p>下列与中断相关的操作中，由操作系统完成的是（）。</p>
+<p>Ⅰ、保存被中断程序的中断点</p>
+<p>Ⅱ、提供中断服务</p>
+<p>Ⅲ、初始化中断向量表</p>
+<p>Ⅳ、保存中断屏蔽字</p>
+<p>A. 仅Ⅰ、Ⅱ</p>
+<p>B. 仅Ⅰ、Ⅱ、Ⅳ</p>
+<p>C. 仅Ⅲ、Ⅳ</p>
+<p>D. 仅Ⅱ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>当 CPU 检测到中断信号后，由硬件自动保存被中断程序的断点（即程序计数器 PC）, I 错 误。之后，硬件找到该中断信号对应的中断向量，中断向量指明中断服务程序入口地址（各 中断向量统一存放在中断向量表中，该表由操作系统初始化，Ⅲ 正确）。接下来开始执行 中断服务程序，保存 PSW、保存中断屏蔽字、保存各通用寄存器的值，并提供与中断信号 对应的中断服务，中断服务程序属于操作系统内核，Ⅱ 和 Ⅳ 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：中断IO</span>
+</div>
+<div class="exam-stem"><p>定时器产生时钟中断后，由时钟中断服务程序更新的部分内容是（  ）。</p>
+<p>Ⅰ.内核中时钟变量的值</p>
+<p>Ⅱ.当前进程占用 CPU 的时间</p>
+<p>Ⅲ.当前进程在时间片内的剩余执行时间</p>
+<p>A. 仅Ⅰ、Ⅱ</p>
+<p>B. 仅Ⅱ、Ⅲ</p>
+<p>C. 仅Ⅰ、Ⅲ</p>
+<p>D. Ⅰ、Ⅱ、Ⅲ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>时钟中断的主要工作是处理和时间有关的信息以及决定是否执行调度程序，和时间有关的所有信息，包括系统时间、进程的时间片、延时、使用 CPU 的时间、各种定时器，故 Ⅰ、Ⅱ、Ⅲ 均正确，选 D。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 45 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：页表、地址翻译、中断IO</span>
+</div>
+<div class="exam-stem"><p>假定题 44 给出的计算机 M 采用二级分页虚拟存储管理方式，虚拟地址格式如下：</p>
+<p>| 页目录号（10 位） | 页表索引（10 位） | 页内偏移量（12 位） |</p>
+<p>请针对题 43 的函数 f1 和题 44 中的机器指令代码，回答下列问题。</p>
+<p>(1) 函数 f1 的机器指令代码占多少页？</p>
+<p>(2) 取第 1 条指令（push ebp）时，若在进行地址变换的过程中需要访问内存中的页目录和页表，则会分别访问它们各自的第几个表项（编号从 0 开始）？</p>
+<p>(3) M 的 I/O 采用中断控制方式。若进程 P 在调用 f1 之前通过 scanf() 获取 n 的值，则在执行 scanf() 的过程中，进程 P 的状态会如何变化？CPU 是否会进入内核态？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）函数 1 的代码段中所有指令的虚拟地址的高 20 位相同，因此 1 的机器指令代码在同 一页中，仅占用 1 页。（1 分）页目录号用于寻找页目录的表项，该表项包含页表的位置。页表 索引用于寻找页表的表项，该表项包含页的位置。</p>
+<p>2）push ebp 指令的虚拟地址的最高 10 位（页目录号）为 0000000001，中间 10 位（页 表索引）为 0000000001，所以，取该指令时访问了页目录的第 1 个表项，（1 分）在对应的页 表中访问了第 1 个表项。（1 分）</p>
+<p>3）在执行 scanf0 的过程中，进程 P 因等待输入而从执行态变为阻塞态。（1 分）输入结束 时，P 被中断处理程序唤醒，变为就绪态。（1 分）P 被调度程序调度，变为运行态。（1 分）CPU 状态会从用户态变为内核态。（1 分）</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：DMA</span>
+</div>
+<div class="exam-stem"><p>系统将数据从磁盘读到内存的过程包括以下操作：</p>
+<p>① DMA 控制器发出中断请求</p>
+<p>② 初始化 DMA 控制器并启动磁盘</p>
+<p>③ 从磁盘传输一块数据到内存缓冲区</p>
+<p>④ 执行“DMA 结束”中断服务程序</p>
+<p>正确的执行顺序是（ ）。</p>
+<p>A. ③→①→②→④</p>
+<p>B. ②→③→①→④</p>
+<p>C. ②→①→③→④</p>
+<p>D. ①→②→④→③</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在开始 DMA 传输时，主机向内存写入 DMA 命令块，向 DMA 控制器写入该命令块的地址，启动 I/O 设备。然后，CPU 继续其他工作，DMA 控制器则继续下去直接操作内存总线，将地址放到总线上开始传输。当整个传输完成后，DMA 控制器中断 CPU。因此执行顺序是 ②→③→①→④ 选 B。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：操作系统概念</span>
+</div>
+<div class="exam-stem"><p>与单道程序系统相比，多道程序系统的优点是（  ）</p>
+<p>Ⅰ.CPU 利用率高</p>
+<p>Ⅱ.系统开销小</p>
+<p>Ⅲ.系统吞吐量大</p>
+<p>Ⅳ.I/O 设备利用率高</p>
+<p>A. 仅Ⅰ、Ⅲ</p>
+<p>B. 仅Ⅰ、Ⅳ</p>
+<p>C. 仅Ⅱ 、Ⅲ</p>
+<p>D. 仅Ⅰ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>多道程序系统通过组织作业（编码或数据）使 CPU 总有一个作业可执行，从而提高了 CPU 的利用率、系统吞吐量和 I/O 设备利用率，I、III、IV 是优点。但系统要付出额外的开销来组织作业和切换作业，II 错误。所以选 D。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：处理机调度算法、时间片轮转</span>
+</div>
+<div class="exam-stem"><p>下列有关基于时间片的进程调度的叙述中，错误的是（ ）。</p>
+<p>A. 时间片越短，进程切换的次数越多，系统开销也越大</p>
+<p>B. 当前进程的时间片用完后，该进程状态由执行态变为阻塞态</p>
+<p>C. 时钟中断发生后，系统会修改当前进程在时间片内的剩余时间</p>
+<p>D. 影响时间片大小的主要因素包括响应时间、系统开销和进程数量等</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>进程切换带来系统开销，切换次数越多，开销越大，A 正确。当前进程的时间片用完后，它的状态由执行态变为就绪态，B 错误。时钟中断是系统中特定的周期性时钟节拍。操作系统通过它来确定时间间隔，实现时间的延时和任务的超时，C 正确。现代操作系统为了保证性能最优，通常根据响应时间、系统开销、进程数量、进程运行时间、进程切换开销等因素确定 时间片大小，D 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：SPOOLing</span>
+</div>
+<div class="exam-stem"><p>下列关于 SPOOLing 技术的叙述中，错误的是（ ）。</p>
+<p>A. 需要外存的支持</p>
+<p>B. 需要多道程序设计技术的支持</p>
+<p>C. 可以让多个作业共享一台独占设备</p>
+<p>D. 由用户作业控制设备与输入/输出井之间的数据传送</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>SPOOLing 是利用专门的外围控制机，将低速 I/O 设备上的数据传送到高速磁盘上，或者相反。SPOOLing 的意思是外部设备同时联机操作，又称为假脱机输入／输出操作，是操作系统中采用的一项将独占设备改造成共享设备的技术。高速磁盘即外存，A 正确。SPOOLing 技术需要进行输入/输出操作，单道批处理系统无法满足，B 正确。SPOOLing 技术实现了将独占设备改造成共享设备的技术，C 正确。设备与输入／输出井之间数据的传送是由系统实现的，D 错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：硬件互斥指令</span>
+</div>
+<div class="exam-stem"><p>使用 TSL (Test and Set Lock) 指令实现进程互斥的伪代码如下所示。</p>
+<p><code>`</code></p>
+<p>do {</p>
+<p>    ...</p>
+<p>    while (TSL(&amp;lock));</p>
+<p>    critical section;</p>
+<p>    lock = FALSE;</p>
+<p>    ...</p>
+<p>} while (TRUE);</p>
+<p><code>`</code></p>
+<p>下列与该实现机制相关的叙述中，正确的是（ ）。</p>
+<p>A. 退出临界区的进程负责唤醒阻塞态进程</p>
+<p>B. 等待进入临界区的进程不会主动放弃 CPU</p>
+<p>C. 上述伪代码满足“让权等待”的同步准则</p>
+<p>D. while (TSL(&amp;lock)) 应在关中断状态下执行</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察 硬件互斥，当进程退出临界区时置 lock 为 FALSE，会负责唤醒处于就绪状态的进程，A 错误。若等待进入临界区的进程会一直停留在执行 while(TSL(&amp;lock)) 的循环中，不会主动放弃 CPU, B 正确。让权等待，即当进程不能进入临界区时，应立即释放处理器，防止进程忙等待。通过 B 选项的分析中发现上述伪代码并不满足“让权等待”的同步准则，C 错误。若 while(TSL(&amp;lock)) 在关中断状态下执行，当 TSL(&amp;lock) 一直为 true 时，不再开中断，则系统可能会因此终止，D 错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：处理机调度概念</span>
+</div>
+<div class="exam-stem"><p>某单 CPU 系统中有输入和输出设备各 1 台，现有 3 个并发执行的作业，每个作业的输入、计算和输出时间均分别为 2ms，3ms 和 4ms，且都按输入、计算和输出的顺序执行，则执行完 3 个作业需要的时间最少是（）。</p>
+<p>A. 15ms</p>
+<p>B. 17ms</p>
+<p>C. 22ms</p>
+<p>D. 27ms</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>这类调度题目最好画图。因 CPU、输入设备、输出设备都只有一个，因此各操作步骤不能重叠，画出运行时的甘特图后就能清楚地看到不同作业间的时序关系，如下表所示。</p>
+<p>[图表] 作业\时间 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 2 3 输入 计算 输出 17 输入 计算 输出 输入 计算 输出</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：操作系统概念</span>
+</div>
+<div class="exam-stem"><p>下列关于批处理系统的叙述中，正确的是（  ）</p>
+<p>Ⅰ.批处理系统允许多个用户与计算机直接交互</p>
+<p>Ⅱ.批处理系统分为单道批处理系统和多道批处理系统</p>
+<p>Ⅲ.中断技术使得多道批处理系统的 I/O 设备可与 CPU 并行工作</p>
+<p>A. 仅Ⅱ、Ⅲ</p>
+<p>B. 仅Ⅱ</p>
+<p>C. 仅Ⅰ、Ⅱ</p>
+<p>D. 仅Ⅰ、Ⅲ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察操作系统 发展历程。批处理系统中，作业执行时用户无法干预其运行，只能通过事先配置作业控制来间接干预，缺少交互能力，也因此才发展出分时系统，I 错误。批处理系统按发展历程又分为单道批处理系统、多道批处理系统，II 正确。多道程序设计技术允许同时把多个程序放入内存，并允许它们交替在 CPU 中运行，它们共享系统中的各种硬、软件资源，当 一道程序因 I/O 请求而暂停运行时，CPU 便立即转去运行另 一道程序，即多道批处理系统的 I/O 设备可与 CPU 并行工作，这都是借助于中断技术实现的，III 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：缓冲区</span>
+</div>
+<div class="exam-stem"><p>在系统内存中设置磁盘缓冲区的主要目的是（ ）。</p>
+<p>A. 减少磁盘 I/O 次数</p>
+<p>B. 减少平均寻道时间</p>
+<p>C. 提高磁盘数据可靠性</p>
+<p>D. 实现设备无关性</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>磁盘和内存的速度差异，决定了可以将内存经常访问的文件调入磁盘缓冲区，从高速缓存中复制的访问比磁盘 I/O 的机械操作要快很多。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 25 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程状态</span>
+</div>
+<div class="exam-stem"><p>下列选项中，会导致进程从执行态变为就绪态的事件是（  ）。</p>
+<p>A. 执行 P(wait) 操作</p>
+<p>B. 申请内存失败</p>
+<p>C. 启动 I/O 设备</p>
+<p>D. 被高优先级进程抢占</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>参考 状态转化，A、B 和 C 都 因为请求某一资源会进入阻塞态，而 D 只是被剥夺了处理机资源，进入就绪态，一 旦得到处理机即可运行。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：用户态和内核态</span>
+</div>
+<div class="exam-stem"><p>假定下列指令已装入指令寄存器，则执行时不可能导致 CPU 从用户态变为内核态（系统态）的是（ ）。</p>
+<p>A. DIV R0, R1; (R0)/(R1)→R0</p>
+<p>B. INT n; 产生软中断</p>
+<p>C. NOT R0; 寄存器 R0 的内容取非</p>
+<p>D. MOV R0, addr; 把地址 addr 的内存数据放入寄存器 R0 中</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>考虑到部分指令可能出现异常（导致中断），从而转到 内核模式。指令 A 有除零异常的可能，指令 B 为中断指令，指令 D 有缺页异常的可能，指令 C 不会发生异常。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：寄存器类型、中断IO</span>
+</div>
+<div class="exam-stem"><p>处理外部中断时，应该由操作系统保存的是（ ）。</p>
+<p>A. 程序计数器（PC）的内容</p>
+<p>B. 通用寄存器的内容</p>
+<p>C. 块表（TLB）中的内容</p>
+<p>D. Cache 中的内容</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在 中断处理流程 中，PC 值由中断隐指令自动保存，而通用寄存器 内容由操作系统保存。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：页表</span>
+</div>
+<div class="exam-stem"><p>下列选项中，属于多级页表优点的是（ ）。</p>
+<p>A. 加快地址变换速度</p>
+<p>B. 减少缺页中断次数</p>
+<p>C. 减少页表项所占字节数</p>
+<p>D. 减少页表所占的连续内存空间</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>多级页表 不仅不会加快地址的变换速度，而且会因为增加更多的查表过程，使地址转换速度减慢；也不会减少缺页中断的次数，反而如果访问过程中多级的页表都不在内存中，会大大增加缺页的次数，也并不会减少页表项所占的字节数，而多级页表能够减少页表所占的连续内存空间，即当页表太大时，将页表再分级，可以把每张页表控制在一页之内，减少页表所占的连续内存空间，因此选 D。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 25 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：用户态和内核态、陷阱指令</span>
+</div>
+<div class="exam-stem"><p>下列指令中，不能在用户态执行的是（ ）。</p>
+<p>A. trap 指令</p>
+<p>B. 跳转指令</p>
+<p>C. 压栈指令</p>
+<p>D. 关中断指令</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>trap 指令、跳转指令和压栈指令均可以在用户态执行，其中 trap 指令负责由用户态转换成为内核态，而关中断指令为特权指令，必须在核心态才能执行，选 D。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：死锁产生的必要条件</span>
+</div>
+<div class="exam-stem"><p>某系统有 n 台互斥使用的同类设备，三个并发进程分别需要 3、4、5 台设备，可确保系统不发生死锁的设备数 n 最小为（ ）。</p>
+<p>A. 9</p>
+<p>B. 10</p>
+<p>C. 11</p>
+<p>D. 12</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察 死锁产生的必要条件，三个并发进程分别需要 3、4、5 台设备，当系统只有 (3-1) + (4-1) + (5-1) =9 台设备时，第一个进程分配 2 台，第二个进程分配 3 台，第三个进程分配 4 台。这种情况下，三个进程均无法继续执行下去，发生死锁。当系统中再增加 1 台设备，也就是总共 10 台设备时，这最后 1 台设备分配给任意一个进程都可以顺利执行完成，因此保证系统不发生死锁的最小设备数为 10。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 25 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：CHS地址、IO软件层次</span>
+</div>
+<div class="exam-stem"><p>用户程序发出磁盘 I/O 请求后，系统的处理流程是：用户程序→系统调用处理程序→设备驱动程序→中断处理程序。其中，计算数据所在磁盘的柱面号、磁头号、扇区号的程序是（ ）。</p>
+<p>A. 用户程序</p>
+<p>B. 系统调用处理程序</p>
+<p>C. 设备驱动程序</p>
+<p>D. 中断处理程序</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>计算磁盘号、磁头号和扇区号的工作是由 设备驱动程序 完成的。题中的功能因设备硬件的不同而不同，因此应由厂家提供的设备驱动程序实现。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：磁盘 I/O 性能-改善措施</span>
+</div>
+<div class="exam-stem"><p>下列选项中，不能改善磁盘设备 I/O 性能的是（）。</p>
+<p>A. 重排 I/O 请求次序</p>
+<p>B. 在一个磁盘上设置多个分区</p>
+<p>C. 预读和滞后写</p>
+<p>D. 优化文件物理块的分布</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>对于 A，重排 I/O 请求次序也就是进行 I/O 调度，从而使进程之间公平地共享磁盘访问，减少 I/O 完成所需要的平均等待时间。对于 C，缓冲区结合预读和滞后写技术对于具有重复性及阵发性的 I/O 进程改善磁盘 I/O 性能很有帮助。对于 D，优化文件物理块的分布可以减少寻找时间与延迟时间，从而提高磁盘性能。在一个磁盘上设置多个分区与改善设备 I/O 性能并无多大联系，相反还会带来处理的复杂和降低利用率。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：I/O 软件层次</span>
+</div>
+<div class="exam-stem"><p>操作系统的 I/O 子系统通常由四个层次组成，每一层明确定义了与邻近层次的接口。其合理的层次组织排列顺序是（）。</p>
+<p>A. 用户级 I/O 软件、设备无关软件、设备驱动程序、中断处理程序</p>
+<p>B. 用户级 I/O 软件、设备无关软件、中断处理程序、设备驱动程序</p>
+<p>C. 用户级 I/O 软件、设备驱动程序、设备无关软件、中断处理程序</p>
+<p>D. 用户级 I/O 软件、中断处理程序、设备无关软件、中断处理程序</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>设备管理软件一般分为以下层次：用户层、与设备无关的系统调用处理层、设备驱动程序以及中断处理程序。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：中断处理-程序状态字寄存器保护</span>
+</div>
+<div class="exam-stem"><p>中断处理和子程序调用都需要压栈以保护现场，中断处理一定会保存而子程序调用不需要保存其内容的是（）。</p>
+<p>A. 程序计数器</p>
+<p>B. 程序状态字寄存器</p>
+<p>C. 通用数据寄存器</p>
+<p>D. 通用地址寄存器</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>子程序调用只需保存程序断点，即该指令的下一条指令的地址；中断调用子程序不仅要保护断点（PC 的内容），而且要保护程序状态字寄存器的内容 PSW。在中断处理中，最重要的两个寄存器是 PC 和 PSWR。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：用户态与内核态-"发生"与"执行"的区别</span>
+</div>
+<div class="exam-stem"><p>下列选项中，不可能在用户态发生的事件是（）。</p>
+<p>A. 系统调用</p>
+<p>B. 外部中断</p>
+<p>C. 进程切换</p>
+<p>D. 缺页</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题关键是对"在用户态发生"（与上题的"执行"区分）的理解。</p>
+<p>对于 A，系统调用是操作系统提供给用户程序的接口，系统调用发生在用户态，被调用程序在核心态下执行。</p>
+<p>对于 B，外部中断是用户态到核心态的"门"，也发生在用户态，在核心态完成中断过程。</p>
+<p>对于 C，进程切换属于系统调用执行过程中的事件，只能发生在核心态。</p>
+<p>对于 D，缺页产生后，在用户态发生缺页中断，然后进入核心态执行缺页中断服务程序。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：I/O 软件层次-磁盘 I/O 处理流程</span>
+</div>
+<div class="exam-stem"><p>用户程序发出磁盘 I/O 请求后，系统的正确处理流程是（）。</p>
+<p>A. 用户程序→系统调用处理程序→中断处理程序→设备驱动程序</p>
+<p>B. 用户程序→系统调用处理程序→设备驱动程序→中断处理程序</p>
+<p>C. 用户程序→设备驱动程序→系统调用处理程序→中断处理程序</p>
+<p>D. 用户程序→设备驱动程序→中断处理程序→系统调用处理程序</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>I/O 软件一般从上到下分为四个层次：用户层、与设备无关的软件层、设备驱动程序以及中断处理程序。与设备无关的软件层也就是系统调用的处理程序。</p>
+<p>当用户使用设备时，首先在用户程序中发起一次系统调用，操作系统的内核接到该调用请求后请求调用处理程序进行处理，再转到相应的设备驱动程序，当设备准备好或所需数据到达后设备硬件发出中断，将数据按上述调用顺序逆向回传到用户程序中。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：用户态与内核态</span>
+</div>
+<div class="exam-stem"><p>下列选项中，在用户态执行的是（）。</p>
+<p>A. 命令解释程序</p>
+<p>B. 缺页处理程序</p>
+<p>C. 进程调度程序</p>
+<p>D. 时钟中断处理程序</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>缺页处理和时钟中断都属于中断，在内核态执行；进程调度是操作系统内核进程，无须用户干预，在核心态执行；命令解释程序属于命令接口，是四个选项中唯一能面对用户的，它在用户态执行。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：I/O 管理-键盘输入与中断处理</span>
+</div>
+<div class="exam-stem"><p>本地用户通过键盘登录系统时，首先获得键盘输入信息的程序是（）。</p>
+<p>A. 命令解释程序</p>
+<p>B. 中断处理程序</p>
+<p>C. 系统调用服务程序</p>
+<p>D. 用户登录程序</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>键盘是典型的通过中断 I/O 方式工作的外设，当用户输入信息时，计算机响应中断并通过中断处理程序获得输入信息。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程管理-进程创建</span>
+</div>
+<div class="exam-stem"><p>下列选项中，导致创建新进程的操作是（）。</p>
+<p>I. 用户登录成功</p>
+<p>II. 设备分配</p>
+<p>III. 启动程序执行</p>
+<p>A. 仅 I 和 II</p>
+<p>B. 仅 II 和 III</p>
+<p>C. 仅 I 和 III</p>
+<p>D. I、II 和 III</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>引起进程创建的事件有：用户登录、作业调度、提供服务、应用请求等。I. 用户登录成功后，系统要为此创建一个用户管理的进程，包括用户桌面、环境等。所有的用户进程会在该进程下创建和管理。II. 设备分配是通过在系统中设置相应的数据结构实现的，不需要创建进程。III. 启动程序执行是典型的引起创建进程的事件。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：操作系统接口-系统调用</span>
+</div>
+<div class="exam-stem"><p>下列选项中，操作系统提供给应用程序的接口是（）。</p>
+<p>A. 系统调用</p>
+<p>B. 中断</p>
+<p>C. 库函数</p>
+<p>D. 原语</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>操作系统提供的接口主要有两类：命令接口和系统调用。系统调用是能完成特定功能的子程序，当应用程序请求操作系统提供某种服务时，便调用具有相应功能的系统调用。库函数则是高级语言中提供的与系统调用对应的函数（也有些库函数与系统调用无关），目的是隐藏访管指令的细节，使系统调用更为方便、抽象。但要注意，库函数属于用户程序而非系统调用，是系统调用的上层。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：请求分页-TLB、缺页中断、LRU 置换、地址转换</span>
+</div>
+<div class="exam-stem"><p>请求分页管理系统中，假设某进程的页表内容如下表所示（补全）：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>页号</th><th>页框（Page Frame）号</th><th>有效位（存在位）</th>
+</tr></thead><tbody>
+<tr><td>0</td><td>101H</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>2</td><td>254H</td><td>1</td></tr>
+</tbody></table></div>
+<p>页面大小为 4KB，一次内存的访问时间是 100ns，一次快表（TLB）的访问时间是 10ns，处理一次缺页的平均时间 10^8 ns（已含更新 TLB 和页表的时间），进程的驻留集大小固定为 2，采用最近最少使用置换算法 (LRU) 和局部淘汰策略。假设</p>
+<p>① TLB 初始为空；</p>
+<p>② 地址转换时先访问 TLB，若 TLB 未命中，再访问页表（忽略访问页表之后的 TLB 更新时间）；</p>
+<p>③ 有效位为 0 表示页面不在内存，产生缺页中断，缺页中断处理后，返回到产生缺页中断的指令处重新执行。</p>
+<p>设有虚地址访问序列 2362H、1565H、25A5H，请问：</p>
+<p>(1) 依次访问上述三个虚地址，各需多少时间？给出计算过程。</p>
+<p>(2) 基于上述访问序列，虚地址 1565H 的物理地址是多少？请说明理由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 页面大小为 4KB，即 2^12，页内地址占虚地址低 12 位，页号占高 4 位。</p>
+<p>- 2362H：页号 P=2。访问快表 10ns（初始为空，未命中）→ 访问页表 100ns 得到页框号 254H → 合成物理地址 254362H 后访问主存 100ns，共 10ns+100ns+100ns = 210ns。</p>
+<p>- 1565H：页号 P=1。访问快表 10ns 未命中 → 访问页表 100ns，有效位为 0，页面不在内存 → 缺页中断处理 10^8 ns → 重新访问快表 10ns 命中 → 合成物理地址后访问主存 100ns，共 10ns+100ns+10^8ns+10ns+100ns = 100 000 220ns。</p>
+<p>- 25A5H：页号 P=2。访问快表 10ns，因之前访问过 2362H，快表中已有 2 号页表项，命中 → 合成物理地址 2545A5H → 访问主存 100ns，共 10ns+100ns = 110ns。</p>
+<p>(2) 该进程驻留集大小为 2，访问 2362H 后驻留集中已有 0 号页与 2 号页。访问 1565H 需调入 1 号页，采用 LRU 算法且最近访问的是 2 号页，故淘汰 0 号页，将 1 号页装入页框 101H。合成的物理地址为 101565H。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：I/O 管理-逻辑设备名</span>
+</div>
+<div class="exam-stem"><p>程序员利用系统调用打开 I/O 设备时，通常使用的设备标识是（）。</p>
+<p>A. 逻辑设备名</p>
+<p>B. 物理设备名</p>
+<p>C. 主设备号</p>
+<p>D. 从设备号</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>设备管理具有设备独立性的特点，操作系统以系统调用方式来请求某类设备时，使用的是逻辑设备名。而在程序实际执行时，将逻辑设备名转换为对应的物理设备名。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：系统结构-并行性（单处理机）</span>
+</div>
+<div class="exam-stem"><p>单处理机系统中，可并行的是（）。</p>
+<p>Ⅰ. 进程与进程  Ⅱ. 处理机与设备  Ⅲ. 处理机与通道  Ⅳ. 设备与设备</p>
+<p>A. Ⅰ、Ⅱ、Ⅲ</p>
+<p>B. Ⅰ、Ⅱ、Ⅳ</p>
+<p>C. Ⅰ、Ⅲ、Ⅳ</p>
+<p>D. Ⅱ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在单处理机系统（不包含多核的情况）中，同一时刻只能有一个进程占用处理机，因此进程之间不能并行执行。通道是独立于 CPU 的控制输入／输出的设备，两者可以并行，显然，设备与设备之间也是可以并行的。</p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">设备控制器</h4>
+<p>我们的电脑设备可以接非常多的输入输出设备，比如键盘、鼠标、显示器、网卡、硬盘、打印机、音响等等，每个设备的用法和功能都不同，那操作系统是如何把这些输入输出设备统一管理的呢?</p>
+<p>为了屏蔽设备之间的差异，每个设备都有一个叫<strong>设备控制器（<em>Device Control</em>）</strong> 的组件，比如硬盘有硬盘控制器、显示器有视频控制器等。</p>
+<figure>
+<img src="../../media/book/file259.png" alt="示意图" loading="lazy">
+</figure>
+<p>因为这些控制器都很清楚的知道对应设备的用法和功能，所以 CPU 是通过设备控制器来和设备打交道的。</p>
+<p>设备控制器里有芯片，它可执行自己的逻辑，也有自己的寄存器，用来与 CPU 进行通信，比如：</p>
+<ul>
+<li><p>通过写入这些寄存器，操作系统可以命令设备发送数据、接收数据、开启或关闭，或者执行某些其他操作。</p></li>
+<li><p>通过读取这些寄存器，操作系统可以了解设备的状态，是否准备好接收一个新的命令等。</p></li>
+</ul>
+<p>实际上，控制器是有三类寄存器，它们分别是<strong>状态寄存器（<em>Status Register</em>）</strong>、 <strong>命令寄存器（<em>Command Register</em>）</strong>以及<strong>数据寄存器（<em>Data Register</em>）</strong>，如下图：</p>
+<figure>
+<img src="../../media/book/file260.png" alt="示意图" loading="lazy">
+</figure>
+<p>这三个寄存器的作用：</p>
+<ul>
+<li><p><em>数据寄存器</em>，CPU 向 I/O 设备写入需要传输的数据，比如要打印的内容是「Hello」，CPU 就要先发送一个 H 字符给到对应的 I/O 设备。</p></li>
+<li><p><em>命令寄存器</em>，CPU 发送一个命令，告诉 I/O 设备，要进行输入/输出操作，于是就会交给 I/O 设备去工作，任务完成后，会把状态寄存器里面的状态标记为完成。</p></li>
+<li><p><em>状态寄存器</em>，目的是告诉 CPU ，现在已经在工作或工作已经完成，如果已经在工作状态，CPU 再发送数据或者命令过来，都是没有用的，直到前面的工作已经完成，状态寄存标记成已完成，CPU 才能发送下一个字符和命令。</p></li>
+</ul>
+<p>CPU 通过读写设备控制器中的寄存器控制设备，这可比 CPU 直接控制输入输出设备，要方便和标准很多。</p>
+<p>另外， 输入输出设备可分为两大类 ：<strong>块设备（<em>Block Device</em>）</strong>和<strong>字符设备（<em>Character Device</em>）</strong>。</p>
+<ul>
+<li><p><em>块设备</em>，把数据存储在固定大小的块中，每个块有自己的地址，硬盘、USB 是常见的块设备。</p></li>
+<li><p><em>字符设备</em>，以字符为单位发送或接收一个字符流，字符设备是不可寻址的，也没有任何寻道操作，鼠标是常见的字符设备。</p></li>
+</ul>
+<p>块设备通常传输的数据量会非常大，于是控制器设立了一个可读写的<strong>数据缓冲区</strong>。</p>
+<ul>
+<li><p>CPU 写入数据到控制器的缓冲区时，当缓冲区的数据囤够了一部分，才会发给设备。</p></li>
+<li><p>CPU 从控制器的缓冲区读取数据时，也需要缓冲区囤够了一部分，才拷贝到内存。</p></li>
+</ul>
+<p>这样做是为了，减少对设备的频繁操作。</p>
+<p>那 CPU 是如何与设备的控制寄存器和数据缓冲区进行通信的？存在两个方法：</p>
+<ul>
+<li><p><em>端口 I/O</em>，每个控制寄存器被分配一个 I/O 端口，可以通过特殊的汇编指令操作这些寄存器，比如 <code>in/out</code> 类似的指令。</p></li>
+<li><p><em>内存映射 I/O</em>，将所有控制寄存器映射到内存空间中，这样就可以像读写内存一样读写数据缓冲区。</p></li>
+</ul>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">I/O 控制方式</h4>
+<p>在前面我知道，每种设备都有一个设备控制器，控制器相当于一个小 CPU，它可以自己处理一些事情，但有个问题是，当 CPU 给设备发送了一个指令，让设备控制器去读设备的数据，它读完的时候，要怎么通知 CPU 呢？</p>
+<p>控制器的寄存器一般会有状态标记位，用来标识输入或输出操作是否完成。于是，我们想到第一种<strong>轮询等待</strong>的方法，让 CPU 一直查寄存器的状态，直到状态标记为完成，很明显，这种方式非常的傻瓜，它会占用 CPU 的全部时间。</p>
+<p>那我们就想到第二种方法 —— <strong>中断</strong>，通知操作系统数据已经准备好了。我们一般会有一个硬件的<strong>中断控制器</strong>，当设备完成任务后触发中断到中断控制器，中断控制器就通知 CPU，一个中断产生了，CPU 需要停下当前手里的事情来处理中断。</p>
+<p>另外，中断有两种，一种<strong>软中断</strong>，例如代码调用 <code>INT</code> 指令触发，一种是<strong>硬件中断</strong>，就是硬件通过中断控制器触发的。</p>
+<p>但中断的方式对于频繁读写数据的磁盘，并不友好，这样 CPU 容易经常被打断，会占用 CPU 大量的时间。对于这一类设备的问题的解决方法是使用 <strong>DMA（<em>Direct Memory Access</em>）</strong> 功能，它可以使得设备在 CPU 不参与的情况下，能够自行完成把设备 I/O 数据放入到内存。那要实现 DMA 功能要有 「DMA 控制器」硬件的支持。</p>
+<figure>
+<img src="../../media/book/file261.png" alt="示意图" loading="lazy">
+</figure>
+<p>DMA 的工作方式如下：</p>
+<ul>
+<li><p>CPU 需对 DMA 控制器下发指令，告诉它想读取多少数据，读完的数据放在内存的某个地方就可以了；</p></li>
+<li><p>接下来，DMA 控制器会向磁盘控制器发出指令，通知它从磁盘读数据到其内部的缓冲区中，接着磁盘控制器将缓冲区的数据传输到内存；</p></li>
+<li><p>当磁盘控制器把数据传输到内存的操作完成后，磁盘控制器在总线上发出一个确认成功的信号到 DMA 控制器；</p></li>
+<li><p>DMA 控制器收到信号后，DMA 控制器发中断通知 CPU 指令完成，CPU 就可以直接用内存里面现成的数据了；</p></li>
+</ul>
+<p>可以看到， CPU 当要读取磁盘数据的时候，只需给 DMA 控制器发送指令，然后返回去做其他事情，当磁盘数据拷贝到内存后，DMA 控制机器通过中断的方式，告诉 CPU 数据已经准备好了，可以从内存读数据了。仅仅在传送开始和结束时需要 CPU 干预。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">存储系统 I/O 软件分层</h4>
+<p>前面说到了不少东西，设备、设备控制器、驱动程序、通用块层，现在再结合文件系统原理，我们来看看 Linux 存储系统的 I/O 软件分层。</p>
+<p>可以把 Linux 存储系统的 I/O 由上到下可以分为三个层次，分别是文件系统层、通用块层、设备层。他们整个的层次关系如下图：</p>
+<figure>
+<img src="../../media/book/file265.png" alt="示意图" loading="lazy">
+</figure>
+<p>这三个层次的作用是：</p>
+<ul>
+<li><p>文件系统层，包括虚拟文件系统和其他文件系统的具体实现，它向上为应用程序统一提供了标准的文件访问接口，向下会通过通用块层来存储和管理磁盘数据。</p></li>
+<li><p>通用块层，包括块设备的 I/O 队列和 I/O 调度器，它会对文件系统的 I/O 请求进行排队，再通过 I/O 调度器，选择一个 I/O 发给下一层的设备层。</p></li>
+<li><p>设备层，包括硬件设备、设备控制器和驱动程序，负责最终物理设备的 I/O 操作。</p></li>
+</ul>
+<p>有了文件系统接口之后，不但可以通过文件系统的命令行操作设备，也可以通过应用程序，调用 <code>read</code>、<code>write</code> 函数，就像读写文件一样操作设备，所以说设备在 Linux 下，也只是一个特殊的文件。</p>
+<p>但是，除了读写操作，还需要有检查特定于设备的功能和属性。于是，需要 <code>ioctl</code> 接口，它表示输入输出控制接口，是用于配置和修改特定设备属性的通用接口。</p>
+<p>另外，存储系统的 I/O 是整个系统最慢的一个环节，所以 Linux 提供了不少缓存机制来提高 I/O 的效率。</p>
+<ul>
+<li><p>为了提高文件访问的效率，会使用<strong>页缓存、索引节点缓存、目录项缓存</strong>等多种缓存机制，目的是为了减少对块设备的直接调用。</p></li>
+<li><p>为了提高块设备的访问效率， 会使用<strong>缓冲区</strong>，来缓存块设备的数据。</p></li>
+</ul>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian">
+<div class="panel">
+<h2 class="sec">I/O 基础与控制方式 · 真实系统实现</h2>
+<nav class="tabbar tabbar-os" role="tablist">
+<button type="button" class="tab on" data-os="linux" role="tab" aria-selected="true">Linux</button>
+<button type="button" class="tab" data-os="windows" role="tab" aria-selected="false">Windows</button>
+<button type="button" class="tab" data-os="harmony" role="tab" aria-selected="false">HarmonyOS</button>
+<button type="button" class="tab" data-os="android" role="tab" aria-selected="false">Android</button>
+<button type="button" class="tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
+</nav>
+<div class="os-board">
+
+
+<div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · 设备文件、中断上下半部与 DMA</h3>
+<p>Linux 把设备抽象为 <code>/dev</code> 下的设备文件，用户用统一的 <code>open</code> / <code>read</code> / <code>write</code> / <code>ioctl</code> 系统调用访问。设备文件由<strong>主设备号</strong>（标识驱动）与<strong>次设备号</strong>（标识具体设备）区分；字符设备如 <code>/dev/tty</code>、<code>/dev/null</code>，块设备如 <code>/dev/sda</code>。字符驱动通过 <code>struct file_operations</code> 注册操作集，用 <code>alloc_chrdev_region</code> + <code>cdev_init</code> + <code>cdev_add</code> 完成注册。</p>
+<pre><code><span class="cm"># 查看设备文件类型（c 字符设备 / b 块设备）与主、次设备号</span>
+ls -l /dev/tty /dev/null /dev/sda
+cat /proc/devices
+
+<span class="cm"># 查看中断统计：各 CPU 收到的中断次数与中断控制器</span>
+cat /proc/interrupts
+
+<span class="cm"># 查看块设备目录与队列参数</span>
+ls /sys/block/
+cat /sys/block/sda/queue/hw_sector_size</code></pre>
+<div class="note">
+  <span class="label">顶半部与底半部</span><br>
+  中断处理程序（顶半部）必须快速执行、不可睡眠；耗时工作推给底半部：<code>tasklet</code>（基于软中断，不可睡眠）或 <code>workqueue</code> 工作队列（<code>INIT_WORK</code> / <code>schedule_work</code>，运行在进程上下文、可睡眠）。也可用 <code>request_threaded_irq</code> 把处理放到内核线程。块设备真正的数据搬运由 DMA 完成：内核用 <code>dma_alloc_coherent</code> 分配一致性内存，用 <code>dma_map_single</code> / <code>dma_unmap_single</code> 建立与解除总线地址映射，分散缓冲用 <code>dma_map_sg</code>。
+</div>
+
+</div><div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · 异步 I/O 的可观测入口</h3>
+<p>新接口 <code>io_uring</code>（<code>io_uring_setup</code> / <code>io_uring_enter</code>，liburing 封装为 <code>io_uring_queue_init</code>、<code>io_uring_prep_read</code>、<code>io_uring_submit</code>）通过提交队列与完成队列两个环形缓冲区减少系统调用与拷贝，替代老的 <code>libaio</code>（<code>io_setup</code> / <code>io_submit</code> / <code>io_getevents</code>）。非阻塞打开使用 <code>O_NONBLOCK</code>，配合 <code>select</code> / <code>poll</code> / <code>epoll</code> 做就绪通知；<code>strace</code> 可以观察这些系统调用的实际发生。</p>
+<pre><code><span class="cm"># 观察进程发起的 I/O 相关系统调用</span>
+strace -e trace=read,write,io_uring_setup,io_uring_enter -p 1234
+
+<span class="cm"># 查看当前进程打开的文件（含设备文件）</span>
+ls -l /proc/self/fd
+
+<span class="cm"># 查看页大小</span>
+getconf PAGESIZE</code></pre>
+<div class="trap">
+  <span class="label">易错点</span><br>
+  <code>dma_map_*</code> 之后、<code>dma_unmap_*</code> 之前 CPU 不应随意访问该缓冲；需要访问时要用 <code>dma_sync_single_for_cpu</code> / <code>dma_sync_single_for_device</code> 做缓存同步，否则可能读到陈旧数据。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">Windows、HarmonyOS、Android 与 macOS</h2>
+
+</div><div class="os-pane" data-os="windows" role="tabpanel"><h3 class="sub">Windows · IRP、驱动栈与完成端口</h3>
+<p>Windows 的 I/O 管理器把一次请求封装成 <strong>IRP</strong>（I/O Request Packet），沿设备栈逐层下发给驱动。WDM 驱动在 <code>DriverEntry</code> 中填写 <code>MajorFunction</code> 分发表，处理 <code>IRP_MJ_READ</code>、<code>IRP_MJ_WRITE</code>、<code>IRP_MJ_DEVICE_CONTROL</code>、<code>IRP_MJ_PNP</code> 等；处理完调用 <code>IoCompleteRequest</code> 向上返回，需要异步时用 <code>IoMarkIrpPending</code> 并返回 <code>STATUS_PENDING</code>。设备对象由 <code>IoCreateDevice</code> 创建，符号链接由 <code>IoCreateSymbolicLink</code> 暴露给 Win32。</p>
+<p>用户态高并发异步 I/O 使用<strong>完成端口 IOCP</strong>：句柄以 <code>FILE_FLAG_OVERLAPPED</code> 打开后绑定到完成端口，<code>ReadFile</code> / <code>WriteFile</code> 传入 <code>OVERLAPPED</code> 立即返回，线程用 <code>GetQueuedCompletionStatus</code> 收割完成通知，避免为每个请求建线程。</p>
+<pre><code><span class="cm">:: cmd：查看已加载的驱动程序</span>
+driverquery /v /fo table
+
+<span class="cm">:: cmd：查看系统驱动的名称与状态</span>
+wmic sysdriver get Name,State,PathName
+
+<span class="cm"># PowerShell：查看系统驱动与进程工作集</span>
+Get-CimInstance Win32_SystemDriver | Select-Object Name,State,PathName
+Get-Process -Name spoolsv | Format-List Name,Id,WorkingSet64</code></pre>
+<div class="note"><span class="label">对照</span><br>Linux 的 <code>io_uring</code> 环形队列 ≈ Windows 的 IOCP 完成队列，都是"提交后立即返回 + 批量收割完成"；WDM 的 <code>MajorFunction</code> 分发表 ≈ Linux 的 <code>file_operations</code>。</div>
+
+</div><div class="os-pane" data-os="harmony" role="tabpanel"><h3 class="sub">HarmonyOS · HDF 驱动框架</h3>
+<p>OpenHarmony 用 <strong>HDF</strong>（Hardware Driver Foundation）统一管理驱动：驱动以 <code>struct HdfDriverEntry</code> 描述，实现 <code>Bind</code>、<code>Init</code>、<code>Release</code> 三个回调并用 <code>HDF_INIT</code> 宏注册；框架通过 <code>HdfDeviceObject</code> 承载设备对象，驱动用 <code>HdfIoService</code> 向用户态发布服务，用户态按服务名绑定后由 <code>Dispatch</code> 回调统一收发请求，从而屏蔽总线与控制方式的差异。中断的顶半部/底半部、DMA 搬运等细节收敛在驱动内部，上层只看到统一的服务接口；轻量设备（LiteOS-M）侧更多使用 <code>LOS_*</code> 系列接口，面向的资源受限形态不同。</p>
+<div class="trap"><span class="label">易错点</span><br>不要把手写的字符设备框架与 HDF 混淆：HDF 由框架负责设备节点创建与服务发布，驱动只需实现 <code>HdfDriverEntry</code> 的三个回调。</div>
+
+</div><div class="os-pane" data-os="android" role="tabpanel"><h3 class="sub">Android · Binder、Input 子系统与 WakeLock</h3>
+<p>Android 基于 Linux 内核，但应用一般不直接打开设备节点：摄像头、音频、输入等能力由 <strong>Binder</strong> 暴露的 <code>CameraService</code>、<code>AudioFlinger</code>、<code>InputManagerService</code> 等系统服务代理，服务进程再访问 <code>/dev</code> 下的真实设备，既统一了接口也完成权限隔离。输入子系统中 <code>InputReader</code> 用 <code>epoll</code> 监听 <code>/dev/input/event*</code>，把原始事件交给 <code>InputDispatcher</code> 按窗口分发，对应"中断 → 缓冲队列 → 上层消费者"的通路。电源管理用 <strong>WakeLock</strong>：持有锁期间阻止系统休眠，处理完必须及时释放，否则会持续耗电。</p>
+
+</div><div class="os-pane" data-os="macos" role="tabpanel"><h3 class="sub">macOS · IOKit、GCD 与 NVMe 驱动</h3>
+<p>macOS/XNU 用 <strong>IOKit</strong> 描述设备与驱动：驱动按 <code>IOService</code> 类层次组织，依据"匹配（matching）"原则绑定硬件与服务；用户态通过 <code>IOKitLib</code> 找到服务，再用 <code>IOConnectCallStructMethod</code> 等方法发出请求，底层转成对设备的读写与控制。中断处理通常在驱动的工作循环（work loop）中配合 <code>IOInterruptEventSource</code> 把耗时部分延后。异步任务大量使用 <strong>Grand Central Dispatch</strong>：把工作以 block 投递到串行或并发队列，由系统线程池调度，避免为每个 I/O 建线程。NVMe SSD 由 <code>IONVMeFamily</code> 驱动管理多队列提交与完成。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="pager"><a href="../ch4-3/index.html"><span class="d">← 上一知识点</span><span class="t">文件系统实现</span></a><a class="nx" href="../ch5-2/index.html"><span class="d">下一知识点 →</span><span class="t">设备独立软件</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · I/O 基础与控制方式</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>

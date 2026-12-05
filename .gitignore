@@ -1,0 +1,16 @@
+# 源素材：本地保留，不上传（共约 295 MB）
+src/维基百科_计算史图片/
+src/*.epub
+src/*.pdf
+src/*.docx
+
+# 超过 GitHub 单文件上限的视频（见 README.md）
+media/video/哲学家就餐.mp4
+
+# 构建/校验产生的临时文件
+.build/_*.js
+.build/_*.png
+
+# 系统文件
+Thumbs.db
+.DS_Store

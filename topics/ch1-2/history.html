@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计算机发展史 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/history.css">
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item on" href="../ch1-2/index.html" aria-current="true"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><a href="index.html#content">第 1 章 · 操作系统概述</a><span class="sep">/</span><span class="cur">计算机发展史</span></div>
+<span class="eyebrow">第 1 章 · 操作系统概述</span>
+<h1>计算机发展史</h1>
+</div></header>
+<div class="wrap">
+<a class="hist-back" href="index.html#content">← 返回「操作系统的发展与分类」</a>
+<div class="hist-chips"><a class="hist-chip" href="#manual">手工操作</a><a class="hist-chip" href="#single-batch">单道批处理</a><a class="hist-chip" href="#multi-batch">多道批处理</a><a class="hist-chip" href="#time-sharing">分时系统</a><a class="hist-chip" href="#real-time">实时系统</a><a class="hist-chip" href="#network">网络 / 分布式</a></div>
+<section class="panel hist-stage on" data-stage="manual">
+<h2 class="sec">手工操作</h2>
+<div class="hist-context"><p>1940 年代没有真正意义上的操作系统。程序员把指令和数据做成穿孔卡片，亲自上机装卸、排队、等待，一台机器一次只服务一个人。</p><p>这一组图片记录了当时的计算设备与人工操作场景：计算资源极其昂贵，而人的操作速度远远跟不上电子线路的速度，CPU 大量时间耗在等待人工干预上。</p><p>由此产生第一个核心矛盾——人机矛盾。解决思路是把一批作业预先集中起来，由机器自动依次执行，这就是下一阶段的批处理。</p></div>
+<div class="hist-gallery"><h3 class="hist-decade">1940 年代 <small>10 张</small></h3><div class="hist-grid"><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/manual/001_1940.jpg" data-cap="布莱奇利公园马厩院子里的两栋小屋。图灵于 1939 年和 1940 年在这里工作，之后搬到 Hut 8。">
+  <img src="../../media/history/manual/001_1940.jpg" alt="布莱奇利公园马厩院子里的两栋小屋。图灵于 1939 年和 1940 年在这里工作，之后搬到 Hut 8。" loading="lazy">
+  <figcaption><span class="hist-year">1940</span>布莱奇利公园马厩院子里的两栋小屋。图灵于 1939 年和 1940 年在这里工作，之后搬到 Hut 8。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/manual/002_1940.jpg" data-cap="操作打卡机的妇女，c. 1940年">
+  <img src="../../media/history/manual/002_1940.jpg" alt="操作打卡机的妇女，c. 1940年" loading="lazy">
+  <figcaption><span class="hist-year">1940</span>操作打卡机的妇女，c. 1940年</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/manual/003_1941.jpg" data-cap="Zuse 1941 年专利中的 Z3 计算机绘图">
+  <img src="../../media/history/manual/003_1941.jpg" alt="Zuse 1941 年专利中的 Z3 计算机绘图" loading="lazy">
+  <figcaption><span class="hist-year">1941</span>Zuse 1941 年专利中的 Z3 计算机绘图</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/manual/004_1943.jpg" data-cap="使用真空管的美国 WWV 广播电台信号发生器，1943 年">
+  <img src="../../media/history/manual/004_1943.jpg" alt="使用真空管的美国 WWV 广播电台信号发生器，1943 年" loading="lazy">
+  <figcaption><span class="hist-year">1943</span>使用真空管的美国 WWV 广播电台信号发生器，1943 年</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/manual/005_1945.jpg" data-cap="图灵的泰迪熊 Porgy 穿着图灵缝制的 1945 年圣诞服装">
+  <img src="../../media/history/manual/005_1945.jpg" alt="图灵的泰迪熊 Porgy 穿着图灵缝制的 1945 年圣诞服装" loading="lazy">
+  <figcaption><span class="hist-year">1945</span>图灵的泰迪熊 Porgy 穿着图灵缝制的 1945 年圣诞服装</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/manual/006_1946.jpg" data-cap="1946 年的 ENIAC 计算机使用了 17,468 个真空管，消耗了 150 kW 的功率。">
+  <img src="../../media/history/manual/006_1946.jpg" alt="1946 年的 ENIAC 计算机使用了 17,468 个真空管，消耗了 150 kW 的功率。" loading="lazy">
+  <figcaption><span class="hist-year">1946</span>1946 年的 ENIAC 计算机使用了 17,468 个真空管，消耗了 150 kW 的功率。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/manual/007_1947.jpg" data-cap="1947 年 12 月 23 日贝尔实验室发明的点接触晶体管的程式化复制品">
+  <img src="../../media/history/manual/007_1947.jpg" alt="1947 年 12 月 23 日贝尔实验室发明的点接触晶体管的程式化复制品" loading="lazy">
+  <figcaption><span class="hist-year">1947</span>1947 年 12 月 23 日贝尔实验室发明的点接触晶体管的程式化复制品</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/manual/008_1947.jpg" data-cap="约翰·巴丁 (John Bardeen)、威廉·肖克利 (William Shockley) 和沃尔特·布拉顿 (Walter Brattain) 于 1948 年在贝尔实验室； Bardeen 和 Brattain 于 1947 年发明了点接触晶体管，Shockley 于 1948 年发明了双极结型晶体管。">
+  <img src="../../media/history/manual/008_1947.jpg" alt="约翰·巴丁 (John Bardeen)、威廉·肖克利 (William Shockley) 和沃尔特·布拉顿 (Walter Brattain) 于 1948 年在贝尔实验室； Bardeen 和 Brattain 于 1947 年发明了点接触晶体管，Shockley 于 1948 年发明了双极结型晶体管。" loading="lazy">
+  <figcaption><span class="hist-year">1947</span>约翰·巴丁 (John Bardeen)、威廉·肖克利 (William Shockley) 和沃尔特·布拉顿 (Walter Brattain) 于 1948 年在贝尔实验室； Bardeen 和 Brattain 于 1947 年发明了点接触晶体管，Shockley 于 1948 年发明了双极结型晶体管。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/manual/009_1948.jpg" data-cap="一块蓝色牌匾，纪念艾伦·图灵 (Alan Turing) 在 1948 年至 1954 年间担任曼彻斯特大学的读者">
+  <img src="../../media/history/manual/009_1948.jpg" alt="一块蓝色牌匾，纪念艾伦·图灵 (Alan Turing) 在 1948 年至 1954 年间担任曼彻斯特大学的读者" loading="lazy">
+  <figcaption><span class="hist-year">1948</span>一块蓝色牌匾，纪念艾伦·图灵 (Alan Turing) 在 1948 年至 1954 年间担任曼彻斯特大学的读者</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/manual/010_1948.png" data-cap="赫伯特·弗朗茨·马塔雷（Herbert Franz Mataré，1912-2011），德国物理学家，1948年“法国晶体管”的共同发明者">
+  <img src="../../media/history/manual/010_1948.png" alt="赫伯特·弗朗茨·马塔雷（Herbert Franz Mataré，1912-2011），德国物理学家，1948年“法国晶体管”的共同发明者" loading="lazy">
+  <figcaption><span class="hist-year">1948</span>赫伯特·弗朗茨·马塔雷（Herbert Franz Mataré，1912-2011），德国物理学家，1948年“法国晶体管”的共同发明者</figcaption>
+</figure></div></div>
+<div class="hist-nav"><a class="nx" href="#single-batch"><span class="d">下一阶段 →</span><span class="t">单道批处理</span></a></div>
+</section>
+<section class="panel hist-stage" data-stage="single-batch">
+<h2 class="sec">单道批处理</h2>
+<div class="hist-context"><p>1950 年代出现单道批处理系统：操作员把许多用户的作业收集成一批，先用脱机方式录入磁带或卡片，再由监督程序自动逐个调入内存运行。</p><p>图中大量打孔卡片与早期机器说明当时作业的载体与规模——数据以物理卡片的形式被搬运、排序和保管，机器则尽量不再等待人。</p><p>单道批处理减少了人工干预，但内存中始终只有一道作业。它一旦等待 I/O，CPU 就只能空闲，资源利用率仍然很低。</p></div>
+<div class="hist-gallery"><h3 class="hist-decade">1950 年代 <small>13 张</small></h3><div class="hist-grid"><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/single-batch/001_1950.jpg" data-cap="艾伦·图灵 (Alan Turing) 在 1950 年至 1954 年间晚年居住的房子位于威姆斯洛 (Wilmslow) 阿德灵顿路 (Adlington Road) 43 号">
+  <img src="../../media/history/single-batch/001_1950.jpg" alt="艾伦·图灵 (Alan Turing) 在 1950 年至 1954 年间晚年居住的房子位于威姆斯洛 (Wilmslow) 阿德灵顿路 (Adlington Road) 43 号" loading="lazy">
+  <figcaption><span class="hist-year">1950</span>艾伦·图灵 (Alan Turing) 在 1950 年至 1954 年间晚年居住的房子位于威姆斯洛 (Wilmslow) 阿德灵顿路 (Adlington Road) 43 号</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/single-batch/002_1950.jpg" data-cap="职员正在制作包含 1950 年美国人口普查数据的打孔卡">
+  <img src="../../media/history/single-batch/002_1950.jpg" alt="职员正在制作包含 1950 年美国人口普查数据的打孔卡" loading="lazy">
+  <figcaption><span class="hist-year">1950</span>职员正在制作包含 1950 年美国人口普查数据的打孔卡</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/single-batch/003_1952.jpg" data-cap="OME P2，1952 年，法国模拟计算机，来自已解散的计算机公司 Société d&#x27;Electronique et d&#x27;Automatisme (SEA)。">
+  <img src="../../media/history/single-batch/003_1952.jpg" alt="OME P2，1952 年，法国模拟计算机，来自已解散的计算机公司 Société d&#x27;Electronique et d&#x27;Automatisme (SEA)。" loading="lazy">
+  <figcaption><span class="hist-year">1952</span>OME P2，1952 年，法国模拟计算机，来自已解散的计算机公司 Société d&#x27;Electronique et d&#x27;Automatisme (SEA)。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/single-batch/004_1952.jpg" data-cap="一台带有显微镜和计算器的人类计算机，1952 年">
+  <img src="../../media/history/single-batch/004_1952.jpg" alt="一台带有显微镜和计算器的人类计算机，1952 年" loading="lazy">
+  <figcaption><span class="hist-year">1952</span>一台带有显微镜和计算器的人类计算机，1952 年</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/single-batch/005_1953.jpg" data-cap="来自瑞典第一台二进制计算机 BESK 计算机的鼓存储器，于 1953 年首次亮相">
+  <img src="../../media/history/single-batch/005_1953.jpg" alt="来自瑞典第一台二进制计算机 BESK 计算机的鼓存储器，于 1953 年首次亮相" loading="lazy">
+  <figcaption><span class="hist-year">1953</span>来自瑞典第一台二进制计算机 BESK 计算机的鼓存储器，于 1953 年首次亮相</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/single-batch/006_1953.jpg" data-cap="1953年开发并生产的Philco表面势垒晶体管">
+  <img src="../../media/history/single-batch/006_1953.jpg" alt="1953年开发并生产的Philco表面势垒晶体管" loading="lazy">
+  <figcaption><span class="hist-year">1953</span>1953年开发并生产的Philco表面势垒晶体管</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/single-batch/007_1954.jpg" data-cap="一块蓝色牌匾，纪念艾伦·图灵 (Alan Turing) 在 1948 年至 1954 年间担任曼彻斯特大学的读者">
+  <img src="../../media/history/single-batch/007_1954.jpg" alt="一块蓝色牌匾，纪念艾伦·图灵 (Alan Turing) 在 1948 年至 1954 年间担任曼彻斯特大学的读者" loading="lazy">
+  <figcaption><span class="hist-year">1954</span>一块蓝色牌匾，纪念艾伦·图灵 (Alan Turing) 在 1948 年至 1954 年间担任曼彻斯特大学的读者</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/single-batch/008_1954.jpg" data-cap="墙壁大小的 1954 年美国农业普查打孔卡展示样本">
+  <img src="../../media/history/single-batch/008_1954.jpg" alt="墙壁大小的 1954 年美国农业普查打孔卡展示样本" loading="lazy">
+  <figcaption><span class="hist-year">1954</span>墙壁大小的 1954 年美国农业普查打孔卡展示样本</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/single-batch/009_1957.gif" data-cap="约翰·冯·诺依曼（John von Neumann，1903–1957）提出了称为冯·诺依曼架构的计算机架构">
+  <img src="../../media/history/single-batch/009_1957.gif" alt="约翰·冯·诺依曼（John von Neumann，1903–1957）提出了称为冯·诺依曼架构的计算机架构" loading="lazy">
+  <figcaption><span class="hist-year">1957</span>约翰·冯·诺依曼（John von Neumann，1903–1957）提出了称为冯·诺依曼架构的计算机架构</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/single-batch/010_1958.jpg" data-cap="赫伯特·西蒙（左）在与艾伦·纽厄尔的国际象棋比赛中 c. 1958年">
+  <img src="../../media/history/single-batch/010_1958.jpg" alt="赫伯特·西蒙（左）在与艾伦·纽厄尔的国际象棋比赛中 c. 1958年" loading="lazy">
+  <figcaption><span class="hist-year">1958</span>赫伯特·西蒙（左）在与艾伦·纽厄尔的国际象棋比赛中 c. 1958年</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/single-batch/011_1958.jpg" data-cap="XYZ，1958 年开发的波兰计算机。">
+  <img src="../../media/history/single-batch/011_1958.jpg" alt="XYZ，1958 年开发的波兰计算机。" loading="lazy">
+  <figcaption><span class="hist-year">1958</span>XYZ，1958 年开发的波兰计算机。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/single-batch/012_1959.png" data-cap="罗伯特·诺伊斯于 1959 年发明了第一块单片集成电路。该芯片由硅制成。">
+  <img src="../../media/history/single-batch/012_1959.png" alt="罗伯特·诺伊斯于 1959 年发明了第一块单片集成电路。该芯片由硅制成。" loading="lazy">
+  <figcaption><span class="hist-year">1959</span>罗伯特·诺伊斯于 1959 年发明了第一块单片集成电路。该芯片由硅制成。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/single-batch/013_1959.jpg" data-cap="1959 年，美国国家档案馆记录处存放着一箱箱打孔卡片。每箱可容纳 2,000 张卡片。">
+  <img src="../../media/history/single-batch/013_1959.jpg" alt="1959 年，美国国家档案馆记录处存放着一箱箱打孔卡片。每箱可容纳 2,000 张卡片。" loading="lazy">
+  <figcaption><span class="hist-year">1959</span>1959 年，美国国家档案馆记录处存放着一箱箱打孔卡片。每箱可容纳 2,000 张卡片。</figcaption>
+</figure></div></div>
+<div class="hist-nav"><a href="#manual"><span class="d">← 上一阶段</span><span class="t">手工操作</span></a><a class="nx" href="#multi-batch"><span class="d">下一阶段 →</span><span class="t">多道批处理</span></a></div>
+</section>
+<section class="panel hist-stage" data-stage="multi-batch">
+<h2 class="sec">多道批处理</h2>
+<div class="hist-context"><p>1960 年代，多道程序设计走向成熟。内存里同时放入多道作业，当一道作业等待 I/O 时，监督程序立即把 CPU 切给另一道作业。</p><p>这一时期的图片以大型机、早期存储与终端为主：硬件体积庞大、价格高昂，因此“让 CPU 尽量不空闲”成为操作系统设计的第一目标。</p><p>多道批处理带来吞吐量与资源利用率的跃升，也让操作系统第一次真正具备“并发”能力；代价是用户无法与正在运行的作业交互。</p></div>
+<div class="hist-gallery"><h3 class="hist-decade">1960 年代 <small>15 张</small></h3><div class="hist-grid"><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/001_1960.jpg" data-cap="1 Heathkit EC-1 教育模拟计算机于 1960 年推出，可以组装或作为套件购买，价格为 400 美元。这通常用于教育电气工程师模拟技术。照片由 Michael Holley 在加利福尼亚州山景城计算机历史博物馆拍摄。 2007 年 11 月 4 日使用佳能 PowerShot A630 使用现有光源拍摄。">
+  <img src="../../media/history/multi-batch/001_1960.jpg" alt="1 Heathkit EC-1 教育模拟计算机于 1960 年推出，可以组装或作为套件购买，价格为 400 美元。这通常用于教育电气工程师模拟技术。照片由 Michael Holley 在加利福尼亚州山景城计算机历史博物馆拍摄。 2007 年 11 月 4 日使用佳能 PowerShot A630 使用现有光源拍摄。" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>1 Heathkit EC-1 教育模拟计算机于 1960 年推出，可以组装或作为套件购买，价格为 400 美元。这通常用于教育电气工程师模拟技术。照片由 Michael Holley 在加利福尼亚州山景城计算机历史博物馆拍摄。 2007 年 11 月 4 日使用佳能 PowerShot A630 使用现有光源拍摄。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/002_1960.jpg" data-cap="1969：数据通用新星">
+  <img src="../../media/history/multi-batch/002_1960.jpg" alt="1969：数据通用新星" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>1969：数据通用新星</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/003_1960.jpg" data-cap="1973：米克拉尔 N">
+  <img src="../../media/history/multi-batch/003_1960.jpg" alt="1973：米克拉尔 N" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>1973：米克拉尔 N</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/004_1960.jpg" data-cap="Altair 8800，最早的个人计算机之一">
+  <img src="../../media/history/multi-batch/004_1960.jpg" alt="Altair 8800，最早的个人计算机之一" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>Altair 8800，最早的个人计算机之一</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/005_1960.jpg" data-cap="Cray-1 是矢量处理器。">
+  <img src="../../media/history/multi-batch/005_1960.jpg" alt="Cray-1 是矢量处理器。" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>Cray-1 是矢量处理器。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/006_1960.jpg" data-cap="英特尔首款微处理器 4004，拆下盖子后（左）和实际使用时的样子（右）">
+  <img src="../../media/history/multi-batch/006_1960.jpg" alt="英特尔首款微处理器 4004，拆下盖子后（左）和实际使用时的样子（右）" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>英特尔首款微处理器 4004，拆下盖子后（左）和实际使用时的样子（右）</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/007_1960.jpg" data-cap="连接到中央计算机的分时计算机终端，例如图中所示的 TeleVideo ASCII 字符模式智能终端，有时在 PC 出现之前就已使用。">
+  <img src="../../media/history/multi-batch/007_1960.jpg" alt="连接到中央计算机的分时计算机终端，例如图中所示的 TeleVideo ASCII 字符模式智能终端，有时在 PC 出现之前就已使用。" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>连接到中央计算机的分时计算机终端，例如图中所示的 TeleVideo ASCII 字符模式智能终端，有时在 PC 出现之前就已使用。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/008_1960.jpg" data-cap="三极管在大约 45 年的电子管制造过程中不断发展，从 1918 年的 RE16 到 1960 年代的微型电子管">
+  <img src="../../media/history/multi-batch/008_1960.jpg" alt="三极管在大约 45 年的电子管制造过程中不断发展，从 1918 年的 RE16 到 1960 年代的微型电子管" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>三极管在大约 45 年的电子管制造过程中不断发展，从 1918 年的 RE16 到 1960 年代的微型电子管</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/009_1962.jpg" data-cap="四台早期计算机的零件，1962 年。从左到右：ENIAC 板、EDVAC 板、ORDVAC 板和 BRLESC -I 板，显示出小型化的趋势。">
+  <img src="../../media/history/multi-batch/009_1962.jpg" alt="四台早期计算机的零件，1962 年。从左到右：ENIAC 板、EDVAC 板、ORDVAC 板和 BRLESC -I 板，显示出小型化的趋势。" loading="lazy">
+  <figcaption><span class="hist-year">1962</span>四台早期计算机的零件，1962 年。从左到右：ENIAC 板、EDVAC 板、ORDVAC 板和 BRLESC -I 板，显示出小型化的趋势。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/010_1963.jpg" data-cap="曼彻斯特大学地图集，1963 年 1 月">
+  <img src="../../media/history/multi-batch/010_1963.jpg" alt="曼彻斯特大学地图集，1963 年 1 月" loading="lazy">
+  <figcaption><span class="hist-year">1963</span>曼彻斯特大学地图集，1963 年 1 月</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/011_1964.png" data-cap="诺伯特·维纳（Norbert Wiener，1894-1964）创造了控制论一词">
+  <img src="../../media/history/multi-batch/011_1964.png" alt="诺伯特·维纳（Norbert Wiener，1894-1964）创造了控制论一词" loading="lazy">
+  <figcaption><span class="hist-year">1964</span>诺伯特·维纳（Norbert Wiener，1894-1964）创造了控制论一词</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/012_1964.png" data-cap="1964 年随 EBCDIC 引入的具有扩展字符集的 80 列打孔卡">
+  <img src="../../media/history/multi-batch/012_1964.png" alt="1964 年随 EBCDIC 引入的具有扩展字符集的 80 列打孔卡" loading="lazy">
+  <figcaption><span class="hist-year">1964</span>1964 年随 EBCDIC 引入的具有扩展字符集的 80 列打孔卡</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/013_1965.jpg" data-cap="老w的照片：用于实时求解微分方程的模拟计算机。它是通过连接求和点运算放大器的电线来编程的。前面板可以拆下并用另一个编程有要解决的问题的面板替换。这些类型的装置在 1965 年至 1970 年左右使用，由 Electronic Associates, Inc. (EAI) 制造。在美国马里兰州米德堡国家密码学博物馆展出。该博物馆内的所有物品均未分类；美国政府创建的项目不受版权限制。">
+  <img src="../../media/history/multi-batch/013_1965.jpg" alt="老w的照片：用于实时求解微分方程的模拟计算机。它是通过连接求和点运算放大器的电线来编程的。前面板可以拆下并用另一个编程有要解决的问题的面板替换。这些类型的装置在 1965 年至 1970 年左右使用，由 Electronic Associates, Inc. (EAI) 制造。在美国马里兰州米德堡国家密码学博物馆展出。该博物馆内的所有物品均未分类；美国政府创建的项目不受版权限制。" loading="lazy">
+  <figcaption><span class="hist-year">1965</span>老w的照片：用于实时求解微分方程的模拟计算机。它是通过连接求和点运算放大器的电线来编程的。前面板可以拆下并用另一个编程有要解决的问题的面板替换。这些类型的装置在 1965 年至 1970 年左右使用，由 Electronic Associates, Inc. (EAI) 制造。在美国马里兰州米德堡国家密码学博物馆展出。该博物馆内的所有物品均未分类；美国政府创建的项目不受版权限制。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/014_1968.jpg" data-cap="NLS 视频会议 (1968)">
+  <img src="../../media/history/multi-batch/014_1968.jpg" alt="NLS 视频会议 (1968)" loading="lazy">
+  <figcaption><span class="hist-year">1968</span>NLS 视频会议 (1968)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/multi-batch/015_1969.jpg" data-cap="Dov Frohman，以色列电气工程师，于 1969 年至 1971 年开发了 EPROM">
+  <img src="../../media/history/multi-batch/015_1969.jpg" alt="Dov Frohman，以色列电气工程师，于 1969 年至 1971 年开发了 EPROM" loading="lazy">
+  <figcaption><span class="hist-year">1969</span>Dov Frohman，以色列电气工程师，于 1969 年至 1971 年开发了 EPROM</figcaption>
+</figure></div></div>
+<div class="hist-nav"><a href="#single-batch"><span class="d">← 上一阶段</span><span class="t">单道批处理</span></a><a class="nx" href="#time-sharing"><span class="d">下一阶段 →</span><span class="t">分时系统</span></a></div>
+</section>
+<section class="panel hist-stage" data-stage="time-sharing">
+<h2 class="sec">分时系统</h2>
+<div class="hist-context"><p>同一时期，人们不满足于“提交作业后等待打印结果”，于是产生了分时系统：把 CPU 时间切成很短的时间片，多个终端用户轮流使用主机。</p><p>图中连接到中央计算机的终端、早期图形界面与视频会议系统，正是分时系统的典型形态。每个用户都感觉自己独占机器，而实际上大家共享同一台昂贵主机。</p><p>分时系统带来多路性、独立性、及时性与交互性，人机关系从“提交—等待”变成“对话”，也为后来的交互式操作系统奠定了基础。</p></div>
+<div class="hist-gallery"><h3 class="hist-decade">1960 年代 <small>15 张</small></h3><div class="hist-grid"><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/001_1960.jpg" data-cap="1 Heathkit EC-1 教育模拟计算机于 1960 年推出，可以组装或作为套件购买，价格为 400 美元。这通常用于教育电气工程师模拟技术。照片由 Michael Holley 在加利福尼亚州山景城计算机历史博物馆拍摄。 2007 年 11 月 4 日使用佳能 PowerShot A630 使用现有光源拍摄。">
+  <img src="../../media/history/time-sharing/001_1960.jpg" alt="1 Heathkit EC-1 教育模拟计算机于 1960 年推出，可以组装或作为套件购买，价格为 400 美元。这通常用于教育电气工程师模拟技术。照片由 Michael Holley 在加利福尼亚州山景城计算机历史博物馆拍摄。 2007 年 11 月 4 日使用佳能 PowerShot A630 使用现有光源拍摄。" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>1 Heathkit EC-1 教育模拟计算机于 1960 年推出，可以组装或作为套件购买，价格为 400 美元。这通常用于教育电气工程师模拟技术。照片由 Michael Holley 在加利福尼亚州山景城计算机历史博物馆拍摄。 2007 年 11 月 4 日使用佳能 PowerShot A630 使用现有光源拍摄。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/002_1960.jpg" data-cap="1969：数据通用新星">
+  <img src="../../media/history/time-sharing/002_1960.jpg" alt="1969：数据通用新星" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>1969：数据通用新星</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/003_1960.jpg" data-cap="1973：米克拉尔 N">
+  <img src="../../media/history/time-sharing/003_1960.jpg" alt="1973：米克拉尔 N" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>1973：米克拉尔 N</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/004_1960.jpg" data-cap="Altair 8800，最早的个人计算机之一">
+  <img src="../../media/history/time-sharing/004_1960.jpg" alt="Altair 8800，最早的个人计算机之一" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>Altair 8800，最早的个人计算机之一</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/005_1960.jpg" data-cap="Cray-1 是矢量处理器。">
+  <img src="../../media/history/time-sharing/005_1960.jpg" alt="Cray-1 是矢量处理器。" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>Cray-1 是矢量处理器。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/006_1960.jpg" data-cap="英特尔首款微处理器 4004，拆下盖子后（左）和实际使用时的样子（右）">
+  <img src="../../media/history/time-sharing/006_1960.jpg" alt="英特尔首款微处理器 4004，拆下盖子后（左）和实际使用时的样子（右）" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>英特尔首款微处理器 4004，拆下盖子后（左）和实际使用时的样子（右）</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/007_1960.jpg" data-cap="连接到中央计算机的分时计算机终端，例如图中所示的 TeleVideo ASCII 字符模式智能终端，有时在 PC 出现之前就已使用。">
+  <img src="../../media/history/time-sharing/007_1960.jpg" alt="连接到中央计算机的分时计算机终端，例如图中所示的 TeleVideo ASCII 字符模式智能终端，有时在 PC 出现之前就已使用。" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>连接到中央计算机的分时计算机终端，例如图中所示的 TeleVideo ASCII 字符模式智能终端，有时在 PC 出现之前就已使用。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/008_1960.jpg" data-cap="三极管在大约 45 年的电子管制造过程中不断发展，从 1918 年的 RE16 到 1960 年代的微型电子管">
+  <img src="../../media/history/time-sharing/008_1960.jpg" alt="三极管在大约 45 年的电子管制造过程中不断发展，从 1918 年的 RE16 到 1960 年代的微型电子管" loading="lazy">
+  <figcaption><span class="hist-year">1960</span>三极管在大约 45 年的电子管制造过程中不断发展，从 1918 年的 RE16 到 1960 年代的微型电子管</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/009_1962.jpg" data-cap="四台早期计算机的零件，1962 年。从左到右：ENIAC 板、EDVAC 板、ORDVAC 板和 BRLESC -I 板，显示出小型化的趋势。">
+  <img src="../../media/history/time-sharing/009_1962.jpg" alt="四台早期计算机的零件，1962 年。从左到右：ENIAC 板、EDVAC 板、ORDVAC 板和 BRLESC -I 板，显示出小型化的趋势。" loading="lazy">
+  <figcaption><span class="hist-year">1962</span>四台早期计算机的零件，1962 年。从左到右：ENIAC 板、EDVAC 板、ORDVAC 板和 BRLESC -I 板，显示出小型化的趋势。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/010_1963.jpg" data-cap="曼彻斯特大学地图集，1963 年 1 月">
+  <img src="../../media/history/time-sharing/010_1963.jpg" alt="曼彻斯特大学地图集，1963 年 1 月" loading="lazy">
+  <figcaption><span class="hist-year">1963</span>曼彻斯特大学地图集，1963 年 1 月</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/011_1964.png" data-cap="诺伯特·维纳（Norbert Wiener，1894-1964）创造了控制论一词">
+  <img src="../../media/history/time-sharing/011_1964.png" alt="诺伯特·维纳（Norbert Wiener，1894-1964）创造了控制论一词" loading="lazy">
+  <figcaption><span class="hist-year">1964</span>诺伯特·维纳（Norbert Wiener，1894-1964）创造了控制论一词</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/012_1964.png" data-cap="1964 年随 EBCDIC 引入的具有扩展字符集的 80 列打孔卡">
+  <img src="../../media/history/time-sharing/012_1964.png" alt="1964 年随 EBCDIC 引入的具有扩展字符集的 80 列打孔卡" loading="lazy">
+  <figcaption><span class="hist-year">1964</span>1964 年随 EBCDIC 引入的具有扩展字符集的 80 列打孔卡</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/013_1965.jpg" data-cap="老w的照片：用于实时求解微分方程的模拟计算机。它是通过连接求和点运算放大器的电线来编程的。前面板可以拆下并用另一个编程有要解决的问题的面板替换。这些类型的装置在 1965 年至 1970 年左右使用，由 Electronic Associates, Inc. (EAI) 制造。在美国马里兰州米德堡国家密码学博物馆展出。该博物馆内的所有物品均未分类；美国政府创建的项目不受版权限制。">
+  <img src="../../media/history/time-sharing/013_1965.jpg" alt="老w的照片：用于实时求解微分方程的模拟计算机。它是通过连接求和点运算放大器的电线来编程的。前面板可以拆下并用另一个编程有要解决的问题的面板替换。这些类型的装置在 1965 年至 1970 年左右使用，由 Electronic Associates, Inc. (EAI) 制造。在美国马里兰州米德堡国家密码学博物馆展出。该博物馆内的所有物品均未分类；美国政府创建的项目不受版权限制。" loading="lazy">
+  <figcaption><span class="hist-year">1965</span>老w的照片：用于实时求解微分方程的模拟计算机。它是通过连接求和点运算放大器的电线来编程的。前面板可以拆下并用另一个编程有要解决的问题的面板替换。这些类型的装置在 1965 年至 1970 年左右使用，由 Electronic Associates, Inc. (EAI) 制造。在美国马里兰州米德堡国家密码学博物馆展出。该博物馆内的所有物品均未分类；美国政府创建的项目不受版权限制。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/014_1968.jpg" data-cap="NLS 视频会议 (1968)">
+  <img src="../../media/history/time-sharing/014_1968.jpg" alt="NLS 视频会议 (1968)" loading="lazy">
+  <figcaption><span class="hist-year">1968</span>NLS 视频会议 (1968)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/time-sharing/015_1969.jpg" data-cap="Dov Frohman，以色列电气工程师，于 1969 年至 1971 年开发了 EPROM">
+  <img src="../../media/history/time-sharing/015_1969.jpg" alt="Dov Frohman，以色列电气工程师，于 1969 年至 1971 年开发了 EPROM" loading="lazy">
+  <figcaption><span class="hist-year">1969</span>Dov Frohman，以色列电气工程师，于 1969 年至 1971 年开发了 EPROM</figcaption>
+</figure></div></div>
+<div class="hist-nav"><a href="#multi-batch"><span class="d">← 上一阶段</span><span class="t">多道批处理</span></a><a class="nx" href="#real-time"><span class="d">下一阶段 →</span><span class="t">实时系统</span></a></div>
+</section>
+<section class="panel hist-stage" data-stage="real-time">
+<h2 class="sec">实时系统</h2>
+<div class="hist-context"><p>1970 年代，小型机与微处理器迅速普及，计算能力开始进入工业控制、航空航天等现场环境，实时系统由此受到重视。</p><p>这一组图片里的 Unix 分时系统、早期个人计算机与图形界面原型，体现了这一时期软件思想的成熟与硬件的小型化。</p><p>实时系统追求的不是平均速度快，而是在严格时限内完成响应：硬实时超时即算失败，因此可靠性与可预测性比分时系统的“交互流畅”更关键。</p></div>
+<div class="hist-gallery"><h3 class="hist-decade">1970 年代 <small>24 张</small></h3><div class="hist-grid"><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/001_1970.jpg" data-cap="老w的照片：用于实时求解微分方程的模拟计算机。它是通过连接求和点运算放大器的电线来编程的。前面板可以拆下并用另一个编程有要解决的问题的面板替换。这些类型的装置在 1965 年至 1970 年左右使用，由 Electronic Associates, Inc. (EAI) 制造。在美国马里兰州米德堡国家密码学博物馆展出。该博物馆内的所有物品均未分类；美国政府创建的项目不受版权限制。">
+  <img src="../../media/history/real-time/001_1970.jpg" alt="老w的照片：用于实时求解微分方程的模拟计算机。它是通过连接求和点运算放大器的电线来编程的。前面板可以拆下并用另一个编程有要解决的问题的面板替换。这些类型的装置在 1965 年至 1970 年左右使用，由 Electronic Associates, Inc. (EAI) 制造。在美国马里兰州米德堡国家密码学博物馆展出。该博物馆内的所有物品均未分类；美国政府创建的项目不受版权限制。" loading="lazy">
+  <figcaption><span class="hist-year">1970</span>老w的照片：用于实时求解微分方程的模拟计算机。它是通过连接求和点运算放大器的电线来编程的。前面板可以拆下并用另一个编程有要解决的问题的面板替换。这些类型的装置在 1965 年至 1970 年左右使用，由 Electronic Associates, Inc. (EAI) 制造。在美国马里兰州米德堡国家密码学博物馆展出。该博物馆内的所有物品均未分类；美国政府创建的项目不受版权限制。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/002_1970.jpg" data-cap="1970：数据点 2200">
+  <img src="../../media/history/real-time/002_1970.jpg" alt="1970：数据点 2200" loading="lazy">
+  <figcaption><span class="hist-year">1970</span>1970：数据点 2200</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/003_1970.jpg" data-cap="1977 年制造的苏联 MSI nMOS 芯片，是 1970 年设计的四芯片计算器组的一部分">
+  <img src="../../media/history/real-time/003_1970.jpg" alt="1977 年制造的苏联 MSI nMOS 芯片，是 1970 年设计的四芯片计算器组的一部分" loading="lazy">
+  <figcaption><span class="hist-year">1970</span>1977 年制造的苏联 MSI nMOS 芯片，是 1970 年设计的四芯片计算器组的一部分</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/004_1971.jpg" data-cap="这是塞尔维亚贝尔格莱德 M.Pupin 研究所的 CER-12 计算机的 CPU。这些照片是我于 1971 年 9 月 12 日在 MP Institute 拍摄和编辑的。另请参阅：info@pupin.rs">
+  <img src="../../media/history/real-time/004_1971.jpg" alt="这是塞尔维亚贝尔格莱德 M.Pupin 研究所的 CER-12 计算机的 CPU。这些照片是我于 1971 年 9 月 12 日在 MP Institute 拍摄和编辑的。另请参阅：info@pupin.rs" loading="lazy">
+  <figcaption><span class="hist-year">1971</span>这是塞尔维亚贝尔格莱德 M.Pupin 研究所的 CER-12 计算机的 CPU。这些照片是我于 1971 年 9 月 12 日在 MP Institute 拍摄和编辑的。另请参阅：info@pupin.rs</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/005_1971.jpg" data-cap="Dov Frohman，以色列电气工程师，于 1969 年至 1971 年开发了 EPROM">
+  <img src="../../media/history/real-time/005_1971.jpg" alt="Dov Frohman，以色列电气工程师，于 1969 年至 1971 年开发了 EPROM" loading="lazy">
+  <figcaption><span class="hist-year">1971</span>Dov Frohman，以色列电气工程师，于 1969 年至 1971 年开发了 EPROM</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/006_1971.jpg" data-cap="1971 年《电子新闻》杂志上的英特尔广告强调 4004 的经济性、紧凑性、易于编程和灵活性。">
+  <img src="../../media/history/real-time/006_1971.jpg" alt="1971 年《电子新闻》杂志上的英特尔广告强调 4004 的经济性、紧凑性、易于编程和灵活性。" loading="lazy">
+  <figcaption><span class="hist-year">1971</span>1971 年《电子新闻》杂志上的英特尔广告强调 4004 的经济性、紧凑性、易于编程和灵活性。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/007_1971.jpg" data-cap="1971 年推出的 PICO1/GI250 芯片：由 Pico Electronics（苏格兰格伦罗西斯）设计，由纽约希克斯维尔通用仪器公司制造。">
+  <img src="../../media/history/real-time/007_1971.jpg" alt="1971 年推出的 PICO1/GI250 芯片：由 Pico Electronics（苏格兰格伦罗西斯）设计，由纽约希克斯维尔通用仪器公司制造。" loading="lazy">
+  <figcaption><span class="hist-year">1971</span>1971 年推出的 PICO1/GI250 芯片：由 Pico Electronics（苏格兰格伦罗西斯）设计，由纽约希克斯维尔通用仪器公司制造。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/008_1972.jpg" data-cap="1972年左右苏联制造的鼓存储器">
+  <img src="../../media/history/real-time/008_1972.jpg" alt="1972年左右苏联制造的鼓存储器" loading="lazy">
+  <figcaption><span class="hist-year">1972</span>1972年左右苏联制造的鼓存储器</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/009_1972.jpg" data-cap="2008 年，艾伦·凯 (Alan Kay) 与他的 1972 年 Dynabook 模型">
+  <img src="../../media/history/real-time/009_1972.jpg" alt="2008 年，艾伦·凯 (Alan Kay) 与他的 1972 年 Dynabook 模型" loading="lazy">
+  <figcaption><span class="hist-year">1972</span>2008 年，艾伦·凯 (Alan Kay) 与他的 1972 年 Dynabook 模型</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/010_1973.jpg" data-cap="1973：米克拉尔 N">
+  <img src="../../media/history/real-time/010_1973.jpg" alt="1973：米克拉尔 N" loading="lazy">
+  <figcaption><span class="hist-year">1973</span>1973：米克拉尔 N</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/011_1973.jpg" data-cap="1973 年电视打字机的原始原型">
+  <img src="../../media/history/real-time/011_1973.jpg" alt="1973 年电视打字机的原始原型" loading="lazy">
+  <figcaption><span class="hist-year">1973</span>1973 年电视打字机的原始原型</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/012_1973.png" data-cap="1973年DNLS重叠多窗口“显示区域”系统图">
+  <img src="../../media/history/real-time/012_1973.png" alt="1973年DNLS重叠多窗口“显示区域”系统图" loading="lazy">
+  <figcaption><span class="hist-year">1973</span>1973年DNLS重叠多窗口“显示区域”系统图</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/013_1973.jpg" data-cap="Xerox Alto (1973) 有一个早期的图形用户界面。">
+  <img src="../../media/history/real-time/013_1973.jpg" alt="Xerox Alto (1973) 有一个早期的图形用户界面。" loading="lazy">
+  <figcaption><span class="hist-year">1973</span>Xerox Alto (1973) 有一个早期的图形用户界面。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/014_1975.jpg" data-cap="USENIX 1984 年夏季演讲者。 USENIX 成立于 1975 年，主要致力于 Unix 和类似系统的研究和开发。">
+  <img src="../../media/history/real-time/014_1975.jpg" alt="USENIX 1984 年夏季演讲者。 USENIX 成立于 1975 年，主要致力于 Unix 和类似系统的研究和开发。" loading="lazy">
+  <figcaption><span class="hist-year">1975</span>USENIX 1984 年夏季演讲者。 USENIX 成立于 1975 年，主要致力于 Unix 和类似系统的研究和开发。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/015_1975.jpg" data-cap="ES 1030，莱比锡展览中心，1975 年">
+  <img src="../../media/history/real-time/015_1975.jpg" alt="ES 1030，莱比锡展览中心，1975 年" loading="lazy">
+  <figcaption><span class="hist-year">1975</span>ES 1030，莱比锡展览中心，1975 年</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/016_1975.jpg" data-cap="1975 年推出的 IBM 5100，第一批便携式计算机之一">
+  <img src="../../media/history/real-time/016_1975.jpg" alt="1975 年推出的 IBM 5100，第一批便携式计算机之一" loading="lazy">
+  <figcaption><span class="hist-year">1975</span>1975 年推出的 IBM 5100，第一批便携式计算机之一</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/017_1976.jpg" data-cap="1976 年 Fairchild Channel F 视频游戏机">
+  <img src="../../media/history/real-time/017_1976.jpg" alt="1976 年 Fairchild Channel F 视频游戏机" loading="lazy">
+  <figcaption><span class="hist-year">1976</span>1976 年 Fairchild Channel F 视频游戏机</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/018_1977.jpg" data-cap="1977 年 11 月：TRS-80 Model I（显示器下方带有可选扩展接口）">
+  <img src="../../media/history/real-time/018_1977.jpg" alt="1977 年 11 月：TRS-80 Model I（显示器下方带有可选扩展接口）" loading="lazy">
+  <figcaption><span class="hist-year">1977</span>1977 年 11 月：TRS-80 Model I（显示器下方带有可选扩展接口）</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/019_1977.jpg" data-cap="1977 年 4 月：Apple II 与 Apple Monitor II（1983 年发布）和两个软盘驱动器一起展示">
+  <img src="../../media/history/real-time/019_1977.jpg" alt="1977 年 4 月：Apple II 与 Apple Monitor II（1983 年发布）和两个软盘驱动器一起展示" loading="lazy">
+  <figcaption><span class="hist-year">1977</span>1977 年 4 月：Apple II 与 Apple Monitor II（1983 年发布）和两个软盘驱动器一起展示</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/020_1977.jpg" data-cap="Byte 杂志将其制造商称为“1977 年三位一体”的三台计算机 - 从左到右：Commodore PET 2001、Apple II 和 Tandy/Radio Shack TRS-80 Model 1">
+  <img src="../../media/history/real-time/020_1977.jpg" alt="Byte 杂志将其制造商称为“1977 年三位一体”的三台计算机 - 从左到右：Commodore PET 2001、Apple II 和 Tandy/Radio Shack TRS-80 Model 1" loading="lazy">
+  <figcaption><span class="hist-year">1977</span>Byte 杂志将其制造商称为“1977 年三位一体”的三台计算机 - 从左到右：Commodore PET 2001、Apple II 和 Tandy/Radio Shack TRS-80 Model 1</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/021_1978.png" data-cap="处理器性能的增长（通过基准测试衡量）， 1978-2010">
+  <img src="../../media/history/real-time/021_1978.png" alt="处理器性能的增长（通过基准测试衡量）， 1978-2010" loading="lazy">
+  <figcaption><span class="hist-year">1978</span>处理器性能的增长（通过基准测试衡量）， 1978-2010</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/022_1978.jpeg" data-cap="威斯康星大学的 Unix 分时系统，1978 年">
+  <img src="../../media/history/real-time/022_1978.jpeg" alt="威斯康星大学的 Unix 分时系统，1978 年" loading="lazy">
+  <figcaption><span class="hist-year">1978</span>威斯康星大学的 Unix 分时系统，1978 年</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/023_1979.jpg" data-cap="1979 年：德州仪器 TI-99/4">
+  <img src="../../media/history/real-time/023_1979.jpg" alt="1979 年：德州仪器 TI-99/4" loading="lazy">
+  <figcaption><span class="hist-year">1979</span>1979 年：德州仪器 TI-99/4</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/real-time/024_1979.jpg" data-cap="H. Welker，日内瓦大学荣誉科学博士，1979 年">
+  <img src="../../media/history/real-time/024_1979.jpg" alt="H. Welker，日内瓦大学荣誉科学博士，1979 年" loading="lazy">
+  <figcaption><span class="hist-year">1979</span>H. Welker，日内瓦大学荣誉科学博士，1979 年</figcaption>
+</figure></div></div>
+<div class="hist-nav"><a href="#time-sharing"><span class="d">← 上一阶段</span><span class="t">分时系统</span></a><a class="nx" href="#network"><span class="d">下一阶段 →</span><span class="t">网络 / 分布式</span></a></div>
+</section>
+<section class="panel hist-stage" data-stage="network">
+<h2 class="sec">网络 / 分布式</h2>
+<div class="hist-context"><p>1980 年代以后，计算机从孤岛走向互联。网络操作系统解决资源共享与通信，分布式操作系统进一步把多台机器统一管理，对用户呈现为一台计算机。</p><p>下面按年代列出个人计算机、笔记本、万维网、超级计算与量子计算等图片：从单机性能走向互联与协同，正是这一阶段操作系统演进的硬件背景。</p><p>这一阶段的关键词从“单机利用率”转向“多机协同”：透明性、容错性、安全性与通信开销成为新的设计约束，也延续到今天的云计算与数据中心操作系统。</p></div>
+<div class="hist-gallery"><h3 class="hist-decade">1980 年代 <small>34 张</small></h3><div class="hist-grid"><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/001_1981.jpg" data-cap="打开的奥斯本 1 (1981)">
+  <img src="../../media/history/network/001_1981.jpg" alt="打开的奥斯本 1 (1981)" loading="lazy">
+  <figcaption><span class="hist-year">1981</span>打开的奥斯本 1 (1981)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/002_1981.jpg" data-cap="爱普生 HX-20 (1981)">
+  <img src="../../media/history/network/002_1981.jpg" alt="爱普生 HX-20 (1981)" loading="lazy">
+  <figcaption><span class="hist-year">1981</span>爱普生 HX-20 (1981)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/003_1981.jpg" data-cap="1981 年：IBM 5150">
+  <img src="../../media/history/network/003_1981.jpg" alt="1981 年：IBM 5150" loading="lazy">
+  <figcaption><span class="hist-year">1981</span>1981 年：IBM 5150</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/004_1981.jpg" data-cap="宽特尔画盒 (1981)">
+  <img src="../../media/history/network/004_1981.jpg" alt="宽特尔画盒 (1981)" loading="lazy">
+  <figcaption><span class="hist-year">1981</span>宽特尔画盒 (1981)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/005_1981.png" data-cap="IBM 5150，1981年发布">
+  <img src="../../media/history/network/005_1981.png" alt="IBM 5150，1981年发布" loading="lazy">
+  <figcaption><span class="hist-year">1981</span>IBM 5150，1981年发布</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/006_1982.jpg" data-cap="1982 年在保加利亚生产的 8 位架构 Pravetz 82 计算机，在苏联的一间教室里">
+  <img src="../../media/history/network/006_1982.jpg" alt="1982 年在保加利亚生产的 8 位架构 Pravetz 82 计算机，在苏联的一间教室里" loading="lazy">
+  <figcaption><span class="hist-year">1982</span>1982 年在保加利亚生产的 8 位架构 Pravetz 82 计算机，在苏联的一间教室里</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/007_1982.jpg" data-cap="GRiD 指南针 1101 (1982)">
+  <img src="../../media/history/network/007_1982.jpg" alt="GRiD 指南针 1101 (1982)" loading="lazy">
+  <figcaption><span class="hist-year">1982</span>GRiD 指南针 1101 (1982)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/008_1982.jpg" data-cap="杜尔蒙·马格南 (1982)">
+  <img src="../../media/history/network/008_1982.jpg" alt="杜尔蒙·马格南 (1982)" loading="lazy">
+  <figcaption><span class="hist-year">1982</span>杜尔蒙·马格南 (1982)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/009_1982.jpg" data-cap="1982 年，一名美国海军陆战队员在一艘海军舰艇上扮演捍卫者角色">
+  <img src="../../media/history/network/009_1982.jpg" alt="1982 年，一名美国海军陆战队员在一艘海军舰艇上扮演捍卫者角色" loading="lazy">
+  <figcaption><span class="hist-year">1982</span>1982 年，一名美国海军陆战队员在一艘海军舰艇上扮演捍卫者角色</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/010_1983.jpg" data-cap="TRS-80 型号 100 (1983)">
+  <img src="../../media/history/network/010_1983.jpg" alt="TRS-80 型号 100 (1983)" loading="lazy">
+  <figcaption><span class="hist-year">1983</span>TRS-80 型号 100 (1983)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/011_1983.jpg" data-cap="加维兰 SC (1983)">
+  <img src="../../media/history/network/011_1983.jpg" alt="加维兰 SC (1983)" loading="lazy">
+  <figcaption><span class="hist-year">1983</span>加维兰 SC (1983)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/012_1983.jpg" data-cap="1977 年 4 月：Apple II 与 Apple Monitor II（1983 年发布）和两个软盘驱动器一起展示">
+  <img src="../../media/history/network/012_1983.jpg" alt="1977 年 4 月：Apple II 与 Apple Monitor II（1983 年发布）和两个软盘驱动器一起展示" loading="lazy">
+  <figcaption><span class="hist-year">1983</span>1977 年 4 月：Apple II 与 Apple Monitor II（1983 年发布）和两个软盘驱动器一起展示</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/013_1983.jpg" data-cap="康柏便携式 (1983)">
+  <img src="../../media/history/network/013_1983.jpg" alt="康柏便携式 (1983)" loading="lazy">
+  <figcaption><span class="hist-year">1983</span>康柏便携式 (1983)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/014_1983.jpg" data-cap="1983 年的 Commodore PET（美国科学与能源博物馆），个人计算机的早期例子">
+  <img src="../../media/history/network/014_1983.jpg" alt="1983 年的 Commodore PET（美国科学与能源博物馆），个人计算机的早期例子" loading="lazy">
+  <figcaption><span class="hist-year">1983</span>1983 年的 Commodore PET（美国科学与能源博物馆），个人计算机的早期例子</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/015_1984.jpg" data-cap="USENIX 1984 年夏季演讲者。 USENIX 成立于 1975 年，主要致力于 Unix 和类似系统的研究和开发。">
+  <img src="../../media/history/network/015_1984.jpg" alt="USENIX 1984 年夏季演讲者。 USENIX 成立于 1975 年，主要致力于 Unix 和类似系统的研究和开发。" loading="lazy">
+  <figcaption><span class="hist-year">1984</span>USENIX 1984 年夏季演讲者。 USENIX 成立于 1975 年，主要致力于 Unix 和类似系统的研究和开发。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/016_1984.jpg" data-cap="坦迪模型 200 (1984)">
+  <img src="../../media/history/network/016_1984.jpg" alt="坦迪模型 200 (1984)" loading="lazy">
+  <figcaption><span class="hist-year">1984</span>坦迪模型 200 (1984)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/017_1984.jpg" data-cap="数据一般/一 (1984)">
+  <img src="../../media/history/network/017_1984.jpg" alt="数据一般/一 (1984)" loading="lazy">
+  <figcaption><span class="hist-year">1984</span>数据一般/一 (1984)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/018_1984.png" data-cap="1984 年：苹果麦金塔电脑">
+  <img src="../../media/history/network/018_1984.png" alt="1984 年：苹果麦金塔电脑" loading="lazy">
+  <figcaption><span class="hist-year">1984</span>1984 年：苹果麦金塔电脑</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/019_1985.jpg" data-cap="模拟计算机应用程序，用于模拟受控系统，具有外部反馈控制系统，该系统基于作为硬件在环接口的微控制器，配有 EAI-8800 模拟计算机，ca 1985">
+  <img src="../../media/history/network/019_1985.jpg" alt="模拟计算机应用程序，用于模拟受控系统，具有外部反馈控制系统，该系统基于作为硬件在环接口的微控制器，配有 EAI-8800 模拟计算机，ca 1985" loading="lazy">
+  <figcaption><span class="hist-year">1985</span>模拟计算机应用程序，用于模拟受控系统，具有外部反馈控制系统，该系统基于作为硬件在环接口的微控制器，配有 EAI-8800 模拟计算机，ca 1985</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/020_1985.jpg" data-cap="模拟计算机（型号 EAI-8800）开关板的前视图（布线侧），用于非线性轮轨系统的混合仿真，ca 1985">
+  <img src="../../media/history/network/020_1985.jpg" alt="模拟计算机（型号 EAI-8800）开关板的前视图（布线侧），用于非线性轮轨系统的混合仿真，ca 1985" loading="lazy">
+  <figcaption><span class="hist-year">1985</span>模拟计算机（型号 EAI-8800）开关板的前视图（布线侧），用于非线性轮轨系统的混合仿真，ca 1985</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/021_1985.gif" data-cap="将表达式 (8 − 6) × (3 + 1) 表示为 Lisp 树，来自 1985 年的硕士论文">
+  <img src="../../media/history/network/021_1985.gif" alt="将表达式 (8 − 6) × (3 + 1) 表示为 Lisp 树，来自 1985 年的硕士论文" loading="lazy">
+  <figcaption><span class="hist-year">1985</span>将表达式 (8 − 6) × (3 + 1) 表示为 Lisp 树，来自 1985 年的硕士论文</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/022_1985.jpeg" data-cap="1985年的苏联计算机">
+  <img src="../../media/history/network/022_1985.jpeg" alt="1985年的苏联计算机" loading="lazy">
+  <figcaption><span class="hist-year">1985</span>1985年的苏联计算机</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/023_1985.jpg" data-cap="1985年至1986年在Chkalovski村第二学校计算机课">
+  <img src="../../media/history/network/023_1985.jpg" alt="1985年至1986年在Chkalovski村第二学校计算机课" loading="lazy">
+  <figcaption><span class="hist-year">1985</span>1985年至1986年在Chkalovski村第二学校计算机课</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/024_1985.jpg" data-cap="东芝 T1100 (1985)">
+  <img src="../../media/history/network/024_1985.jpg" alt="东芝 T1100 (1985)" loading="lazy">
+  <figcaption><span class="hist-year">1985</span>东芝 T1100 (1985)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/025_1985.jpg" data-cap="前社会主义捷克斯洛伐克的 Tesla 公司于 1985 年至 1990 年生产的 8 位 PMD 85 个人计算机">
+  <img src="../../media/history/network/025_1985.jpg" alt="前社会主义捷克斯洛伐克的 Tesla 公司于 1985 年至 1990 年生产的 8 位 PMD 85 个人计算机" loading="lazy">
+  <figcaption><span class="hist-year">1985</span>前社会主义捷克斯洛伐克的 Tesla 公司于 1985 年至 1990 年生产的 8 位 PMD 85 个人计算机</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/026_1986.jpg" data-cap="IBM 敞篷 PC (1986)">
+  <img src="../../media/history/network/026_1986.jpg" alt="IBM 敞篷 PC (1986)" loading="lazy">
+  <figcaption><span class="hist-year">1986</span>IBM 敞篷 PC (1986)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/027_1987.jpg" data-cap="剑桥 Z88 (1987)">
+  <img src="../../media/history/network/027_1987.jpg" alt="剑桥 Z88 (1987)" loading="lazy">
+  <figcaption><span class="hist-year">1987</span>剑桥 Z88 (1987)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/028_1988.jpg" data-cap="NEC UltraLite (1988)">
+  <img src="../../media/history/network/028_1988.jpg" alt="NEC UltraLite (1988)" loading="lazy">
+  <figcaption><span class="hist-year">1988</span>NEC UltraLite (1988)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/029_1988.jpg" data-cap="康柏 SLT/286 (1988)">
+  <img src="../../media/history/network/029_1988.jpg" alt="康柏 SLT/286 (1988)" loading="lazy">
+  <figcaption><span class="hist-year">1988</span>康柏 SLT/286 (1988)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/030_1988.jpg" data-cap="真力时超级端口 (1988)">
+  <img src="../../media/history/network/030_1988.jpg" alt="真力时超级端口 (1988)" loading="lazy">
+  <figcaption><span class="hist-year">1988</span>真力时超级端口 (1988)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/031_1988.jpg" data-cap="1988 年，孩子们在 Amstrad CPC 464 上玩报童游戏">
+  <img src="../../media/history/network/031_1988.jpg" alt="1988 年，孩子们在 Amstrad CPC 464 上玩报童游戏" loading="lazy">
+  <figcaption><span class="hist-year">1988</span>1988 年，孩子们在 Amstrad CPC 464 上玩报童游戏</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/032_1988.png" data-cap="1988 年以来的传统软件开发生命周期图。数字代表每个阶段的典型成本。">
+  <img src="../../media/history/network/032_1988.png" alt="1988 年以来的传统软件开发生命周期图。数字代表每个阶段的典型成本。" loading="lazy">
+  <figcaption><span class="hist-year">1988</span>1988 年以来的传统软件开发生命周期图。数字代表每个阶段的典型成本。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/033_1989.jpg" data-cap="苹果便携式麦金塔 (1989)">
+  <img src="../../media/history/network/033_1989.jpg" alt="苹果便携式麦金塔 (1989)" loading="lazy">
+  <figcaption><span class="hist-year">1989</span>苹果便携式麦金塔 (1989)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/034_1989.jpg" data-cap="CMOS 1-兆位 (Mbit) DRAM 芯片，VEB Carl Zeiss 于 1989 年开发的最后型号之一">
+  <img src="../../media/history/network/034_1989.jpg" alt="CMOS 1-兆位 (Mbit) DRAM 芯片，VEB Carl Zeiss 于 1989 年开发的最后型号之一" loading="lazy">
+  <figcaption><span class="hist-year">1989</span>CMOS 1-兆位 (Mbit) DRAM 芯片，VEB Carl Zeiss 于 1989 年开发的最后型号之一</figcaption>
+</figure></div><h3 class="hist-decade">1990 年代 <small>12 张</small></h3><div class="hist-grid"><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/035_1990.jpg" data-cap="这张照片来自我的书：Racunari TIM，p.166，N.K，贝尔格莱德 1990。">
+  <img src="../../media/history/network/035_1990.jpg" alt="这张照片来自我的书：Racunari TIM，p.166，N.K，贝尔格莱德 1990。" loading="lazy">
+  <figcaption><span class="hist-year">1990</span>这张照片来自我的书：Racunari TIM，p.166，N.K，贝尔格莱德 1990。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/036_1990.jpg" data-cap="1990: 下一站">
+  <img src="../../media/history/network/036_1990.jpg" alt="1990: 下一站" loading="lazy">
+  <figcaption><span class="hist-year">1990</span>1990: 下一站</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/037_1991.jpg" data-cap="PowerBook 100 (1991)">
+  <img src="../../media/history/network/037_1991.jpg" alt="PowerBook 100 (1991)" loading="lazy">
+  <figcaption><span class="hist-year">1991</span>PowerBook 100 (1991)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/038_1992.jpg" data-cap="IBM PS/2 注释 (1992)">
+  <img src="../../media/history/network/038_1992.jpg" alt="IBM PS/2 注释 (1992)" loading="lazy">
+  <figcaption><span class="hist-year">1992</span>IBM PS/2 注释 (1992)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/039_1992.jpg" data-cap="ThinkPad 300 (1992)">
+  <img src="../../media/history/network/039_1992.jpg" alt="ThinkPad 300 (1992)" loading="lazy">
+  <figcaption><span class="hist-year">1992</span>ThinkPad 300 (1992)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/040_1992.jpg" data-cap="绿色四片封装，白色背景上有多个引脚，标有 IBM 徽标、PowerPC 601 和 1992 版权">
+  <img src="../../media/history/network/040_1992.jpg" alt="绿色四片封装，白色背景上有多个引脚，标有 IBM 徽标、PowerPC 601 和 1992 版权" loading="lazy">
+  <figcaption><span class="hist-year">1992</span>绿色四片封装，白色背景上有多个引脚，标有 IBM 徽标、PowerPC 601 和 1992 版权</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/041_1993.jpg" data-cap="MS-DOS 6.2V 软盘，1993 年">
+  <img src="../../media/history/network/041_1993.jpg" alt="MS-DOS 6.2V 软盘，1993 年" loading="lazy">
+  <figcaption><span class="hist-year">1993</span>MS-DOS 6.2V 软盘，1993 年</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/042_1995.jpg" data-cap="约翰·V·阿塔纳索夫 (John V. Atanasoff，1903–1995) 创建了第一台电动数字计算机，称为阿塔纳索夫-贝里计算机">
+  <img src="../../media/history/network/042_1995.jpg" alt="约翰·V·阿塔纳索夫 (John V. Atanasoff，1903–1995) 创建了第一台电动数字计算机，称为阿塔纳索夫-贝里计算机" loading="lazy">
+  <figcaption><span class="hist-year">1995</span>约翰·V·阿塔纳索夫 (John V. Atanasoff，1903–1995) 创建了第一台电动数字计算机，称为阿塔纳索夫-贝里计算机</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/043_1995.jpg" data-cap="玛格丽特·汉密尔顿的照片拍摄于 1995 年">
+  <img src="../../media/history/network/043_1995.jpg" alt="玛格丽特·汉密尔顿的照片拍摄于 1995 年" loading="lazy">
+  <figcaption><span class="hist-year">1995</span>玛格丽特·汉密尔顿的照片拍摄于 1995 年</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/044_1996.jpg" data-cap="加减模块（约 1996 年重建）来自爱荷华州立大学的 w:Atanasoff-Berry 计算机。计算机使用了30个这样的模块。在 w: 计算机历史博物馆展出，由 John Gustafson 提供。">
+  <img src="../../media/history/network/044_1996.jpg" alt="加减模块（约 1996 年重建）来自爱荷华州立大学的 w:Atanasoff-Berry 计算机。计算机使用了30个这样的模块。在 w: 计算机历史博物馆展出，由 John Gustafson 提供。" loading="lazy">
+  <figcaption><span class="hist-year">1996</span>加减模块（约 1996 年重建）来自爱荷华州立大学的 w:Atanasoff-Berry 计算机。计算机使用了30个这样的模块。在 w: 计算机历史博物馆展出，由 John Gustafson 提供。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/045_1997.jpg" data-cap="1997 年美国国务院图书馆在《国家杂志》上刊登广告，介绍当时还不熟悉的网络">
+  <img src="../../media/history/network/045_1997.jpg" alt="1997 年美国国务院图书馆在《国家杂志》上刊登广告，介绍当时还不熟悉的网络" loading="lazy">
+  <figcaption><span class="hist-year">1997</span>1997 年美国国务院图书馆在《国家杂志》上刊登广告，介绍当时还不熟悉的网络</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/046_1998.jpg" data-cap="1998 年：“邦迪蓝”iMac G3">
+  <img src="../../media/history/network/046_1998.jpg" alt="1998 年：“邦迪蓝”iMac G3" loading="lazy">
+  <figcaption><span class="hist-year">1998</span>1998 年：“邦迪蓝”iMac G3</figcaption>
+</figure></div><h3 class="hist-decade">2000 年代 <small>16 张</small></h3><div class="hist-grid"><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/047_2000.jpg" data-cap="三极管GS-9B型；设计用于高达 2000 MHz 的射频，额定阳极功耗为 300 瓦。  翅片散热器提供从阳极到气流的热量传导。">
+  <img src="../../media/history/network/047_2000.jpg" alt="三极管GS-9B型；设计用于高达 2000 MHz 的射频，额定阳极功耗为 300 瓦。  翅片散热器提供从阳极到气流的热量传导。" loading="lazy">
+  <figcaption><span class="hist-year">2000</span>三极管GS-9B型；设计用于高达 2000 MHz 的射频，额定阳极功耗为 300 瓦。  翅片散热器提供从阳极到气流的热量传导。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/048_2001.jpg" data-cap="克劳德·香农（Claude Shannon，1916-2001）开创了信息论领域">
+  <img src="../../media/history/network/048_2001.jpg" alt="克劳德·香农（Claude Shannon，1916-2001）开创了信息论领域" loading="lazy">
+  <figcaption><span class="hist-year">2001</span>克劳德·香农（Claude Shannon，1916-2001）开创了信息论领域</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/049_2001.jpg" data-cap="Byte 杂志将其制造商称为“1977 年三位一体”的三台计算机 - 从左到右：Commodore PET 2001、Apple II 和 Tandy/Radio Shack TRS-80 Model 1">
+  <img src="../../media/history/network/049_2001.jpg" alt="Byte 杂志将其制造商称为“1977 年三位一体”的三台计算机 - 从左到右：Commodore PET 2001、Apple II 和 Tandy/Radio Shack TRS-80 Model 1" loading="lazy">
+  <figcaption><span class="hist-year">2001</span>Byte 杂志将其制造商称为“1977 年三位一体”的三台计算机 - 从左到右：Commodore PET 2001、Apple II 和 Tandy/Radio Shack TRS-80 Model 1</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/050_2005.jpg" data-cap="疾病预防控制中心 6600 (2005)">
+  <img src="../../media/history/network/050_2005.jpg" alt="疾病预防控制中心 6600 (2005)" loading="lazy">
+  <figcaption><span class="hist-year">2005</span>疾病预防控制中心 6600 (2005)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/051_2005.jpeg" data-cap="微型PC用作Linux服务器，运行Ubuntu 2005。">
+  <img src="../../media/history/network/051_2005.jpeg" alt="微型PC用作Linux服务器，运行Ubuntu 2005。" loading="lazy">
+  <figcaption><span class="hist-year">2005</span>微型PC用作Linux服务器，运行Ubuntu 2005。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/052_2005.jpg" data-cap="2005 年，孩子们正在学习如何使用笔记本电脑。背景中可以看到一台老式（20 世纪 90 年代）台式个人电脑的 CRT 显示器。">
+  <img src="../../media/history/network/052_2005.jpg" alt="2005 年，孩子们正在学习如何使用笔记本电脑。背景中可以看到一台老式（20 世纪 90 年代）台式个人电脑的 CRT 显示器。" loading="lazy">
+  <figcaption><span class="hist-year">2005</span>2005 年，孩子们正在学习如何使用笔记本电脑。背景中可以看到一台老式（20 世纪 90 年代）台式个人电脑的 CRT 显示器。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/053_2006.jpg" data-cap="舞厅剧院，前身为富豪电影院，拍摄于 2006 年，图灵在剧院外遇见了阿诺德·默里">
+  <img src="../../media/history/network/053_2006.jpg" alt="舞厅剧院，前身为富豪电影院，拍摄于 2006 年，图灵在剧院外遇见了阿诺德·默里" loading="lazy">
+  <figcaption><span class="hist-year">2006</span>舞厅剧院，前身为富豪电影院，拍摄于 2006 年，图灵在剧院外遇见了阿诺德·默里</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/054_2006.jpg" data-cap="CDC 6500 生活计算机博物馆，华盛顿州西雅图 (2006)">
+  <img src="../../media/history/network/054_2006.jpg" alt="CDC 6500 生活计算机博物馆，华盛顿州西雅图 (2006)" loading="lazy">
+  <figcaption><span class="hist-year">2006</span>CDC 6500 生活计算机博物馆，华盛顿州西雅图 (2006)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/055_2006.jpg" data-cap="戴尔 OptiPlex 台式计算机 (2006)">
+  <img src="../../media/history/network/055_2006.jpg" alt="戴尔 OptiPlex 台式计算机 (2006)" loading="lazy">
+  <figcaption><span class="hist-year">2006</span>戴尔 OptiPlex 台式计算机 (2006)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/056_2007.jpg" data-cap="1 Heathkit EC-1 教育模拟计算机于 1960 年推出，可以组装或作为套件购买，价格为 400 美元。这通常用于教育电气工程师模拟技术。照片由 Michael Holley 在加利福尼亚州山景城计算机历史博物馆拍摄。 2007 年 11 月 4 日使用佳能 PowerShot A630 使用现有光源拍摄。">
+  <img src="../../media/history/network/056_2007.jpg" alt="1 Heathkit EC-1 教育模拟计算机于 1960 年推出，可以组装或作为套件购买，价格为 400 美元。这通常用于教育电气工程师模拟技术。照片由 Michael Holley 在加利福尼亚州山景城计算机历史博物馆拍摄。 2007 年 11 月 4 日使用佳能 PowerShot A630 使用现有光源拍摄。" loading="lazy">
+  <figcaption><span class="hist-year">2007</span>1 Heathkit EC-1 教育模拟计算机于 1960 年推出，可以组装或作为套件购买，价格为 400 美元。这通常用于教育电气工程师模拟技术。照片由 Michael Holley 在加利福尼亚州山景城计算机历史博物馆拍摄。 2007 年 11 月 4 日使用佳能 PowerShot A630 使用现有光源拍摄。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/057_2007.jpg" data-cap="拉里·沃尔 (Larry Wall) 在 YAPC::NA 会前派对上。 2007 年 6 月，休斯敦。原始照片的裁剪。">
+  <img src="../../media/history/network/057_2007.jpg" alt="拉里·沃尔 (Larry Wall) 在 YAPC::NA 会前派对上。 2007 年 6 月，休斯敦。原始照片的裁剪。" loading="lazy">
+  <figcaption><span class="hist-year">2007</span>拉里·沃尔 (Larry Wall) 在 YAPC::NA 会前派对上。 2007 年 6 月，休斯敦。原始照片的裁剪。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/058_2007.jpg" data-cap="阿贡国家实验室的 Blue Gene/P 超级计算机“Intrepid”（如图 2007 年）使用普通数据中心空调运行 164,000 个处理器内核，分组在 40 个机架/机柜中，通过高速 3D 环面网络连接。">
+  <img src="../../media/history/network/058_2007.jpg" alt="阿贡国家实验室的 Blue Gene/P 超级计算机“Intrepid”（如图 2007 年）使用普通数据中心空调运行 164,000 个处理器内核，分组在 40 个机架/机柜中，通过高速 3D 环面网络连接。" loading="lazy">
+  <figcaption><span class="hist-year">2007</span>阿贡国家实验室的 Blue Gene/P 超级计算机“Intrepid”（如图 2007 年）使用普通数据中心空调运行 164,000 个处理器内核，分组在 40 个机架/机柜中，通过高速 3D 环面网络连接。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/059_2008.jpg" data-cap="威廉·卡汉 (William Kahan) 2008 年在加利福尼亚州伯克利">
+  <img src="../../media/history/network/059_2008.jpg" alt="威廉·卡汉 (William Kahan) 2008 年在加利福尼亚州伯克利" loading="lazy">
+  <figcaption><span class="hist-year">2008</span>威廉·卡汉 (William Kahan) 2008 年在加利福尼亚州伯克利</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/060_2008.jpg" data-cap="2008 年，艾伦·凯 (Alan Kay) 与他的 1972 年 Dynabook 模型">
+  <img src="../../media/history/network/060_2008.jpg" alt="2008 年，艾伦·凯 (Alan Kay) 与他的 1972 年 Dynabook 模型" loading="lazy">
+  <figcaption><span class="hist-year">2008</span>2008 年，艾伦·凯 (Alan Kay) 与他的 1972 年 Dynabook 模型</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/061_2008.jpg" data-cap="C# 编程语言首席架构师 Anders Hejlsberg 在 2008 年专业开发人员大会上的裁剪照片。">
+  <img src="../../media/history/network/061_2008.jpg" alt="C# 编程语言首席架构师 Anders Hejlsberg 在 2008 年专业开发人员大会上的裁剪照片。" loading="lazy">
+  <figcaption><span class="hist-year">2008</span>C# 编程语言首席架构师 Anders Hejlsberg 在 2008 年专业开发人员大会上的裁剪照片。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/062_2009.jpg" data-cap="由 D-Wave Systems Inc. 构建的芯片，设计用作 128 量子位超导绝热量子优化处理器，安装在样品支架中 (2009)">
+  <img src="../../media/history/network/062_2009.jpg" alt="由 D-Wave Systems Inc. 构建的芯片，设计用作 128 量子位超导绝热量子优化处理器，安装在样品支架中 (2009)" loading="lazy">
+  <figcaption><span class="hist-year">2009</span>由 D-Wave Systems Inc. 构建的芯片，设计用作 128 量子位超导绝热量子优化处理器，安装在样品支架中 (2009)</figcaption>
+</figure></div><h3 class="hist-decade">2010 年代 <small>19 张</small></h3><div class="hist-grid"><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/063_2010.png" data-cap="处理器性能的增长（通过基准测试衡量）， 1978-2010">
+  <img src="../../media/history/network/063_2010.png" alt="处理器性能的增长（通过基准测试衡量）， 1978-2010" loading="lazy">
+  <figcaption><span class="hist-year">2010</span>处理器性能的增长（通过基准测试衡量）， 1978-2010</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/064_2010.jpg" data-cap="CDC 7600，序列号1 (2010)">
+  <img src="../../media/history/network/064_2010.jpg" alt="CDC 7600，序列号1 (2010)" loading="lazy">
+  <figcaption><span class="hist-year">2010</span>CDC 7600，序列号1 (2010)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/065_2010.jpg" data-cap="KDE Plasma 4.4 桌面版 (2010)">
+  <img src="../../media/history/network/065_2010.jpg" alt="KDE Plasma 4.4 桌面版 (2010)" loading="lazy">
+  <figcaption><span class="hist-year">2010</span>KDE Plasma 4.4 桌面版 (2010)</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/066_2010.jpg" data-cap="Horst Zuse 于 2010 年重建 Z3">
+  <img src="../../media/history/network/066_2010.jpg" alt="Horst Zuse 于 2010 年重建 Z3" loading="lazy">
+  <figcaption><span class="hist-year">2010</span>Horst Zuse 于 2010 年重建 Z3</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/067_2011.jpg" data-cap="约翰·麦卡锡（John McCarthy，1927-2011）被认为是人工智能的创始人之一">
+  <img src="../../media/history/network/067_2011.jpg" alt="约翰·麦卡锡（John McCarthy，1927-2011）被认为是人工智能的创始人之一" loading="lazy">
+  <figcaption><span class="hist-year">2011</span>约翰·麦卡锡（John McCarthy，1927-2011）被认为是人工智能的创始人之一</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/068_2011.jpg" data-cap="Ruby 编程语言的创建者 Yukihiro Matsumoto 在 EuRuKo 2011 上发表主题演讲的照片。">
+  <img src="../../media/history/network/068_2011.jpg" alt="Ruby 编程语言的创建者 Yukihiro Matsumoto 在 EuRuKo 2011 上发表主题演讲的照片。" loading="lazy">
+  <figcaption><span class="hist-year">2011</span>Ruby 编程语言的创建者 Yukihiro Matsumoto 在 EuRuKo 2011 上发表主题演讲的照片。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/069_2011.jpg" data-cap="丹尼斯·里奇 (Dennis Ritchie) 于 2011 年 5 月出席日本奖基金会颁奖典礼。">
+  <img src="../../media/history/network/069_2011.jpg" alt="丹尼斯·里奇 (Dennis Ritchie) 于 2011 年 5 月出席日本奖基金会颁奖典礼。" loading="lazy">
+  <figcaption><span class="hist-year">2011</span>丹尼斯·里奇 (Dennis Ritchie) 于 2011 年 5 月出席日本奖基金会颁奖典礼。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/070_2011.png" data-cap="在 Ubuntu Linux 上运行的 Mozilla Firefox 4，2011">
+  <img src="../../media/history/network/070_2011.png" alt="在 Ubuntu Linux 上运行的 Mozilla Firefox 4，2011" loading="lazy">
+  <figcaption><span class="hist-year">2011</span>在 Ubuntu Linux 上运行的 Mozilla Firefox 4，2011</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/071_2011.png" data-cap="赫伯特·弗朗茨·马塔雷（Herbert Franz Mataré，1912-2011），德国物理学家，1948年“法国晶体管”的共同发明者">
+  <img src="../../media/history/network/071_2011.png" alt="赫伯特·弗朗茨·马塔雷（Herbert Franz Mataré，1912-2011），德国物理学家，1948年“法国晶体管”的共同发明者" loading="lazy">
+  <figcaption><span class="hist-year">2011</span>赫伯特·弗朗茨·马塔雷（Herbert Franz Mataré，1912-2011），德国物理学家，1948年“法国晶体管”的共同发明者</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/072_2013.jpeg" data-cap="Cray 2，序列号 2013，带静态 RAM [SRAM] 和瀑布式热交换器/储液器">
+  <img src="../../media/history/network/072_2013.jpeg" alt="Cray 2，序列号 2013，带静态 RAM [SRAM] 和瀑布式热交换器/储液器" loading="lazy">
+  <figcaption><span class="hist-year">2013</span>Cray 2，序列号 2013，带静态 RAM [SRAM] 和瀑布式热交换器/储液器</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/073_2014.jpg" data-cap="2014 年 Guido Van Rossum 在 Dropbox 总部的肖像。">
+  <img src="../../media/history/network/073_2014.jpg" alt="2014 年 Guido Van Rossum 在 Dropbox 总部的肖像。" loading="lazy">
+  <figcaption><span class="hist-year">2014</span>2014 年 Guido Van Rossum 在 Dropbox 总部的肖像。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/074_2014.png" data-cap="全球排名前 20 的超级计算机（2014 年 6 月）">
+  <img src="../../media/history/network/074_2014.png" alt="全球排名前 20 的超级计算机（2014 年 6 月）" loading="lazy">
+  <figcaption><span class="hist-year">2014</span>全球排名前 20 的超级计算机（2014 年 6 月）</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/075_2015.jpg" data-cap="生活计算机博物馆的 CDC 405 读卡器（2015 年）">
+  <img src="../../media/history/network/075_2015.jpg" alt="生活计算机博物馆的 CDC 405 读卡器（2015 年）" loading="lazy">
+  <figcaption><span class="hist-year">2015</span>生活计算机博物馆的 CDC 405 读卡器（2015 年）</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/076_2016.jpg" data-cap="2016年国际邀请赛，一项电子竞技赛事">
+  <img src="../../media/history/network/076_2016.jpg" alt="2016年国际邀请赛，一项电子竞技赛事" loading="lazy">
+  <figcaption><span class="hist-year">2016</span>2016年国际邀请赛，一项电子竞技赛事</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/077_2016.jpg" data-cap="2016 年 11 月 22 日，巴拉克·奥巴马总统在白宫东厅举行的仪式上向玛格丽特·H·汉密尔顿颁发总统自由勋章。（白宫官方照片：劳伦斯·杰克逊）">
+  <img src="../../media/history/network/077_2016.jpg" alt="2016 年 11 月 22 日，巴拉克·奥巴马总统在白宫东厅举行的仪式上向玛格丽特·H·汉密尔顿颁发总统自由勋章。（白宫官方照片：劳伦斯·杰克逊）" loading="lazy">
+  <figcaption><span class="hist-year">2016</span>2016 年 11 月 22 日，巴拉克·奥巴马总统在白宫东厅举行的仪式上向玛格丽特·H·汉密尔顿颁发总统自由勋章。（白宫官方照片：劳伦斯·杰克逊）</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/078_2018.jpg" data-cap="InMoov 情绪模拟机器人，2018 年柏林 Maker Faire，FEZ Wuhlheide">
+  <img src="../../media/history/network/078_2018.jpg" alt="InMoov 情绪模拟机器人，2018 年柏林 Maker Faire，FEZ Wuhlheide" loading="lazy">
+  <figcaption><span class="hist-year">2018</span>InMoov 情绪模拟机器人，2018 年柏林 Maker Faire，FEZ Wuhlheide</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/079_2019.jpg" data-cap="Thy Geekdom Con 2019 的 PC 游戏">
+  <img src="../../media/history/network/079_2019.jpg" alt="Thy Geekdom Con 2019 的 PC 游戏" loading="lazy">
+  <figcaption><span class="hist-year">2019</span>Thy Geekdom Con 2019 的 PC 游戏</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/080_2019.png" data-cap="2019年谷歌Sycamore量子计算机处理器">
+  <img src="../../media/history/network/080_2019.png" alt="2019年谷歌Sycamore量子计算机处理器" loading="lazy">
+  <figcaption><span class="hist-year">2019</span>2019年谷歌Sycamore量子计算机处理器</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/081_2019.jpg" data-cap="IBM Q System One (2019)，第一台基于电路的商用量子计算机">
+  <img src="../../media/history/network/081_2019.jpg" alt="IBM Q System One (2019)，第一台基于电路的商用量子计算机" loading="lazy">
+  <figcaption><span class="hist-year">2019</span>IBM Q System One (2019)，第一台基于电路的商用量子计算机</figcaption>
+</figure></div><h3 class="hist-decade">2020 年代 <small>28 张</small></h3><div class="hist-grid"><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/082_2020.jpg" data-cap="Taiwania 3 是一台台湾超级计算机，协助科学界抗击 COVID-19。它于 2020 年推出，容量约为 2 至 3 Peta FLOPS。">
+  <img src="../../media/history/network/082_2020.jpg" alt="Taiwania 3 是一台台湾超级计算机，协助科学界抗击 COVID-19。它于 2020 年推出，容量约为 2 至 3 Peta FLOPS。" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>Taiwania 3 是一台台湾超级计算机，协助科学界抗击 COVID-19。它于 2020 年推出，容量约为 2 至 3 Peta FLOPS。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/083_2020.webp" data-cap="AI笛卡尔系统概述">
+  <img src="../../media/history/network/083_2020.webp" alt="AI笛卡尔系统概述" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>AI笛卡尔系统概述</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/084_2020.png" data-cap="DeepMind 的 AlphaFold AI 预测了超过 350,000 种蛋白质的结构，包括人体中约 20,000 种蛋白质中的 98.5%，以及准确度的置信度。">
+  <img src="../../media/history/network/084_2020.png" alt="DeepMind 的 AlphaFold AI 预测了超过 350,000 种蛋白质的结构，包括人体中约 20,000 种蛋白质中的 98.5%，以及准确度的置信度。" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>DeepMind 的 AlphaFold AI 预测了超过 350,000 种蛋白质的结构，包括人体中约 20,000 种蛋白质中的 98.5%，以及准确度的置信度。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/085_2020.png" data-cap="Med-PaLM M Med-PaLM M 训练数据摘要">
+  <img src="../../media/history/network/085_2020.png" alt="Med-PaLM M Med-PaLM M 训练数据摘要" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>Med-PaLM M Med-PaLM M 训练数据摘要</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/086_2020.webp" data-cap="“BacCam”演示了通过记录光照将数据编码并存储到细菌 DNA 中，无需新的 DNA 合成。">
+  <img src="../../media/history/network/086_2020.webp" alt="“BacCam”演示了通过记录光照将数据编码并存储到细菌 DNA 中，无需新的 DNA 合成。" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>“BacCam”演示了通过记录光照将数据编码并存储到细菌 DNA 中，无需新的 DNA 合成。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/087_2020.png" data-cap="“思想克隆”插画">
+  <img src="../../media/history/network/087_2020.png" alt="“思想克隆”插画" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>“思想克隆”插画</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/088_2020.jpg" data-cap="一位研究人员报告称，太阳超级风暴将导致全球大规模互联网中断长达​​数月之久。">
+  <img src="../../media/history/network/088_2020.jpg" alt="一位研究人员报告称，太阳超级风暴将导致全球大规模互联网中断长达​​数月之久。" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>一位研究人员报告称，太阳超级风暴将导致全球大规模互联网中断长达​​数月之久。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/089_2020.png" data-cap="一项实验表明，人们和搜索引擎在评估错误信息的在线搜索中经常失败。">
+  <img src="../../media/history/network/089_2020.png" alt="一项实验表明，人们和搜索引擎在评估错误信息的在线搜索中经常失败。" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>一项实验表明，人们和搜索引擎在评估错误信息的在线搜索中经常失败。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/090_2020.jpg" data-cap="一项研究发现，中国比特币挖矿产生的碳排放量（产生当前经济价值的大部分工作量证明算法都是在中国计算的，主要由不可再生能源推动）迅速加速，很快就会超过意大利等国家的年度排放总量，从而干扰减缓气候变化的承诺。">
+  <img src="../../media/history/network/090_2020.jpg" alt="一项研究发现，中国比特币挖矿产生的碳排放量（产生当前经济价值的大部分工作量证明算法都是在中国计算的，主要由不可再生能源推动）迅速加速，很快就会超过意大利等国家的年度排放总量，从而干扰减缓气候变化的承诺。" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>一项研究发现，中国比特币挖矿产生的碳排放量（产生当前经济价值的大部分工作量证明算法都是在中国计算的，主要由不可再生能源推动）迅速加速，很快就会超过意大利等国家的年度排放总量，从而干扰减缓气候变化的承诺。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/091_2020.webp" data-cap="仿生神经形态运动认知神经与猕猴眼前庭跨模态感觉神经的比较">
+  <img src="../../media/history/network/091_2020.webp" alt="仿生神经形态运动认知神经与猕猴眼前庭跨模态感觉神经的比较" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>仿生神经形态运动认知神经与猕猴眼前庭跨模态感觉神经的比较</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/092_2020.webp" data-cap="关于 9-12 岁儿童观看屏幕时间、屏幕时间社交和屏幕时间游戏的智力变化的研究测量结果">
+  <img src="../../media/history/network/092_2020.webp" alt="关于 9-12 岁儿童观看屏幕时间、屏幕时间社交和屏幕时间游戏的智力变化的研究测量结果" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>关于 9-12 岁儿童观看屏幕时间、屏幕时间社交和屏幕时间游戏的智力变化的研究测量结果</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/093_2020.webp" data-cap="开放数据库、交互式可视化工具、用于报告设备数据的协议和元数据本体、用于数据分析的开源代码等如何支持钙钛矿太阳能电池开发的架构">
+  <img src="../../media/history/network/093_2020.webp" alt="开放数据库、交互式可视化工具、用于报告设备数据的协议和元数据本体、用于数据分析的开源代码等如何支持钙钛矿太阳能电池开发的架构" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>开放数据库、交互式可视化工具、用于报告设备数据的协议和元数据本体、用于数据分析的开源代码等如何支持钙钛矿太阳能电池开发的架构</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/094_2020.webp" data-cap="提示：金龙虎休息，高度详细的脸部，特写，幻想艺术，怪物艺术，格雷格·鲁特科斯基风格，插图，史诗，幻想，复杂，超详细，艺术站，概念艺术，平滑，锐聚焦，光线追踪">
+  <img src="../../media/history/network/094_2020.webp" alt="提示：金龙虎休息，高度详细的脸部，特写，幻想艺术，怪物艺术，格雷格·鲁特科斯基风格，插图，史诗，幻想，复杂，超详细，艺术站，概念艺术，平滑，锐聚焦，光线追踪" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>提示：金龙虎休息，高度详细的脸部，特写，幻想艺术，怪物艺术，格雷格·鲁特科斯基风格，插图，史诗，幻想，复杂，超详细，艺术站，概念艺术，平滑，锐聚焦，光线追踪</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/095_2020.png" data-cap="根据 StatCounter 的数据，2020 年 11 月网络浏览器的使用份额">
+  <img src="../../media/history/network/095_2020.png" alt="根据 StatCounter 的数据，2020 年 11 月网络浏览器的使用份额" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>根据 StatCounter 的数据，2020 年 11 月网络浏览器的使用份额</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/096_2020.webp" data-cap="深度学习系统通过仅从（虚拟 3D 环境的）视觉数据识别潜在变量来学习类似于婴儿和任何物理的直观基础物理。">
+  <img src="../../media/history/network/096_2020.webp" alt="深度学习系统通过仅从（虚拟 3D 环境的）视觉数据识别潜在变量来学习类似于婴儿和任何物理的直观基础物理。" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>深度学习系统通过仅从（虚拟 3D 环境的）视觉数据识别潜在变量来学习类似于婴儿和任何物理的直观基础物理。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/097_2020.jpg" data-cap="用于大脑解读的功能磁共振成像机器">
+  <img src="../../media/history/network/097_2020.jpg" alt="用于大脑解读的功能磁共振成像机器" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>用于大脑解读的功能磁共振成像机器</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/098_2020.png" data-cap="研究人员开发了机器学习模型，用于基于基因组的早期检测和高风险潜在人畜共患病毒的优先级排序。">
+  <img src="../../media/history/network/098_2020.png" alt="研究人员开发了机器学习模型，用于基于基因组的早期检测和高风险潜在人畜共患病毒的优先级排序。" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>研究人员开发了机器学习模型，用于基于基因组的早期检测和高风险潜在人畜共患病毒的优先级排序。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/099_2020.png" data-cap="研究人员首次发表了对 Web 浏览器选项卡界面的深入研究。">
+  <img src="../../media/history/network/099_2020.png" alt="研究人员首次发表了对 Web 浏览器选项卡界面的深入研究。" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>研究人员首次发表了对 Web 浏览器选项卡界面的深入研究。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/100_2020.jpg" data-cap="科学家们就智能手机和数字技术的总体认知影响以及普遍的使用形式进行了辩论。">
+  <img src="../../media/history/network/100_2020.jpg" alt="科学家们就智能手机和数字技术的总体认知影响以及普遍的使用形式进行了辩论。" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>科学家们就智能手机和数字技术的总体认知影响以及普遍的使用形式进行了辩论。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/101_2020.jpg" data-cap="科学家创造并概述了一个新领域“类器官智能”（OI）。">
+  <img src="../../media/history/network/101_2020.jpg" alt="科学家创造并概述了一个新领域“类器官智能”（OI）。" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>科学家创造并概述了一个新领域“类器官智能”（OI）。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/102_2020.png" data-cap="结合 GPT-4 和稳定扩散从草图生成艺术">
+  <img src="../../media/history/network/102_2020.png" alt="结合 GPT-4 和稳定扩散从草图生成艺术" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>结合 GPT-4 和稳定扩散从草图生成艺术</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/103_2020.webp" data-cap="该研究的开源虚拟大脑模型概述">
+  <img src="../../media/history/network/103_2020.webp" alt="该研究的开源虚拟大脑模型概述" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>该研究的开源虚拟大脑模型概述</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/104_2020.jpg" data-cap="通过 Eve 测试癌症生物学文献的再现性和稳健性的整个过程">
+  <img src="../../media/history/network/104_2020.jpg" alt="通过 Eve 测试癌症生物学文献的再现性和稳健性的整个过程" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>通过 Eve 测试癌症生物学文献的再现性和稳健性的整个过程</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/105_2020.png" data-cap="通过 StableDiffusion/DreamStudio 制作（现已用完）；完整细节：提示：机器人精灵、植入物、幻想艺术、哑光绘画、幻想、指环王、格雷格·鲁特科斯基风格、美丽的女人、白发、概念艺术、高度详细的脸部、光滑、艺术站总部趋势的哑光绘画宽度：1024高度：1024步数：50采样器：6种子：3184846410cfgScale：7模型：稳定Diffusion v1.5 CLIP 启用：true 在这个科学幻想世界中，这些精灵是中远未来的人类（后人类），拥有基因工程耳朵、先进的生命延长、植入物等等。">
+  <img src="../../media/history/network/105_2020.png" alt="通过 StableDiffusion/DreamStudio 制作（现已用完）；完整细节：提示：机器人精灵、植入物、幻想艺术、哑光绘画、幻想、指环王、格雷格·鲁特科斯基风格、美丽的女人、白发、概念艺术、高度详细的脸部、光滑、艺术站总部趋势的哑光绘画宽度：1024高度：1024步数：50采样器：6种子：3184846410cfgScale：7模型：稳定Diffusion v1.5 CLIP 启用：true 在这个科学幻想世界中，这些精灵是中远未来的人类（后人类），拥有基因工程耳朵、先进的生命延长、植入物等等。" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>通过 StableDiffusion/DreamStudio 制作（现已用完）；完整细节：提示：机器人精灵、植入物、幻想艺术、哑光绘画、幻想、指环王、格雷格·鲁特科斯基风格、美丽的女人、白发、概念艺术、高度详细的脸部、光滑、艺术站总部趋势的哑光绘画宽度：1024高度：1024步数：50采样器：6种子：3184846410cfgScale：7模型：稳定Diffusion v1.5 CLIP 启用：true 在这个科学幻想世界中，这些精灵是中远未来的人类（后人类），拥有基因工程耳朵、先进的生命延长、植入物等等。</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/106_2020.jpg" data-cap="2020 年在芬兰埃斯波安装运行的 IQM 量子计算机">
+  <img src="../../media/history/network/106_2020.jpg" alt="2020 年在芬兰埃斯波安装运行的 IQM 量子计算机" loading="lazy">
+  <figcaption><span class="hist-year">2020</span>2020 年在芬兰埃斯波安装运行的 IQM 量子计算机</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/107_2022.jpg" data-cap="白色背景橙色载体框架中的灰色封装 IC，标有 AMD 徽标、AMD Ryzen Threadripper 7970X 和 2022 版权">
+  <img src="../../media/history/network/107_2022.jpg" alt="白色背景橙色载体框架中的灰色封装 IC，标有 AMD 徽标、AMD Ryzen Threadripper 7970X 和 2022 版权" loading="lazy">
+  <figcaption><span class="hist-year">2022</span>白色背景橙色载体框架中的灰色封装 IC，标有 AMD 徽标、AMD Ryzen Threadripper 7970X 和 2022 版权</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/108_2025.png" data-cap="info.cern.ch，第一个网站，2025 年">
+  <img src="../../media/history/network/108_2025.png" alt="info.cern.ch，第一个网站，2025 年" loading="lazy">
+  <figcaption><span class="hist-year">2025</span>info.cern.ch，第一个网站，2025 年</figcaption>
+</figure><figure class="hist-card" tabindex="0"
+  data-full="../../media/history/network/109_2025.png" data-cap="2025年11月TOP500超级计算机各国分布">
+  <img src="../../media/history/network/109_2025.png" alt="2025年11月TOP500超级计算机各国分布" loading="lazy">
+  <figcaption><span class="hist-year">2025</span>2025年11月TOP500超级计算机各国分布</figcaption>
+</figure></div></div>
+<div class="hist-nav"><a href="#real-time"><span class="d">← 上一阶段</span><span class="t">实时系统</span></a></div>
+</section>
+<div class="panel" style="text-align:center">
+  <a class="hist-back subtle" href="index.html#content">← 返回知识点讲解</a>
+  <a class="hist-back subtle" href="#" onclick="history.back();return false;">← 浏览器后退</a>
+</div>
+</div>
+<footer>408 统考 · 操作系统 · 计算机发展史</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<div class="hist-lightbox" id="histLightbox" hidden>
+  <div class="hist-lb-box" role="dialog" aria-modal="true" aria-label="图片大图">
+    <button type="button" class="hist-lb-close" id="histLbClose" aria-label="关闭">×</button>
+    <img id="histLbImg" alt="">
+    <p class="hist-lb-cap" id="histLbCap"></p>
+  </div>
+</div>
+<script>
+(function(){
+  var ids = ["manual", "single-batch", "multi-batch", "time-sharing", "real-time", "network"];
+  var names = ["手工操作", "单道批处理", "多道批处理", "分时系统", "实时系统", "网络 / 分布式"];
+  function show(){
+    var k = (location.hash || '').replace('#','');
+    if (ids.indexOf(k) < 0) k = ids[0];
+    document.querySelectorAll('.hist-stage').forEach(function(el){
+      el.classList.toggle('on', el.getAttribute('data-stage') === k);
+    });
+    document.querySelectorAll('.hist-chip').forEach(function(el){
+      el.classList.toggle('on', el.getAttribute('href') === '#' + k);
+    });
+    var i = ids.indexOf(k);
+    document.title = names[i] + ' · 计算机发展史 · 408 操作系统';
+  }
+  window.addEventListener('hashchange', show);
+
+  var lb = document.getElementById('histLightbox');
+  var lbImg = document.getElementById('histLbImg');
+  var lbCap = document.getElementById('histLbCap');
+  function openLb(card){
+    lbImg.src = card.getAttribute('data-full');
+    lbImg.alt = card.getAttribute('data-cap') || '';
+    lbCap.textContent = card.getAttribute('data-cap') || '';
+    lb.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLb(){
+    lb.hidden = true;
+    lbImg.src = '';
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('.hist-card').forEach(function(card){
+    card.addEventListener('click', function(){ openLb(card); });
+    card.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openLb(card); }
+    });
+  });
+  document.getElementById('histLbClose').addEventListener('click', closeLb);
+  lb.addEventListener('click', function(e){ if(e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !lb.hidden) closeLb();
+  });
+
+  show();
+})();
+</script>
+</body>
+</html>

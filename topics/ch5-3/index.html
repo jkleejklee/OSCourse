@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外存管理与磁盘调度 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item on" href="../ch5-3/index.html" aria-current="true"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第5章 I/O 管理</span><span class="sep">/</span><span class="cur">外存管理与磁盘调度</span></div>
+<span class="eyebrow">第5章 · I/O 管理</span>
+<h1>外存管理与磁盘调度</h1>
+<p class="lead">磁盘结构、格式化分区、调度算法与 SSD</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <h4 class="sub-title">磁盘结构与访问时间</h4>
+  <ul>
+    <li>磁盘由盘面、磁道、扇区组成；一次访问时间 = 寻道时间（移动磁道）+ 旋转延迟（等待扇区转到磁头下）+ 传输时间。</li>
+  </ul>
+
+  <h4 class="sub-title">磁盘调度算法</h4>
+  <div class="algo-grid">
+    <div class="algo">
+      <h5>FCFS</h5>
+      <p>按请求到达先后服务，公平但寻道距离可能很大。</p>
+    </div>
+    <div class="algo">
+      <h5>SSTF 最短寻道时间优先</h5>
+      <p>选距当前磁头最近的请求；平均寻道较好，但远处请求可能饥饿。</p>
+    </div>
+    <div class="algo">
+      <h5>SCAN 电梯算法</h5>
+      <p>磁头沿一个方向移动，沿途服务请求，到头后反向；兼顾距离与公平。</p>
+    </div>
+    <div class="algo">
+      <h5>C-SCAN 循环扫描</h5>
+      <p>只在一个方向上服务，到头后直接回到起点再单向扫描，各位置等待时间更均匀。</p>
+    </div>
+  </div>
+  <p>LOOK / C-LOOK 是 SCAN / C-SCAN 的改进：到达方向上最后一个请求即换向/返回，不必走到磁盘端点。</p>
+
+  <h4 class="sub-title">固态硬盘（SSD）</h4>
+  <ul>
+    <li>无机械结构，随机读写快、抗震；以页为单位读写、以块为单位擦除，随机写性能弱于随机读。</li>
+    <li>通过 FTL 映射与磨损均衡（wear leveling）均衡各块擦写次数，延长寿命。</li>
+  </ul>
+
+  <h4 class="sub-title">补充 · 磁盘格式化与分区</h4>
+  <ul>
+    <li><strong>格式化</strong>：为磁盘写入文件系统元数据结构（如引导块、超级块、inode 区、空闲空间管理结构等），划分磁盘为可被文件系统管理的逻辑单元；低级格式化划分磁道与扇区，逻辑格式化建立文件系统。</li>
+    <li><strong>分区</strong>：把一块物理磁盘划分为若干逻辑分区，每个分区可独立建立文件系统；分区表（MBR / GPT）记录各分区的起始与大小。BIOS+MBR 与 UEFI+GPT 是两种典型组合。</li>
+  </ul></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 一图解构</h2>
+
+<figure>
+<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="磁盘盘面磁道扇区磁头结构与访问时间组成">
+  <rect width="860" height="300" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">磁盘结构与一次访问的三个时间成分</text>
+  <g fill="none" stroke="#1F5C99" stroke-width="2">
+    <circle cx="190" cy="160" r="100"/><circle cx="190" cy="160" r="74"/><circle cx="190" cy="160" r="48"/>
+  </g>
+  <circle cx="190" cy="160" r="12" fill="#16467A"/>
+  <path d="M190 160 L190 60 M190 160 L290 160 M190 160 L120 232" stroke="#E8A33D" stroke-width="1.5"/>
+  <path d="M322 62 L252 128" stroke="#C25450" stroke-width="5" stroke-linecap="round"/>
+  <rect x="248" y="124" width="20" height="14" rx="3" fill="#C25450" transform="rotate(-43 258 131)"/>
+  <text x="318" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#C25450">磁头 arm</text>
+  <text x="190" y="285" text-anchor="middle" font-size="12" fill="#4A5568">盘面 · 磁道 · 扇区</text>
+  <text x="60" y="52" font-size="11.5" fill="#1F5C99">外圈磁道</text>
+  <text x="60" y="250" font-size="11.5" fill="#E8A33D">扇区（扇形块）</text>
+  <text x="430" y="56" font-size="14" font-weight="700" fill="#16467A">访问时间 = 寻道时间 + 旋转延迟 + 传输时间</text>
+  <rect x="430" y="74" width="400" height="52" rx="8" fill="#FBEFEF" stroke="#C25450"/>
+  <text x="448" y="98" font-size="13" font-weight="700" fill="#C25450">① 寻道时间 Ts</text>
+  <text x="448" y="118" font-size="11.5" fill="#4A5568">磁头移动到目标磁道，机械运动，耗时最大</text>
+  <rect x="430" y="138" width="400" height="52" rx="8" fill="#FFF6E9" stroke="#E8A33D"/>
+  <text x="448" y="162" font-size="13" font-weight="700" fill="#A96A17">② 旋转延迟 Tr</text>
+  <text x="448" y="182" font-size="11.5" fill="#4A5568">等待目标扇区转到磁头下，平均约半圈</text>
+  <rect x="430" y="202" width="400" height="52" rx="8" fill="#ECF5EE" stroke="#3E8E5A"/>
+  <text x="448" y="226" font-size="13" font-weight="700" fill="#2E6E43">③ 传输时间 Tt</text>
+  <text x="448" y="246" font-size="11.5" fill="#4A5568">读写数据本身，与字节数成正比，相对较短</text>
+</svg>
+<figcaption>磁盘为机械装置：寻道与旋转是主要开销，磁盘调度算法优化的重点就是寻道时间</figcaption>
+</figure>
+
+<div class="def">
+  <div class="label">磁盘访问时间</div>
+  <code>Ta = Ts + Tr + Tt</code>。<strong>寻道时间</strong>与<strong>旋转延迟</strong>都是机械运动，远大于传输时间；因此磁盘调度主要研究如何减少磁头的移动距离。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">磁盘调度算法 · 磁头轨迹</h2>
+
+<figure>
+<svg viewBox="0 0 860 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SCAN 与 C_SCAN 磁盘调度磁头移动轨迹对比">
+  <defs>
+    <marker id="f1" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+    <marker id="f2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C25450"/></marker>
+  </defs>
+  <rect width="860" height="360" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">磁头当前在 100 号磁道，请求：30 / 60 / 90 / 130 / 170 / 190 / 200</text>
+  <text x="30" y="100" font-size="13" font-weight="700" fill="#1F5C99">SCAN</text>
+  <line x1="100" y1="100" x2="760" y2="100" stroke="#E2E7EE" stroke-width="2"/>
+  <g font-size="11" fill="#7A8699" text-anchor="middle">
+    <text x="100" y="118">0</text><text x="232" y="118">40</text><text x="364" y="118">80</text><text x="496" y="118">120</text><text x="628" y="118">160</text><text x="760" y="118">200</text>
+  </g>
+  <g fill="#C25450">
+    <circle cx="199" cy="100" r="4"/><circle cx="298" cy="100" r="4"/><circle cx="397" cy="100" r="4"/>
+    <circle cx="529" cy="100" r="4"/><circle cx="661" cy="100" r="4"/><circle cx="727" cy="100" r="4"/><circle cx="760" cy="100" r="4"/>
+  </g>
+  <path d="M430 64 L755 64" stroke="#1F5C99" stroke-width="2.5" marker-end="url(#f1)" fill="none"/>
+  <path d="M760 70 L760 130" stroke="#C25450" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+  <path d="M760 138 L203 138" stroke="#C25450" stroke-width="2.5" marker-end="url(#f2)" fill="none"/>
+  <text x="600" y="58" font-size="11.5" fill="#1F5C99">先向外侧服务直到 200（到端点）</text>
+  <text x="480" y="158" font-size="11.5" fill="#C25450">到头后反向，沿途继续服务到 30</text>
+  <text x="30" y="240" font-size="13" font-weight="700" fill="#E8A33D">C-SCAN</text>
+  <line x1="100" y1="240" x2="760" y2="240" stroke="#E2E7EE" stroke-width="2"/>
+  <g font-size="11" fill="#7A8699" text-anchor="middle">
+    <text x="100" y="258">0</text><text x="232" y="258">40</text><text x="364" y="258">80</text><text x="496" y="258">120</text><text x="628" y="258">160</text><text x="760" y="258">200</text>
+  </g>
+  <g fill="#C25450">
+    <circle cx="199" cy="240" r="4"/><circle cx="298" cy="240" r="4"/><circle cx="397" cy="240" r="4"/>
+    <circle cx="529" cy="240" r="4"/><circle cx="661" cy="240" r="4"/><circle cx="727" cy="240" r="4"/><circle cx="760" cy="240" r="4"/>
+  </g>
+  <path d="M430 204 L755 204" stroke="#E8A33D" stroke-width="2.5" marker-end="url(#f1)" fill="none"/>
+  <path d="M760 212 L100 212" stroke="#C25450" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#f2)"/>
+  <path d="M100 278 L403 278" stroke="#E8A33D" stroke-width="2.5" marker-end="url(#f1)" fill="none"/>
+  <text x="600" y="198" font-size="11.5" fill="#A96A17">单向服务到 200</text>
+  <text x="430" y="230" font-size="11" fill="#C25450">直接回到 0（返回途中不服务）</text>
+  <text x="250" y="298" font-size="11.5" fill="#A96A17">再从 0 单向服务到 90</text>
+  <text x="430" y="340" text-anchor="middle" font-size="12" fill="#7A8699">LOOK / C-LOOK：不必走到磁盘端点，到该方向上最后一个请求即换向 / 返回</text>
+</svg>
+<figcaption>SCAN 双向服务、C-SCAN 单向循环服务；后者使各磁道位置的等待时间更均匀</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>算法</th><th>选择策略</th><th>优点</th><th>缺点</th></tr></thead>
+<tbody>
+<tr><td><strong>FCFS</strong></td><td>按请求到达顺序</td><td>公平、简单</td><td>寻道距离可能很大，平均等待长</td></tr>
+<tr><td><strong>SSTF</strong></td><td>选距磁头最近的请求</td><td>平均寻道时间短</td><td>远处请求可能<strong>饥饿</strong></td></tr>
+<tr><td><strong>SCAN</strong></td><td>单向移动，到端点反向</td><td>兼顾距离与公平，无饥饿</td><td>刚访问过的磁道等待可能较长</td></tr>
+<tr><td><strong>C-SCAN</strong></td><td>单向服务，到头直接回起点</td><td>各位置等待更均匀</td><td>返回空程有额外移动</td></tr>
+<tr><td><strong>LOOK / C-LOOK</strong></td><td>只到最远请求即换向 / 返回</td><td>避免走到端点的无效移动</td><td>需维护请求队列边界</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">固态硬盘 SSD 与磨损均衡</h2>
+
+<figure>
+<svg viewBox="0 0 860 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FTL 逻辑地址到物理页映射与磨损均衡示意">
+  <defs>
+    <marker id="g1" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+    <marker id="g2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#3E8E5A"/></marker>
+  </defs>
+  <rect width="860" height="280" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">FTL 映射与磨损均衡：把写入分散到擦写次数最少的块</text>
+  <rect x="24" y="96" width="146" height="60" rx="9" fill="#1F5C99"/>
+  <text x="97" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">主机写入</text>
+  <text x="97" y="144" text-anchor="middle" font-size="11.5" fill="#CFE2F3">逻辑页 LBA = 100</text>
+  <path d="M172 126 L238 126" stroke="#1F5C99" stroke-width="2" marker-end="url(#g1)" fill="none"/>
+  <rect x="242" y="80" width="184" height="92" rx="9" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="334" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#16467A">FTL 映射表</text>
+  <text x="334" y="132" text-anchor="middle" font-size="11.5" fill="#4A5568">逻辑页 → 物理页</text>
+  <text x="334" y="154" text-anchor="middle" font-size="11.5" fill="#4A5568">地址转换 · 坏块管理</text>
+  <path d="M428 126 L482 126" stroke="#3E8E5A" stroke-width="2" marker-end="url(#g2)" fill="none"/>
+  <text x="455" y="118" text-anchor="middle" font-size="10.5" fill="#3E8E5A">择块写入</text>
+  <g font-size="10" text-anchor="middle" fill="#fff">
+    <rect x="486" y="66" width="104" height="120" rx="7" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="2"/>
+    <text x="538" y="86" fill="#2E6E43" font-size="11.5" font-weight="700">块 A · 擦写 1200</text>
+    <rect x="498" y="98" width="36" height="26" rx="3" fill="#7A8699"/><rect x="542" y="98" width="36" height="26" rx="3" fill="#7A8699"/>
+    <rect x="498" y="132" width="36" height="26" rx="3" fill="#3E8E5A"/><rect x="542" y="132" width="36" height="26" rx="3" fill="#7A8699"/>
+    <rect x="606" y="66" width="104" height="120" rx="7" fill="#fff" stroke="#E2E7EE"/>
+    <text x="658" y="86" fill="#4A5568" font-size="11.5" font-weight="700">块 B · 擦写 1210</text>
+    <rect x="618" y="98" width="36" height="26" rx="3" fill="#7A8699"/><rect x="662" y="98" width="36" height="26" rx="3" fill="#7A8699"/>
+    <rect x="618" y="132" width="36" height="26" rx="3" fill="#7A8699"/><rect x="662" y="132" width="36" height="26" rx="3" fill="#7A8699"/>
+    <rect x="726" y="66" width="104" height="120" rx="7" fill="#fff" stroke="#E2E7EE"/>
+    <text x="778" y="86" fill="#4A5568" font-size="11.5" font-weight="700">块 C · 擦写 1180</text>
+    <rect x="738" y="98" width="36" height="26" rx="3" fill="#7A8699"/><rect x="782" y="98" width="36" height="26" rx="3" fill="#7A8699"/>
+    <rect x="738" y="132" width="36" height="26" rx="3" fill="#7A8699"/><rect x="782" y="132" width="36" height="26" rx="3" fill="#7A8699"/>
+  </g>
+  <text x="538" y="206" text-anchor="middle" font-size="11" fill="#3E8E5A">选中擦写次数最少的块</text>
+  <text x="430" y="248" text-anchor="middle" font-size="12" fill="#7A8699">以页为单位读写、以块为单位擦除；写前须先擦块，产生写放大</text>
+  <text x="430" y="270" text-anchor="middle" font-size="12" fill="#7A8699">无机械部件：随机访问快、抗震、无寻道与旋转延迟</text>
+</svg>
+<figcaption>SSD 通过 FTL 映射与磨损均衡，使各闪存块的擦写次数趋于接近，延长寿命</figcaption>
+</figure>
+
+<div class="grid">
+  <div class="card"><h5>结构差异 <span class="tag">无机械</span></h5><p>SSD 由闪存芯片与控制器构成，没有磁头与盘片旋转，因此<strong>随机访问快、抗震、无寻道延迟</strong>，传统磁盘调度算法对它意义不大。</p></div>
+  <div class="card"><h5>擦写特性 <span class="tag r">写放大</span></h5><p>以<strong>页</strong>为单位读写、以<strong>块</strong>为单位擦除，且不能原地覆盖写；写入前需把整块有效页搬走再擦除，产生写放大。</p></div>
+</div>
+
+<div class="ok">
+  <span class="label">要点</span><br>
+  <strong>FTL</strong>（Flash Translation Layer）负责逻辑地址到物理页的映射、坏块管理与垃圾回收；<strong>磨损均衡</strong>（wear leveling）让各块擦写次数尽量接近，避免某些块过早失效。
+</div>
+
+<div class="trap">
+  <span class="label">易错点</span><br>
+  SSD 没有寻道时间与旋转延迟，所以 FCFS / SCAN 这类以"减少磁头移动"为目标的调度并不适用；不要认为 SSD 随机写一定快于随机读——受"先擦后写"限制，随机写通常明显慢于随机读。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27839" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》7.8 磁盘性能概述和磁盘调度</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27839" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27839</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/10_MassStorage.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 10 章 大容量存储</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/10_MassStorage.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/10_MassStorage.html</a><p class="ref-d">磁盘物理结构、FCFS/SSTF/SCAN/C-SCAN/LOOK 调度算法的计算过程，以及 RAID 与 SSD 的基本原理。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf" target="_blank" rel="noopener">OSTEP · 第 37 章 Hard Disk Drives</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf</a><p class="ref-d">从寻道、旋转、传输三段时间出发，推导磁盘访问时间，解释调度算法为什么能提升吞吐。</p></li><li class="ref-item"><a class="ref-t" href="https://os.aimersociety.com/disk-scheduling.html" target="_blank" rel="noopener">OS Algorithms · 磁盘调度模拟</a><a class="ref-u" href="https://os.aimersociety.com/disk-scheduling.html" target="_blank" rel="noopener">https://os.aimersociety.com/disk-scheduling.html</a><p class="ref-d">输入磁道请求序列，对比各算法的磁头移动轨迹与总移动距离，可直接核对计算过程。</p></li><li class="ref-item"><a class="ref-t" href="http://williamstallings.com/OS-Animation/Animations.html" target="_blank" rel="noopener">Stallings 操作系统教材配套动画</a><a class="ref-u" href="http://williamstallings.com/OS-Animation/Animations.html" target="_blank" rel="noopener">http://williamstallings.com/OS-Animation/Animations.html</a><p class="ref-d">含磁盘调度算法的动画演示，可看到磁头在柱面间的实际移动路径。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch5-3.js">
+<style>
+.dk-stage{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.dk-headbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dk-headbar .val{font-size:13px;color:var(--ink-soft)}
+.dk-headbar .val b{font-family:var(--mono);font-size:16px;color:var(--accent-deep)}
+.dk-body{padding:14px 16px;background:var(--paper)}
+.dk-block-title{font-size:12px;font-weight:700;color:var(--ink-faint);letter-spacing:.05em;margin:2px 0 10px}
+.dk-track{position:relative;height:136px;margin:32px 24px 14px}
+.dk-line{position:absolute;top:62px;left:0;right:0;height:6px;background:var(--line);border-radius:3px}
+.dk-move{position:absolute;top:61px;height:8px;background:#C25450;opacity:.55;border-radius:4px;display:none;transition:left .3s,width .3s}
+.dk-head{position:absolute;top:0;transform:translateX(-50%);text-align:center;z-index:5;transition:left .3s}
+.dh-tri{display:block;color:var(--accent-deep);font-size:19px;line-height:1}
+.dh-label{display:block;font-size:10px;color:var(--accent-deep);background:var(--accent-soft);border-radius:4px;padding:1px 5px;white-space:nowrap;margin-top:2px}
+.dk-mark{position:absolute;top:0;transform:translateX(-50%);width:0;height:0}
+.dm-dot{position:absolute;top:56px;left:-6px;width:12px;height:12px;border-radius:50%;background:#F6BD16;border:2px solid #fff;box-shadow:0 0 0 1px #F6BD16;transition:.2s}
+.dk-mark.done .dm-dot{background:#3E8E5A;box-shadow:0 0 0 1px #3E8E5A}
+.dk-mark.target .dm-dot{background:#C25450;box-shadow:0 0 0 2px #C25450;transform:scale(1.35)}
+.dm-label{position:absolute;top:26px;left:-17px;width:34px;text-align:center;font-family:var(--mono);font-size:10.5px;color:var(--ink-faint)}
+.dm-label.low{top:80px}
+.dk-axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);margin:0 24px 12px}
+.dk-seq{margin-bottom:12px}
+.dk-chip{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin:0 5px 6px 0;font-family:var(--mono);font-size:12px;color:var(--ink-soft);background:var(--bg);transition:.2s}
+.dk-chip.done{background:#ECF5EE;border-color:#9CCFB0;color:#3E8E5A}
+.dk-chip.target{background:#FDF3F2;border-color:#C25450;color:#C25450;font-weight:700}
+.dk-order{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:36px;font-size:12px;color:var(--ink-soft);line-height:1.9}
+.dk-order-item{display:inline-block;margin-right:12px;font-family:var(--mono)}
+.dk-order-empty{color:var(--ink-faint);font-style:italic}
+.dk-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.dk-metrics .met .mv{font-size:18px}
+.tag-best{font-size:10px;background:#ECF5EE;color:#3E8E5A;border-radius:4px;padding:1px 5px}
+.viz-table tr.cur td{background:var(--accent-soft);color:var(--accent-deep)}
+.dk-bars{margin-top:6px}
+.dk-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:11.5px;color:var(--ink-soft)}
+.dk-bar-name{width:56px;flex:0 0 56px;font-family:var(--mono);font-weight:700}
+.dk-bar-track{flex:1;background:var(--bg);border-radius:4px;height:10px;overflow:hidden}
+.dk-bar-fill{display:block;height:100%;background:#B9C6D4;transition:width .3s}
+.dk-bar-fill.on{background:var(--accent)}
+.dk-bar-val{width:34px;text-align:right;font-family:var(--mono);color:var(--ink-soft)}
+@media(max-width:760px){.dk-metrics{grid-template-columns:repeat(2,1fr)}.dk-track{margin-left:10px;margin-right:10px}}
+</style>
+<div class="panel viz-panel">
+  <h2 class="sec">磁盘调度算法 · 交互式动画演示</h2>
+  <p class="viz-intro">磁头在磁道上来回移动寻找请求，移动距离越短效率越高。给定同一组请求（98、183、37、122、14、124、65、67）与初始磁头位置 53、磁道范围 0~199，分别用 <strong>FCFS、SSTF、SCAN、C-SCAN、LOOK</strong> 逐步动画演示磁头移动和服务次序，实时累计移动磁道数，最后精确比较各算法的总移动距离。</p>
+
+  <div class="viz-toolbar">
+    <div class="algo-tabs" role="tablist">
+      <button type="button" class="algo-tab on" data-algo="fcfs">FCFS 先来先服务</button>
+      <button type="button" class="algo-tab" data-algo="sstf">SSTF 最短寻找时间</button>
+      <button type="button" class="algo-tab" data-algo="scan">SCAN 电梯</button>
+      <button type="button" class="algo-tab" data-algo="cscan">C-SCAN 单向循环</button>
+      <button type="button" class="algo-tab" data-algo="look">LOOK 提前回头</button>
+    </div>
+  </div>
+
+  <div class="dk-stage">
+    <div class="dk-headbar">
+      <span class="policy-name" id="dkPolicy">FCFS 先来先服务</span>
+      <span class="val">当前磁道 <b id="dkHeadVal">53</b>　移动方向 <b id="dkDirVal">—</b></span>
+    </div>
+    <div class="dk-body">
+      <div class="dk-block-title">① 磁头在磁道上的移动（红条=本次移动轨迹，绿点=已服务，黄点=待服务，红点=当前目标）</div>
+      <div class="dk-track">
+        <div class="dk-line"></div>
+        <div class="dk-move" id="dkMove"></div>
+        <div class="dk-head" id="dkHead"><span class="dh-tri">▼</span><span class="dh-label">磁头</span></div>
+        <div id="dkMarkers"></div>
+      </div>
+      <div class="dk-axis"><span>0</span><span>磁道号（0 ~ 199）</span><span>199</span></div>
+
+      <div class="dk-block-title">② 请求序列（共 8 个，SCAN / C-SCAN 会走到端点或回绕）</div>
+      <div class="dk-seq" id="dkSeq"></div>
+
+      <div class="dk-block-title">③ 已服务次序</div>
+      <div class="dk-order" id="dkOrder"></div>
+
+      <div class="dk-metrics">
+        <div class="met"><div class="mv" id="metStepMove">0</div><div class="ml">本次移动磁道</div></div>
+        <div class="met"><div class="mv" id="metTotalMove">0</div><div class="ml">累计移动磁道</div></div>
+        <div class="met"><div class="mv" id="metServed">0 / 8</div><div class="ml">已服务请求</div></div>
+        <div class="met"><div class="mv" id="metDir">—</div><div class="ml">移动方向</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="viz-controls">
+    <span class="step-info">步骤 <b id="stepCur">1</b> / <b id="stepTotal">1</b></span>
+    <button type="button" class="ctrl-btn" id="btnReset" title="重置">⟲</button>
+    <button type="button" class="ctrl-btn" id="btnPrev" title="上一步">◀</button>
+    <button type="button" class="ctrl-btn play" id="btnPlay" title="播放/暂停">▶</button>
+    <button type="button" class="ctrl-btn" id="btnNext" title="下一步">▶|</button>
+    <div class="speed-ctrl">
+      <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+      <button type="button" class="speed-btn on" data-speed="1">1×</button>
+      <button type="button" class="speed-btn" data-speed="2">2×</button>
+    </div>
+    <span class="time-info">本次 <b id="timeCur">0</b> / 累计 <b id="timeTotal">0</b></span>
+  </div>
+
+  <div class="viz-stats">
+    <div class="stats-title">本步状态说明</div>
+    <div class="step-desc" id="stepDesc">点击播放或下一步开始演示。</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>调度算法</th><th>服务次序</th><th>总移动磁道数</th><th>特点</th></tr></thead>
+        <tbody id="dkCmpBody"></tbody>
+      </table>
+    </div>
+    <div class="dk-bars" id="dkBars"></div>
+  </div>
+
+  <div class="compare-area">
+    <div class="stats-title">算法要点</div>
+    <div class="compare-note">
+      <div class="cn"><b>FCFS：</b>按请求到达顺序服务，公平简单；但相邻请求可能相隔很远，本例总移动 640，效率最差。</div>
+      <div class="cn"><b>SSTF：</b>每次选离磁头最近的请求，局部最优，本例仅移动 236；但远处请求可能长期得不到服务（饥饿）。</div>
+      <div class="cn"><b>SCAN：</b>像电梯一样来回扫描，走到端点再反向；兼顾公平与效率，本例 331。</div>
+      <div class="cn"><b>C-SCAN：</b>只在一个方向服务，到端点后直接回绕到另一端，各位置响应时间更均匀，本例 382。</div>
+      <div class="cn"><b>LOOK：</b>在当前方向最后一个请求处立即回头，无需走到端点，本例 299，比 SCAN 更省。</div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 32 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：访存过程</span>
+</div>
+<div class="exam-stem"><p>下列因素中，影响请求分页系统有效（平均）访存时间的是（ ）。</p>
+<p>Ⅰ. 缺页率</p>
+<p>Ⅱ. 磁盘读写时间</p>
+<p>Ⅲ. 内存访问时间</p>
+<p>Ⅳ. 执行缺页处理程序的 CPU 时间</p>
+<p>A. 仅Ⅱ、Ⅲ</p>
+<p>B. 仅Ⅰ、Ⅳ</p>
+<p>C. 仅Ⅰ、Ⅲ、Ⅳ</p>
+<p>D. Ⅰ、Ⅱ、Ⅲ和Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>I 影响缺页中断的频率，缺页率越高，平均访存时间越长；Ⅱ 和 Ⅳ 影响缺页中断的处理时 间，中断处理时间越长，平均访存时间越长；皿影响访问页表和访问目标物理地址的时间， 故Ⅰ、Ⅱ、Ⅲ 和Ⅳ 均正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件物理结构</span>
+</div>
+<div class="exam-stem"><p>下列选项中，支持文件长度可变、随机访问的磁盘存储空间分配方式是（ ）。</p>
+<p>A. 索引分配</p>
+<p>B. 链接分配</p>
+<p>C. 连续分配</p>
+<p>D. 动态分区分配</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>索引分配 支持变长的文件，同时可以随机访问文件的指定数据块，选项 A 正确。链接分配 不支持随机访问，需要依靠指针依次访问，选项 B 错误。连续分配的文件长度固定，不支持 可变文件长度（连续分配的文件长度虽然也可变，但是需大量移动数据，代价较大，相比之 下不太合适），选项 C 错误。动态分区分配是内存管理方式，不是磁盘空间的管理方式，选 项 D 错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 44 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：机械硬盘、CHS地址、IO软件层次</span>
+</div>
+<div class="exam-stem"><p>某计算机系统中的磁盘有 300 个柱面，每个柱面有 10 个磁道，每个磁道有 200 个扇区，扇区大小为 512B。文件系统的每个簇包含 2 个扇区。请回答下列问题：</p>
+<p>(1) 磁盘的容量是多少？</p>
+<p>(2) 假设磁头在 85 号柱面上，此时有 4 个磁盘访问请求，簇号分别为 100260、60005、101660 和 110560。若采用最短寻道时间优先 (SSTF) 调度算法，则系统访问簇的先后次序是什么？</p>
+<p>(3) 第 100530 簇在磁盘上的物理地址是什么？将簇号转换成磁盘物理地址的过程是由 I/O 系统的什么程序完成的？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）磁盘容量 = 磁盘的柱面数每个柱面的磁道数每个磁道的扇区数每个扇区的大小 =</p>
+<p>(300×10×200×512/1024)KB=3×10^5KB</p>
+<p>。</p>
+<p>2）磁头在 85 号柱面上，对 SSTF 算法而言，总是访问当前柱面距离最近的地址。注意每 个簇包含 2 个扇区，通过计算得到，85 号柱面对应的簇号为 85000～85999。通过比较得 出，系统最先访问离 85000～85999 最近的 100260，随后访问离 100260 最近的 101660， 然后访问 110560，最后访问 60005。顺序为 100260、101660、110560、60005。</p>
+<p>3）参考 CHS 地址，第 100530 簇在磁盘上的物理地址由其所在的柱面号、磁道号、扇区号构成。</p>
+<p>柱面号= ⌊簇号/每个柱面的簇数⌋ = ⌊100530/(10×200/2)⌋ = 100。</p>
+<p>磁道号 = ⌊(簇号%每个柱面的簇数)/每个磁道的簇数⌋ = ⌊530/(200/2)⌋ = 5。</p>
+<p>扇区号 = 扇区地址%每个磁道的扇区数 = (530×2) % 200 = 60。</p>
+<p>将簇号转换成磁盘物理地址的过程由磁盘驱动程序完成。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：外存空间管理</span>
+</div>
+<div class="exam-stem"><p>下列选项中，可用于文件系统管理空闲磁盘块的数据结构是（ ）。</p>
+<p>Ⅰ. 位图</p>
+<p>Ⅱ. 索引结点</p>
+<p>Ⅲ. 空闲磁盘块链</p>
+<p>Ⅳ. 文件分配表 (FAT)</p>
+<p>A. 仅Ⅰ、Ⅱ</p>
+<p>B. 仅Ⅰ、Ⅲ、Ⅳ</p>
+<p>C. 仅Ⅰ、Ⅲ</p>
+<p>D. 仅Ⅱ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>传统的文件系统 管理空间磁盘的方法 包括空闲表法、空闲链表法、位示图和成组链接法，Ⅰ、Ⅲ 正确。文件分配表（FAT）的表项与物理磁盘块一一对应，并且可以用一个特殊的数字 -1 表示文件的最后一块，用 -2 表示这个磁盘块是空闲的（当然，规定用 -3、-4 来表示也是可行的）。因此文件分配表（FAT）不仅记录了文件中各个块的先后链接关系，同时还标记了空闲的磁盘块，操作系统可以通过 FAT 对文件存储空间进行管理，Ⅳ正确。索引结点是操作系统为了实现文件名与文件信息分开而设计的数据结构，存储了文件描述信息，索引结点属于文件目录管理部分的内容，Ⅱ错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：缓冲区</span>
+</div>
+<div class="exam-stem"><p>下列优化方法中，可以提高文件访问速度的是（ ）。</p>
+<p>Ⅰ. 提前读</p>
+<p>Ⅱ. 为文件分配连续的簇</p>
+<p>Ⅲ. 延迟写</p>
+<p>Ⅳ. 采用磁盘高速缓存</p>
+<p>A. 仅Ⅰ、Ⅱ</p>
+<p>B. 仅Ⅱ、Ⅲ</p>
+<p>C. 仅Ⅰ、Ⅲ、Ⅳ</p>
+<p>D. Ⅰ、Ⅱ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>II 和 IV 显然均能提高文件访问速度。对于 I，提前读是指在读当前盘块时，将下一个可能要访问的盘块数据读入缓冲区，以便需要时直接从缓冲区中读取，提高了文件的访问速度。对于 III，延迟写是先将写数据写入缓冲区，并置上“延迟写”标志，以备不久之后访问，当缓冲区需要再次被分配出去时才将缓冲区数据写入磁盘，减少了访问磁盘的次数，提高了文件的访问速度，III 也正确，答案选 D。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：磁盘调度算法</span>
+</div>
+<div class="exam-stem"><p>系统总是访问磁盘的某个磁道而不响应对其他磁道的访问请求，这种现象称为磁臂黏着。下列磁盘调度算法中，不会导致磁臂粘着的是（ ）。</p>
+<p>A. 先来先服务 (FCFS)</p>
+<p>B. 最短寻道时间优先 (SSTF)</p>
+<p>C. 扫描算法 (SCAN)</p>
+<p>D. 循环扫描算法 (CSCAN)</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>参考 机械硬盘调度算法，当系统总是持续出现某个磁道的访问请求时，均持续满足最短寻道时间优先、扫描算法和循环扫描算法的访问条件，会一直服务该访问请求。因此，先来先服务按照请求次序进行调度，比较公平，故选 A。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程状态</span>
+</div>
+<div class="exam-stem"><p>下列选项中，可能导致当前进程 P 阻塞的事件是（  ）。</p>
+<p>Ⅰ.进程 P 申请临界资源</p>
+<p>Ⅱ.进程 P 从磁盘读数据</p>
+<p>Ⅲ.系统将 CPU 分配给高优先级的进程</p>
+<p>A. 仅Ⅰ</p>
+<p>B. 仅Ⅱ</p>
+<p>C. 仅Ⅰ、Ⅱ</p>
+<p>D. Ⅰ、Ⅱ、Ⅲ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察 进程的状态转化，进程等待某资源为可用（不包括处理机）或等待输入／输出完成均会进入阻塞状态，故 I、II 正确；III 中情况发生时，进程进入就绪状态，故 III 错误，答案选 C。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：DMA</span>
+</div>
+<div class="exam-stem"><p>系统将数据从磁盘读到内存的过程包括以下操作：</p>
+<p>① DMA 控制器发出中断请求</p>
+<p>② 初始化 DMA 控制器并启动磁盘</p>
+<p>③ 从磁盘传输一块数据到内存缓冲区</p>
+<p>④ 执行“DMA 结束”中断服务程序</p>
+<p>正确的执行顺序是（ ）。</p>
+<p>A. ③→①→②→④</p>
+<p>B. ②→③→①→④</p>
+<p>C. ②→①→③→④</p>
+<p>D. ①→②→④→③</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在开始 DMA 传输时，主机向内存写入 DMA 命令块，向 DMA 控制器写入该命令块的地址，启动 I/O 设备。然后，CPU 继续其他工作，DMA 控制器则继续下去直接操作内存总线，将地址放到总线上开始传输。当整个传输完成后，DMA 控制器中断 CPU。因此执行顺序是 ②→③→①→④ 选 B。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：磁盘格式化</span>
+</div>
+<div class="exam-stem"><p>下列选项中，磁盘逻辑格式化程序所做的工作是（ ）。</p>
+<p>Ⅰ. 对磁盘进行分区</p>
+<p>Ⅱ. 建立文件系统的根目录</p>
+<p>Ⅲ. 确定磁盘扇区校验码所占位数</p>
+<p>Ⅳ. 对保存空闲磁盘块信息的数据结构进行初始化</p>
+<p>A. 仅Ⅱ</p>
+<p>B. 仅Ⅱ、Ⅳ</p>
+<p>C. 仅Ⅲ、Ⅳ</p>
+<p>D. 仅Ⅰ、Ⅱ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>一个新的磁盘是一个空白盘，必须分成扇区以便磁盘控制器能读和写，这个过程称为 物理格式化。低级格式化为磁盘的每个扇区采用特别的数据结构，包括校验码，III 错误。为了使用磁盘存储文件，操作系统还需要将其数据结构记录在磁盘上。这分为两步。第一步是将磁盘分为由一个或多个柱面组成的分区，每个分区可以作为一个独立的磁盘，I 错误。在分区之后，第二步是 逻辑格式化（创建文件系统）。在这一步，操作系统将初始的文件系统数据结构存储到磁盘上。这些数据结构包括空闲和已分配的空间和一个初始 为空的目录，II、IV 正确。所以选 B。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：外存空间管理</span>
+</div>
+<div class="exam-stem"><p>某文件系统的簇和磁盘扇区大小分别为 1KB 和 512B。若一个文件的大小为 1026B，则系统分配给该文件的磁盘空间大小是（ ）。</p>
+<p>A. 1026B</p>
+<p>B. 1536B</p>
+<p>C. 1538B</p>
+<p>D. 2048B</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在文件系统中，磁盘空间 以簇为单位 分配，每个簇的大小为 1KB（1024B）。而磁盘扇区大小为 512B，但分配时只考虑簇的整数倍。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 47 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：目录、外存空间管理</span>
+</div>
+<div class="exam-stem"><p>某磁盘文件系统使用链接分配方式组织文件，簇大小为 4KB。目录文件的每个目录项包括文件名和文件的第一个簇号，其他簇号存放在文件分配表 FAT 中。</p>
+<p>(1) 假定目录树如下图所示，各文件占用的簇号及顺序如下表所示，其中 dir、dir1 是目录，file1、file2 是用户文件。请给出所有目录文件的内容。</p>
+<p>[图表] dir dir1 file1 file2 文件名 簇号 dir 1 dir1 48 file1 100、106、108 file2 200、201、202</p>
+<p>(2) 若 FAT 的每个表项仅存放簇号，占 2 个字节，则 FAT 的最大长度为多少字节？该文件系统支持的文件长度最大是多少？</p>
+<p>(3) 系统通过目录文件和 FAT 实现对文件的按名存取，说明 file1 的 106、108 两个簇号分别存放在 FAT 的哪个表项中。</p>
+<p>(4) 假设仅 FAT 和 dir 目录文件已读入内存，若需将文件 dir/dir1/file1 的第 5000 个字节读入内存，则要访问哪几个簇？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）两个目录文件 dir 和 dirl 的内容如下表所示。（3 分）</p>
+<p>[图表] dir1 48 文件名 簇号 dir 目录文件 file1 100 文件名 簇号 dir1 目录文件 file2 200</p>
+<p>【评分说明】每个目录项的内容正确给 1 分，共 3 分。</p>
+<p>2）由于 FAT 的簇号为 2 个字节，即 16 比特，因此在 FAT 表中最多允许 2¹⁶（65536）个表项，一个 FAT 文件最多包含 2¹⁶（65536）个簇。FAT 的最大长度为 2¹⁶×2B=128KB。（1 分）文件的最大长度是 2¹⁶×4KB=256MB。（1 分）</p>
+<p>【评分说明】若考生考虑到文件结束标志、坏块标志等，且答案正确，同样给分。</p>
+<p>3）在 FAT 的每个表项中存放下一个簇号。file1 的簇号 106 存放在 FAT 的 100 号表项中，（1 分）簇号 108 存放在 FAT 的 106 号表项中。（1 分）</p>
+<p>4）先在 dir 目录文件里找到 dir1 的簇号，然后读取 48 号簇，得到 dir1 目录文件，接着找到 file1 的第一个簇号，据此在 FAT 里查找 file1 的第 5000 个字节所在的簇号，最后访问磁盘中的该簇。因此，需要访问目录文件 dir1 所在的 48 号簇，（1 分）及文件 file1 的 106 号簇。（1 分）</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：磁盘调度算法</span>
+</div>
+<div class="exam-stem"><p>某硬盘有 200 个磁道（最外侧磁道号为 0），磁道访问请求序列为：130，42，180，15，199，当前磁头位于第 58 号磁道并从外侧向内侧移动。按照 SCAN 调度方法处理完上述请求后，磁头移过的磁道数是（ ）。</p>
+<p>A. 208</p>
+<p>B. 287</p>
+<p>C. 325</p>
+<p>D. 382</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>SCAN 算法就是电梯调度算法。顾名思义，如果开始时磁头向外移动就一直要到最外侧，然后再返回向内侧移动，就像电梯若往下则一直要下到最底层需求才会再上升一样。当期磁头位于 58 号并从外侧向内侧移动，先依次访问 130 和 199, 然后再返回向外侧移动，依次访问 42 和 15, 故磁头移过的磁道数是：(199-58)+(199-15) = 325。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：位图法</span>
+</div>
+<div class="exam-stem"><p>文件系统用 位图法 表示磁盘空间的分配情况，位图存于磁盘的 32～127 号块中，每个盘块占 1024 个字节，盘块和块内字节均从 0 开始编号。假设要释放的盘块号为 409612，则位图中要修改的位所在的盘块号和块内字节序号分别是（ ）。</p>
+<p>A. 81、1</p>
+<p>B. 81、2</p>
+<p>C. 82、1</p>
+<p>D. 82、2</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>盘块号＝起始块号 + ⌊盘块号/(1024x8)」= 32 + ⌊409612/(1024x8)」= 32 + 50 = 82，这里问的是块内字节号而不是位号，因此还需要除以 8（1 字节=8 位），块内字节号= ⌊（盘块号%(1024x8))/8」= 1。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件物理结构</span>
+</div>
+<div class="exam-stem"><p>在文件的索引节点中存放直接索引指针 10 个，一级和二级索引指针各 1 个。磁盘块大小为 1KB，每个索引指针占 4 个字节。若某文件的索引节点已在内存中，则把该文件偏移量（按字节编址）为 1234 和 307400 处所在的磁盘块读入内存，需访问的磁盘块个数分别是（ ）。</p>
+<p>A. 1、2</p>
+<p>B. 1、3</p>
+<p>C. 2、3</p>
+<p>D. 2、4</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察 混合索引：</p>
+<p>其中 10 个直接索引指针指向的数据块大小为 10×1KB = 10KB。</p>
+<p>每个索引指针占 4B，则每个磁盘块可存放 1KB/4B = 256 个索引指针，一级索引指针指向的数据块大小为 256×1KB = 256KB，二级索引指针指向的数据块大小为 256×256×1KB = 216KB = 64MB。</p>
+<p>按字节编址，偏移量为 1234 时，因 1234B &lt; 10KB，则由直接索引指针可得到其所在的磁盘块地址。文件的索引结点已在内存中，则地址可直接得到，故仅需 1 次访盘即可。</p>
+<p>偏移量为 307400 时，因 10KB+256KB &lt; 307400B &lt; 64MB，可知该偏移量的内容在二级索引指针所指向的某个磁盘块中，索引结点已在内存中，故先访盘 2 次得到文件所在的磁盘块地址，再访盘 1 次即可读出内容，故共需 3 次访盘。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：缓冲区</span>
+</div>
+<div class="exam-stem"><p>在系统内存中设置磁盘缓冲区的主要目的是（ ）。</p>
+<p>A. 减少磁盘 I/O 次数</p>
+<p>B. 减少平均寻道时间</p>
+<p>C. 提高磁盘数据可靠性</p>
+<p>D. 实现设备无关性</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>磁盘和内存的速度差异，决定了可以将内存经常访问的文件调入磁盘缓冲区，从高速缓存中复制的访问比磁盘 I/O 的机械操作要快很多。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：文件物理结构</span>
+</div>
+<div class="exam-stem"><p>文件 F 由 200 条记录组成，记录从 1 开始编号。用户打开文件后，欲将内存中的一条记录插入文件 F 中，作为其第 30 条记录。请回答下列问题，并说明理由。</p>
+<p>(1) 若文件系统采用连续分配方式，每个磁盘块存放一条记录，文件 F 存储区域前后均有足够的空闲磁盘空间，则完成上述插入操作最少需要访问多少次磁盘块？F 的文件控制块内容会发生哪些改变？</p>
+<p>(2) 若文件系统采用链接分配方式，每个磁盘块存放一条记录和一个链接指针，则完成上述插入操作需要访问多少次磁盘块？若每个存储块大小为 1KB，其中 4B 存放链接指针，则该文件系统支持的文件最大长度是多少？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）系统采用顺序分配方式时，插入记录需要移动其他的记录块，整个文件共有 200 条记录，要插入新记录作为第 30 条，而存储区前后均有足够的磁盘空间，且要求最少的访问存储块数，则要把文件前 29 条记录前移，若算访盘次数移动一条记录读出和存回磁盘各是一次访盘，29 条记录共访盘 58 次，存回第 30 条记录访盘 1 次，共访盘 59 次。（1 分）</p>
+<p>F 的文件控制区的起始块号和文件长度的内容会因此改变。（1 分）</p>
+<p>2）文件系统采用链接分配方式时，插入记录并不用移动其他记录，只需找到相应的记录，修改指针即可。插入的记录为其第 30 条记录，那么 需要找到文件系统的第 29 块，一共需要访盘 29 次，然后把第 29 块的下块地址部分赋给新块，把新块存回内存会访盘 1 次，然后修改内存中第 29 块的下块地址字段，再存回磁盘（1 分），一共访盘 31 次。（1 分）</p>
+<p>4 字节共 32 位，可以寻址 232=4G 块存储块，每块的大小为 1KB，即 1024B，其中下块地址部分占 4B，数据部分占 1020B，那么该系统的文件最大长度是 4G×1020B=4080GB。（2 分）</p>
+<p>【评分说明】</p>
+<p>①第 1 小题的第 2 小问，若答案中不包含文件的起始地址和文件大小，则不给分。</p>
+<p>②若按 1024×232B=4096GB 计算最大长度，给 1 分。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程间通信</span>
+</div>
+<div class="exam-stem"><p>下列关于管道（Pipe）通信的叙述中，正确的是（  ）。</p>
+<p>A. 一个管道可实现双向数据传输</p>
+<p>B. 管道的容量仅受磁盘容量大小限制</p>
+<p>C. 进程对管道进行读操作和写操作都可能被阻塞</p>
+<p>D. 一个管道只能有一个读进程或一个写进程对其操作</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>管道 实际上是一种固定大小的缓冲区，管道对于管道两端的进程而言，就是一个文件，但它不是普通的文件，它不属于某种文件系统，而是自立门户，单独构成一种文件系统，并且只存在于内存中。它是一种 半双工 的进程通信机制：同一时刻只能有一个方向的数据流动，因此一个管道 不能 实现双向数据传输，要实现父子进程双向通信必须建立两个管道，选项 A 错误。管道的容量通常为内存中的一页，受内存大小限制而不是磁盘容量限制，选项 B 错误。当管道满时写进程会被阻塞，当管道空时读进程会被阻塞，读、写都可能阻塞，选项 C 正确。一个管道允许多个进程对其进行读或写（只需互斥访问），并不限定只能有一个读进程或一个写进程，选项 D 错误。因此选 C。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：外存空间管理、位图法</span>
+</div>
+<div class="exam-stem"><p>现有一个容量为 10GB 的磁盘分区，磁盘空间以簇 (Cluster) 为单位进行分配，簇的大小为 4KB，若采用位图法管理该分区的空闲空间，即用一位 (bit) 标识一个簇是否被分配，则存放该位图所需簇的个数为（ ）。</p>
+<p>A. 80</p>
+<p>B. 320</p>
+<p>C. 80K</p>
+<p>D. 320K</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>簇 的总数为 10GB/4KB = 2.5M, 用一位标识一簇是否被分配，则整个磁盘共需要 2.5M 位，即需要 2.5M/8 =320KB, 因此共需要 320KB/4KB = 80 个簇，选 A。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：进程状态</span>
+</div>
+<div class="exam-stem"><p>一个进程的读磁盘操作完成后，操作系统针对该进程必做的是（  ）。</p>
+<p>A. 修改进程状态为就绪态</p>
+<p>B. 降低进程优先级</p>
+<p>C. 给进程分配用户内存空间</p>
+<p>D. 增加进程时间片大小</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察 状态种类，进程申请读磁盘操作的时候，因为要等待 I/O 操作完成，会把自身阻塞，此时进程就变为了阻塞状态，当 I/O 操作完成后，进程得到了想要的资源，就会从阻塞态转换到就绪态（这是操作系统的行为）。而降低进程优先级、分配用户内存空间和增加进程的时间片大小都不一定会发生，选 A。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 25 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：CHS地址、IO软件层次</span>
+</div>
+<div class="exam-stem"><p>用户程序发出磁盘 I/O 请求后，系统的处理流程是：用户程序→系统调用处理程序→设备驱动程序→中断处理程序。其中，计算数据所在磁盘的柱面号、磁头号、扇区号的程序是（ ）。</p>
+<p>A. 用户程序</p>
+<p>B. 系统调用处理程序</p>
+<p>C. 设备驱动程序</p>
+<p>D. 中断处理程序</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>计算磁盘号、磁头号和扇区号的工作是由 设备驱动程序 完成的。题中的功能因设备硬件的不同而不同，因此应由厂家提供的设备驱动程序实现。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：文件系统-索引结构、FCB、最大文件长度</span>
+</div>
+<div class="exam-stem"><p>某文件系统空间的最大容量为 4TB（1TB= 2^40 B）（补全），以磁盘块为基本分配单位。磁盘块大小为 1KB。文件控制块 (FCB) 包含一个 512B 的索引表区。请回答下列问题。</p>
+<p>(1) 假设索引表区仅采用直接索引结构，索引表区存放文件占用的磁盘块号，索引表项中块号最少占多少字节？可支持的单个文件最大长度是多少字节？</p>
+<p>(2) 假设索引表区采用如下结构：第 0～7 字节采用 &lt;起始块号，块数&gt; 格式表示文件创建时预分配的连续存储空间，其中起始块号占 6B，块数占 2B；剩余 504 字节采用直接索引结构，一个索引项占 6B，那么可支持的单个文件最大长度是多少字节？为了使单个文件的长度达到最大，请指出起始块号和块数分别所占字节数的合理值并说明理由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 4TB / 1KB = 2^40 / 2^10 = 2^30 块，块号需 30 位，最少占 4 字节（⌈30/8⌉=4）。索引表区 512B，可容纳 512/4 = 128 个直接索引项，故单个文件最大长度 = 128 × 1KB = 128KB。</p>
+<p>(2) 起始块号占 6B、块数占 2B 时：连续存储空间最多可表示 2^16 - 1 = 65535 块；剩余 504B 采用直接索引，一个索引项 6B，共 504/6 = 84 项，可索引 84 块。故单个文件最大长度 = (65535 + 84) × 1KB = 64MB + 84KB（即 65619KB）。</p>
+<p>为使单个文件长度达到最大，应让连续区的块数字段表示的空间尽可能接近系统最大容量 4TB。合理值为起始块号占 4B、块数占 4B：起始块号 4B 可寻址 2^32 个磁盘块，即覆盖整个 4TB 文件系统空间；块数 4B 也可表示最多 2^32 个磁盘块（4TB），从而使文件长度达到上限。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：磁盘 I/O 性能-改善措施</span>
+</div>
+<div class="exam-stem"><p>下列选项中，不能改善磁盘设备 I/O 性能的是（）。</p>
+<p>A. 重排 I/O 请求次序</p>
+<p>B. 在一个磁盘上设置多个分区</p>
+<p>C. 预读和滞后写</p>
+<p>D. 优化文件物理块的分布</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>对于 A，重排 I/O 请求次序也就是进行 I/O 调度，从而使进程之间公平地共享磁盘访问，减少 I/O 完成所需要的平均等待时间。对于 C，缓冲区结合预读和滞后写技术对于具有重复性及阵发性的 I/O 进程改善磁盘 I/O 性能很有帮助。对于 D，优化文件物理块的分布可以减少寻找时间与延迟时间，从而提高磁盘性能。在一个磁盘上设置多个分区与改善设备 I/O 性能并无多大联系，相反还会带来处理的复杂和降低利用率。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：系统调用-read 系统调用流程</span>
+</div>
+<div class="exam-stem"><p>若一个用户进程通过 read 系统调用读取一个磁盘文件中的数据，则下列关于此过程的叙述中，正确的是（）。</p>
+<p>Ⅰ. 若该文件的数据不在内存中，则该进程进入睡眠等待状态</p>
+<p>Ⅱ. 请求 read 系统调用会导致 CPU 从用户态切换到核心态</p>
+<p>Ⅲ. read 系统调用的参数应包含文件的名称</p>
+<p>A. 仅Ⅰ、Ⅱ</p>
+<p>B. 仅Ⅰ、Ⅲ</p>
+<p>C. 仅Ⅱ、Ⅲ</p>
+<p>D. Ⅰ、Ⅱ和Ⅲ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>对于 I，当所读文件的数据不在内存时，产生中断（缺页中断），原进程进入阻塞状态，直到所需数据从外存调入内存后，才将该进程唤醒。对于 II，read 系统调用通过陷入将 CPU 从用户态切换到核心态，从而获取操作系统提供的服务。对于Ⅲ，要读一个文件首先要用 open 系统调用打开该文件。open 中的参数包含文件的路径名与文件名，而 read 只需要使用 open 返回的文件描述符，并不使用文件名作为参数。read 要求用户提供三个输入参数：①文件描述符 fd；②buf 缓冲区首址；③传送的字节数 n。read 的功能是试图从 fd 所指示的文件中读入 n 个字节的数据，并将它们送至由指针 buf 所指示的缓冲区中。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：文件系统-物理结构（连续/链式/索引）、FCB 存储方式</span>
+</div>
+<div class="exam-stem"><p>某文件系统为一级目录结构，文件的数据一次性写入磁盘，已写入的文件不可修改，但可多次创建新文件。请回答如下问题∶</p>
+<p>(1) 在连续、链式、索引三种（补全）文件的数据块组织方式中。哪种更合适？要求说明理由。为定位文件数据块，需要在 FCB 中设计哪些相关描述字段？</p>
+<p>(2) 为快速找到文件，对于 FCB，是集中存储好，还是与对应的文件数据块连续存储好？要求说明理由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 连续结构更合适。因为文件一次性写入、不可修改，不存在插入问题，连续结构可满足一次性写入磁盘，且减少了其他不必要的空间开销，顺序查找读取速度最快、支持随机访问。FCB 中需设计文件数据块的起始块号和文件长度（块数）等字段。</p>
+<p>(2) FCB 集中存储好。目录存放在磁盘上，检索目录需访问磁盘，速度较慢；集中存储将文件控制块集中存放，可减少目录所占磁盘块数，从而减少检索目录时的磁盘 I/O 次数和磁头移动次数，加快文件检索速度。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：I/O 管理-单缓冲与双缓冲</span>
+</div>
+<div class="exam-stem"><p>某文件占 10 个磁盘块，现要把该文件磁盘块逐个读入主存缓冲区，并送用户区进行分析，假设一个缓冲区与一个磁盘块大小相同，把一个磁盘块读入缓冲区的时间为 100μs，将缓冲区的数据传送到用户区的时间是 50μs，CPU 对一块数据进行分析的时间为 50μs。在单缓冲区和双缓冲区结构下，读入并分析完该文件的时间分别是（）。</p>
+<p>A. 1500μs、1000μs</p>
+<p>B. 1550μs、1100μs</p>
+<p>C. 1550μs、1550μs</p>
+<p>D. 2000μs、2000μs</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在单缓冲区中，当上一个磁盘块从缓冲区读入用户区完成时，下一磁盘块才能开始读入，也就是当最后一块磁盘块读入用户区完毕时所用时间为 150×10=1500μs，加上处理最后一个磁盘块的时间 50μs，得 1550μs。在双缓冲中，不存在等待磁盘块从缓冲区读入用户区的问题，10 个磁盘块可以连续从外存读入主存缓冲区，加上将最后一个磁盘块从缓冲区送到用户区的传输时间 50μs 以及处理时间 50μs，也就是 100×10+50+50=1100μs。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：内存管理-抖动（thrashing）</span>
+</div>
+<div class="exam-stem"><p>当系统发生抖动 (thrashing) 时，可以采取的有效措施是（）。</p>
+<p>I. 撤销部分进程</p>
+<p>II. 增加磁盘交换区的容量</p>
+<p>III. 提高用户进程的优先级</p>
+<p>A. 仅 I</p>
+<p>B. 仅 II</p>
+<p>C. 仅 III</p>
+<p>D. 仅 I、II</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在具有对换功能的操作系统中，通常把外存分为文件区和对换区。前者用于存放文件，后者用于存放从内存换出的进程。抖动现象是指刚刚被换出的页很快又要被访问，为此又要换出其他页，而该页又很快被访问，如此频繁地置换页面，以致大部分时间都花在页面置换上，引起系统性能下降。撤销部分进程可以减少所要用到的页面数，防止抖动。对换区大小和进程优先级都与抖动无关。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：内存管理-缺页处理</span>
+</div>
+<div class="exam-stem"><p>在缺页处理过程中，操作系统执行的操作可能是（）。</p>
+<p>I、修改页表</p>
+<p>II、磁盘 I/O</p>
+<p>III、分配页框</p>
+<p>A. 仅 I、II</p>
+<p>B. 仅 II</p>
+<p>C. 仅 III</p>
+<p>D. I、II 和 III</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>缺页中断产生后，需要在内存中找到空闲页框并分配给需要访问的页（可能涉及页面置换），之后缺页中断处理程序调用设备驱动程序做磁盘 I/O，将位于外存上的页面调入内存，调入后需要修改页表，将页表中代表该页是否在内存的标志位（或有效位）置为 1，并将物理页框号填入相应位置，若必要还需修改其他相关表项等。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：I/O 软件层次-磁盘 I/O 处理流程</span>
+</div>
+<div class="exam-stem"><p>用户程序发出磁盘 I/O 请求后，系统的正确处理流程是（）。</p>
+<p>A. 用户程序→系统调用处理程序→中断处理程序→设备驱动程序</p>
+<p>B. 用户程序→系统调用处理程序→设备驱动程序→中断处理程序</p>
+<p>C. 用户程序→设备驱动程序→系统调用处理程序→中断处理程序</p>
+<p>D. 用户程序→设备驱动程序→中断处理程序→系统调用处理程序</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>I/O 软件一般从上到下分为四个层次：用户层、与设备无关的软件层、设备驱动程序以及中断处理程序。与设备无关的软件层也就是系统调用的处理程序。</p>
+<p>当用户使用设备时，首先在用户程序中发起一次系统调用，操作系统的内核接到该调用请求后请求调用处理程序进行处理，再转到相应的设备驱动程序，当设备准备好或所需数据到达后设备硬件发出中断，将数据按上述调用顺序逆向回传到用户程序中。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 45 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：磁盘调度-CSCAN、磁盘空闲空间管理（位示图）、Flash 存储器</span>
+</div>
+<div class="exam-stem"><p>假设计算机系统采用 CSCAN（循环扫描）磁盘调度策略，使用 2KB 的内存空间记录 16384 个磁盘块的空闲状态。</p>
+<p>(1) 请说明在上述条件如何进行磁盘块空闲状态的管理。</p>
+<p>(2) 设某单面磁盘的旋转速度为 6000rpm，每个磁道有 100 个扇区，相邻磁道间的平均移动的时间为 1ms。若在某时刻，磁头位于 100 号磁道处，并沿着磁道号增大的方向移动（见下图），磁道号的请求队列为 50, 90, 30, 120，对请求队列中的每个磁道需读取 1 个随机分布的扇区，则读完这个扇区点共需要多少时间？需要给出计算过程。</p>
+<p>(3) 如果将磁盘替换为随机访问的 Flash 半导体存储器（如 U 盘、SSD 等），是否有比 CSCAN 更高效的磁盘调度策略？若有，给出磁盘调度策略的名称并说明理由；若无，说明理由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 采用位示图（位图）管理。2KB = 16384 bit，用 16384 个二进制位对应 16384 个磁盘块，每位取 0/1 表示对应磁盘块空闲/占用。</p>
+<p>(2) CSCAN 单向扫描：磁头从 100 号磁道沿增大方向移动，先访问 120，然后回到 0 号磁道方向依次访问 30、50、90（原题配图所示）。移动磁道数 = (120-100) + (120-30) + (50-30) + (90-50) = 20+90+20+40 = 170，寻道时间 = 170×1ms = 170ms。磁盘转速 6000rpm = 100 转/秒，每转 10ms，平均旋转延迟 = 5ms，4 个扇区共 20ms。每磁道 100 个扇区，读取一个扇区的时间 = 10ms/100 = 0.1ms，4 个扇区共 0.4ms。总时间 = 170 + 20 + 0.4 = 190.4ms。</p>
+<p>(3) 有，采用 FCFS（先来先服务）策略。Flash 半导体存储器采用随机访问，不存在磁盘的寻道时间和旋转延迟，按 I/O 请求先后顺序服务即可，无需使用 CSCAN 等磁盘调度算法。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件系统-混合索引结构</span>
+</div>
+<div class="exam-stem"><p>设文件索引结点中有 7 个地址项，其中 4 个地址项是直接地址索引，2 个地址项是一级间接地址索引，1 个地址项是二级间接地址索引，每个地址项大小为 4B，若磁盘索引块和磁盘数据块大小均为 256B，则可表示的单个文件最大长度是（）。</p>
+<p>A. 33KB</p>
+<p>B. 519KB</p>
+<p>C. 1057KB</p>
+<p>D. 1651KB</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>每个磁盘索引块和磁盘数据块大小均为 256B，每个磁盘索引块有 256/4=64 个地址项。因此，4 个直接地址索引指向的数据块大小为 4×256B；2 个一级间接索引包含的直接地址索引数为 2×(256/4)，即其指向的数据块大小为 2×(256/4)×256B。1 个二级间接索引所包含的直接地址索引数为 (256/4)×(256/4)，即其所指向的数据块大小为 (256/4)×(256/4)×256B。即 7 个地址项所指向的数据块总大小为 4×256+2×(256/4)×256+(256/4)×(256/4)×256=1082368B=1057KB。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：磁盘调度-SCAN（电梯调度）</span>
+</div>
+<div class="exam-stem"><p>假设磁头当前位于第 105 道，正在向磁道序号增加的方向移动。现有一个磁道访问请求序列为 35，45，12，68，110，180，170，195，采用 SCAN 调度（电梯调度）算法得到的磁道访问序列是（）。</p>
+<p>A. 110,170,180,195,68,45,35,12</p>
+<p>B. 110,68,45,35,12,170,180,195</p>
+<p>C. 110,170,180,195,12,35,45,68</p>
+<p>D. 12,35,45,68,110,170,180,195</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>SCAN 算法类似电梯的工作原理。首先，当磁头从 105 道向序号增加的方向移动时，便会按照从小到大的顺序服务所有大于 105 的磁道号 (110,170,180,195)；往回移动时又会按照从大到小的顺序进行服务 (68, 45,35, 12)。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件系统-物理结构（索引结构）</span>
+</div>
+<div class="exam-stem"><p>下列文件物理结构中，适合随机访问且易于文件扩展的是（）。</p>
+<p>A. 连续结构</p>
+<p>B. 索引结构</p>
+<p>C. 链式结构且磁盘块定长</p>
+<p>D. 链式结构且磁盘块变长</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>文件的物理结构包括连续、链式、索引三种，其中链式结构不能实现随机访问，连续结构的文件不易于扩展。因此随机访问且易于扩展是索引结构的特性。</p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">磁盘调度算法</h4>
+<p>我们来看看磁盘的结构，如下图：</p>
+<figure>
+<img src="../../media/book/file226.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>常见的机械磁盘是上图左边的样子，中间圆的部分是磁盘的盘片，一般会有多个盘片，每个盘面都有自己的磁头。右边的图就是一个盘片的结构，盘片中的每一层分为多个磁道，每个磁道分多个扇区，每个扇区是 <code>512</code> 字节。那么，多个具有相同编号的磁道形成一个圆柱，称之为磁盘的柱面，如上图里中间的样子。</p>
+<p>磁盘调度算法的目的很简单，就是为了提高磁盘的访问性能，一般是通过优化磁盘的访问请求顺序来做到的。</p>
+<p>寻道的时间是磁盘访问最耗时的部分，如果请求顺序优化的得当，必然可以节省一些不必要的寻道时间，从而提高磁盘的访问性能。</p>
+<p>假设有下面一个请求序列，每个数字代表磁道的位置：</p>
+<p>98，183，37，122，14，124，65，67</p>
+<p>初始磁头当前的位置是在第 <code>53</code> 磁道。</p>
+<p>接下来，分别对以上的序列，作为每个调度算法的例子，那常见的磁盘调度算法有：</p>
+<ul>
+<li><p>先来先服务算法</p></li>
+<li><p>最短寻道时间优先算法</p></li>
+<li><p>扫描算法算法</p></li>
+<li><p>循环扫描算法</p></li>
+<li><p>LOOK 与 C-LOOK 算法</p></li>
+</ul>
+
+<h4 data-number="6.1.3.1">先来先服务</h4>
+<p>先来先服务（<em>First-Come，First-Served，FCFS</em>），顾名思义，先到来的请求，先被服务。</p>
+<p>那按照这个序列的话：</p>
+<p>98，183，37，122，14，124，65，67</p>
+<p>那么，磁盘的写入顺序是从左到右，如下图：</p>
+<figure>
+<img src="../../media/book/file227.png" alt="示意图" loading="lazy">
+</figure>
+<p>先来先服务算法总共移动了 <code>640</code> 个磁道的距离，这么一看这种算法，比较简单粗暴，但是如果大量进程竞争使用磁盘，请求访问的磁道可能会很分散，那先来先服务算法在性能上就会显得很差，因为寻道时间过长。</p>
+
+
+<h4 data-number="6.1.3.2">最短寻道时间优先</h4>
+<p>最短寻道时间优先（<em>Shortest Seek First，SSF</em>）算法的工作方式是，优先选择从当前磁头位置所需寻道时间最短的请求，还是以这个序列为例子：</p>
+<p>98，183，37，122，14，124，65，67</p>
+<p>那么，那么根据距离磁头（ 53 位置）最近的请求的算法，具体的请求则会是下列从左到右的顺序：</p>
+<p>65，67，37，14，98，122，124，183</p>
+<figure>
+<img src="../../media/book/file228.png" alt="示意图" loading="lazy">
+</figure>
+<p>磁头移动的总距离是 <code>236</code> 磁道，相比先来先服务性能提高了不少。</p>
+<p>但这个算法可能存在某些请求的<strong>饥饿</strong>，因为本次例子我们是静态的序列，看不出问题，假设是一个动态的请求，如果后续来的请求都是小于 183 <br />
+磁道的，那么 183 磁道可能永远不会被响应，于是就产生了饥饿现象，这里<strong>产生饥饿的原因是磁头在一小块区域来回移动</strong>。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">扫描算法</h4>
+<p>最短寻道时间优先算法会产生饥饿的原因在于：磁头有可能再一个小区域内来回得移动。</p>
+<p>为了防止这个问题，可以规定：<strong>磁头在一个方向上移动，访问所有未完成的请求，直到磁头到达该方向上的最后的磁道，才调换方向，这就是扫描（<em>Scan</em>）算法</strong>。</p>
+<p>这种算法也叫做电梯算法，比如电梯保持按一个方向移动，直到在那个方向上没有请求为止，然后改变方向。</p>
+<p>还是以这个序列为例子，磁头的初始位置是 53：</p>
+<p>98，183，37，122，14，124，65，67</p>
+<p>那么，假设扫描调度算先朝磁道号减少的方向移动，具体请求则会是下列从左到右的顺序：</p>
+<p>37，14，<code>0</code>，65，67，98，122，124，183</p>
+<figure>
+<img src="../../media/book/file229.png" alt="示意图" loading="lazy">
+</figure>
+<p>磁头先响应左边的请求，直到到达最左端（ 0 磁道）后，才开始反向移动，响应右边的请求。</p>
+<p>扫描调度算法性能较好，不会产生饥饿现象，但是存在这样的问题，中间部分的磁道会比较占便宜，中间部分相比其他部分响应的频率会比较多，也就是说每个磁道的响应频率存在差异。</p>
+
+<h4 data-number="6.1.4.1">循环扫描算法</h4>
+<p>扫描算法使得每个磁道响应的频率存在差异，那么要优化这个问题的话，可以总是按相同的方向进行扫描，使得每个磁道的响应频率基本一致。</p>
+<p>循环扫描（<em>Circular Scan, CSCAN</em> ）规定：只有磁头朝某个特定方向移动时，才处理磁道访问请求，而返回时直接快速移动至最靠边缘的磁道，也就是复位磁头，这个过程是很快的，并且<strong>返回中途不处理任何请求</strong>，该算法的特点，就是<strong>磁道只响应一个方向上的请求</strong>。</p>
+<p>还是以这个序列为例子，磁头的初始位置是 53：</p>
+<p>98，183，37，122，14，124，65，67</p>
+<p>那么，假设循环扫描调度算先朝磁道增加的方向移动，具体请求会是下列从左到右的顺序：</p>
+<p>65，67，98，122，124，183，<code>199</code>，<code>0</code>，14，37</p>
+<figure>
+<img src="../../media/book/file230.png" alt="示意图" loading="lazy">
+</figure>
+<p>磁头先响应了右边的请求，直到碰到了最右端的磁道 199，就立即回到磁盘的开始处（磁道 0），但这个返回的途中是不响应任何请求的，直到到达最开始的磁道后，才继续顺序响应右边的请求。</p>
+<p>循环扫描算法相比于扫描算法，对于各个位置磁道响应频率相对比较平均。</p>
+
+
+<h4 data-number="6.1.4.2">LOOK 与 C-LOOK算法</h4>
+<p>我们前面说到的扫描算法和循环扫描算法，都是磁头移动到磁盘「最始端或最末端」才开始调换方向。</p>
+<p>那这其实是可以优化的，优化的思路就是<strong>磁头在移动到「最远的请求」位置，然后立即反向移动。</strong></p>
+<p>那针对 SCAN 算法的优化则叫 LOOK 算法，它的工作方式，磁头在每个方向上仅仅移动到最远的请求位置，然后立即反向移动，而不需要移动到磁盘的最始端或最末端，<strong>反向移动的途中会响应请求</strong>。</p>
+<figure>
+<img src="../../media/book/file231.png" alt="示意图" loading="lazy">
+</figure>
+<p>而针 C-SCAN 算法的优化则叫 C-LOOK，它的工作方式，磁头在每个方向上仅仅移动到最远的请求位置，然后立即反向移动，而不需要移动到磁盘的最始端或最末端，<strong>反向移动的途中不会响应请求</strong>。</p>
+<figure>
+<img src="../../media/book/file232.png" alt="示意图" loading="lazy">
+</figure>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">空闲空间管理</h4>
+<p>前面说到的文件的存储是针对已经被占用的数据块组织和管理，接下来的问题是，如果我要保存一个数据块，我应该放在硬盘上的哪个位置呢？难道需要将所有的块扫描一遍，找个空的地方随便放吗？</p>
+<p>那这种方式效率就太低了，所以针对磁盘的空闲空间也是要引入管理的机制，接下来介绍几种常见的方法：</p>
+<ul>
+<li><p>空闲表法</p></li>
+<li><p>空闲链表法</p></li>
+<li><p>位图法</p></li>
+</ul>
+
+<h4 data-number="7.1.5.1">空闲表法</h4>
+<p>空闲表法就是为所有空闲空间建立一张表，表内容包括空闲区的第一个块号和该空闲区的块个数，注意，这个方式是连续分配的。如下图：</p>
+<figure>
+<img src="../../media/book/file247.png" alt="示意图" loading="lazy">
+</figure>
+<p>当请求分配磁盘空间时，系统依次扫描空闲表里的内容，直到找到一个合适的空闲区域为止。当用户撤销一个文件时，系统回收文件空间。这时，也需顺序扫描空闲表，寻找一个空闲表条目并将释放空间的第一个物理块号及它占用的块数填到这个条目中。</p>
+<p>这种方法仅当有少量的空闲区时才有较好的效果。因为，如果存储空间中有着大量的小的空闲区，则空闲表变得很大，这样查询效率会很低。另外，这种分配技术适用于建立连续文件。</p>
+
+
+<h4 data-number="7.1.5.2">空闲链表法</h4>
+<p>我们也可以使用「链表」的方式来管理空闲空间，每一个空闲块里有一个指针指向下一个空闲块，这样也能很方便的找到空闲块并管理起来。如下图：</p>
+<figure>
+<img src="../../media/book/file248.png" alt="示意图" loading="lazy">
+</figure>
+<p>当创建文件需要一块或几块时，就从链头上依次取下一块或几块。反之，当回收空间时，把这些空闲块依次接到链头上。</p>
+<p>这种技术只要在主存中保存一个指针，令它指向第一个空闲块。其特点是简单，但不能随机访问，工作效率低，因为每当在链上增加或移动空闲块时需要做很多 I/O 操作，同时数据块的指针消耗了一定的存储空间。</p>
+<p>空闲表法和空闲链表法都不适合用于大型文件系统，因为这会使空闲表或空闲链表太大。</p>
+
+
+<h4 data-number="7.1.5.3">位图法</h4>
+<p>位图是利用二进制的一位来表示磁盘中一个盘块的使用情况，磁盘上所有的盘块都有一个二进制位与之对应。</p>
+<p>当值为 0 时，表示对应的盘块空闲，值为 1 时，表示对应的盘块已分配。它形式如下：</p>
+<pre><code>1111110011111110001110110111111100111 ...</code></pre>
+<p>在 Linux 文件系统就采用了位图的方式来管理空闲空间，不仅用于数据空闲块的管理，还用于 inode 空闲块的管理，因为 inode 也是存储在磁盘的，自然也要有对其管理。</p>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian">
+<div class="panel">
+<h2 class="sec">外存管理与磁盘调度 · 真实系统实现</h2>
+<nav class="tabbar tabbar-os" role="tablist">
+<button type="button" class="tab on" data-os="linux" role="tab" aria-selected="true">Linux</button>
+<button type="button" class="tab" data-os="windows" role="tab" aria-selected="false">Windows</button>
+<button type="button" class="tab" data-os="harmony" role="tab" aria-selected="false">HarmonyOS</button>
+<button type="button" class="tab" data-os="android" role="tab" aria-selected="false">Android</button>
+<button type="button" class="tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
+</nav>
+<div class="os-board">
+
+
+<div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · I/O 调度器与可观测命令</h3>
+<p>Linux 块层把调度器做成可替换模块，内核中由 <code>struct elevator_type</code>（传统电梯框架）和 blk-mq 的 <code>struct blk_mq_sched_ops</code> 描述。常见调度器有 <code>mq-deadline</code>（按截止时间与顺序排序，兼顾公平与延迟）、<code>bfq</code>（预算公平队列）、<code>kyber</code>（面向快速设备）以及 <code>none</code>（不做调度，适合 NVMe）。可通过 sysfs 在线查看和切换，这正是"SCAN / C-SCAN 等调度思想"在现代内核中的落地。</p>
+<pre><code><span class="cm"># 查看/切换调度器（方括号内为当前值）</span>
+cat /sys/block/sda/queue/scheduler
+echo mq-deadline | sudo tee /sys/block/sda/queue/scheduler
+
+<span class="cm"># 观察磁盘结构与调度器</span>
+lsblk -o NAME,TYPE,SCHED,ROTA</code></pre>
+<div class="note">
+  <span class="label">电梯算法的演进</span><br>
+  早期 <code>cfq</code> / <code>noop</code> 针对机械盘：CFQ 按进程做公平调度，noop 只做合并与 FIFO。NVMe 等快速设备随机访问代价很低，调度器设为 <code>none</code> 往往更合适——这正是"SSD 无需寻道优化"原理在系统中的体现。
+</div>
+
+</div><div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · NVMe SSD、F2FS 与 TRIM</h3>
+<p>NVMe SSD 表现为 <code>/dev/nvme0n1</code> 等设备，内核由 <code>nvme</code> 驱动管理多队列与提交/完成队列；<code>nvme-cli</code> 的 <code>nvme list</code>、<code>nvme smart-log</code> 可查看容量与磨损等健康信息。针对闪存特性设计的 <strong>F2FS</strong>（Flash-Friendly File System）以日志结构写、支持 TRIM 与垃圾回收；<code>fstrim</code> 把可回收块信息通知 SSD，配合 FTL 做磨损均衡。</p>
+<pre><code><span class="cm"># NVMe 设备与健康信息</span>
+nvme list
+nvme smart-log /dev/nvme0
+
+<span class="cm"># 建立并使用 F2FS，定期下发 TRIM</span>
+sudo mkfs.f2fs -f /dev/nvme0n1p1
+sudo mount -t f2fs /dev/nvme0n1p1 /mnt
+sudo fstrim -v /mnt</code></pre>
+<div class="trap"><span class="label">易错点</span><br>不要把 <code>fstrim</code> 与"立刻擦除"画等号：它只是把可回收的逻辑块地址告诉 SSD，实际擦除与磨损均衡仍由控制器 FTL 在后台决定。</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">Windows、HarmonyOS、Android 与 macOS</h2>
+
+</div><div class="os-pane" data-os="windows" role="tabpanel"><h3 class="sub">Windows · 存储栈与 TRIM</h3>
+<p>Windows 存储驱动栈由磁盘类驱动 <code>disk.sys</code>、分区管理 <code>partmgr.sys</code> 以及端口/微端口驱动 <code>storport.sys</code>、<code>stornvme.sys</code> 组成；请求在类驱动层进行排序与合并，再经端口驱动发给设备。PowerShell 的 <code>Get-PhysicalDisk</code> / <code>Get-Disk</code> 可查看物理盘及其介质类型，<code>Optimize-Volume -ReTrim</code> 与 <code>fsutil behavior set DisableDeleteNotify 0</code> 用于开启/执行 TRIM。</p>
+<pre><code><span class="cm"># PowerShell：查看物理磁盘与介质类型</span>
+Get-PhysicalDisk | Format-Table FriendlyName,MediaType,Size
+Get-Disk | Format-Table Number,HealthStatus
+
+<span class="cm">:: cmd：查询 TRIM 状态</span>
+fsutil behavior query DisableDeleteNotify
+
+<span class="cm"># PowerShell：对卷下发 TRIM</span>
+Optimize-Volume -DriveLetter C -ReTrim -Verbose</code></pre>
+<div class="note"><span class="label">对照</span><br>Windows 没有像 Linux <code>/sys/block/*/queue/scheduler</code> 那样向用户开放的可切换电梯调度器；排序策略由存储栈内部实现，这一点在考题中常与 Linux 混淆。</div>
+
+</div><div class="os-pane" data-os="harmony" role="tabpanel"><h3 class="sub">HarmonyOS · 块存储与文件系统</h3>
+<p>OpenHarmony 标准系统基于 Linux 内核，eMMC / UFS / NVMe 由内核块设备层统一管理，文件系统常用 ext4、f2fs（轻量设备常用 LittleFS），可通过挂载与容量工具观察存储使用情况；HDF 则通过统一的设备服务把块设备能力提供给上层，屏蔽具体介质差异。闪存有"先擦后写"与写放大问题，TRIM 只是把可回收块通知控制器，实际擦除与磨损均衡由 FTL 决定。</p>
+<div class="trap"><span class="label">易错点</span><br>在 SSD / UFS 上评估性能时，<strong>顺序</strong>吞吐不能代表随机读写能力；闪存随机写受"先擦后写"与写放大影响，这与机械盘的"寻道 + 旋转延迟"是完全不同的瓶颈来源。</div>
+
+</div><div class="os-pane" data-os="android" role="tabpanel"><h3 class="sub">Android · 块设备、vold 与闪存适配</h3>
+<p>Android 沿用 Linux 块层：eMMC / UFS 设备表现为 <code>/dev/block/</code> 下的节点，<code>vold</code>（Volume Daemon）负责分区挂载与热插拔，<code>/data</code> 分区常用 ext4 或 f2fs，系统分区以只读的 dm-verity 做完整性校验，对外存储通过 FUSE 呈现统一视图。针对闪存，系统支持下发 TRIM 通知控制器回收无效块；由于随机写受写放大影响，评估存储性能不能只看顺序吞吐。</p>
+
+</div><div class="os-pane" data-os="macos" role="tabpanel"><h3 class="sub">macOS · IOKit 存储驱动与 APFS</h3>
+<p>XNU 的存储栈由 IOKit 块设备驱动（NVMe 用 <code>IONVMeFamily</code>，SATA 用 <code>IOAHCIBlockStorage</code>）与文件系统层组成，请求经 <code>IOBlockStorageDriver</code> 统计与排队。默认文件系统 APFS 支持快照、克隆与空间共享，并对 SSD 下发 TRIM；XNU 用统一缓冲缓存减少复制。macOS 不向用户开放类似 Linux <code>/sys/block/*/queue/scheduler</code> 的可切换电梯调度器，排序策略由驱动和内核内部实现。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="pager"><a href="../ch5-2/index.html"><span class="d">← 上一知识点</span><span class="t">设备独立软件</span></a><a class="nx" href="../../index.html"><span class="d">返回 →</span><span class="t">大纲首页</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · 外存管理与磁盘调度</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>

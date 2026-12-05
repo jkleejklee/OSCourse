@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>操作系统结构、引导与虚拟机 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item on" href="../ch1-4/index.html" aria-current="true"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第1章 操作系统概述</span><span class="sep">/</span><span class="cur">操作系统结构、引导与虚拟机</span></div>
+<span class="eyebrow">第1章 · 操作系统概述</span>
+<h1>操作系统结构、引导与虚拟机</h1>
+<p class="lead">内核结构、系统引导流程与虚拟机原理</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <h4 class="sub-title">操作系统结构</h4>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>结构</th><th>思路</th><th>特点</th></tr></thead>
+      <tbody>
+        <tr><td><strong>分层结构</strong></td><td>按层次调用，每层只依赖下层</td><td>便于调试与验证，但层次过多影响效率</td></tr>
+        <tr><td><strong>模块化结构</strong></td><td>按功能划分为若干模块，相互调用</td><td>灵活性好，但模块间关系复杂</td></tr>
+        <tr><td><strong>宏内核（单体内核）</strong></td><td>大部分功能在内核态运行</td><td>效率高；内核庞大，一处出错易波及全局</td></tr>
+        <tr><td><strong>微内核</strong></td><td>内核只保留最小功能（调度、通信、中断），其余服务运行在用户态</td><td>可靠性、可扩展性好；进程间通信带来开销</td></tr>
+        <tr><td><strong>外核</strong></td><td>直接为虚拟机划分硬件资源</td><td>隔离性强，研究方向</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4 class="sub-title">操作系统引导</h4>
+  <p>加电自检（BIOS/UEFI）→ 读取引导程序（Boot Loader）→ 加载内核到内存并解压初始化 → 启动初始进程（如 init/systemd）→ 完成设备与服务初始化，进入用户可用状态。</p>
+
+  <h4 class="sub-title">虚拟机</h4>
+  <ul>
+    <li>虚拟机由虚拟机管理程序（VMM / Hypervisor）模拟硬件，在一台物理机上运行多个独立系统。</li>
+    <li><strong>类型 1（裸金属型）</strong>：VMM 直接运行在硬件之上。</li>
+    <li><strong>类型 2（托管型）</strong>：VMM 运行在宿主操作系统之上，再向客户机提供虚拟环境。</li>
+  </ul></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 一图解构</h2>
+
+<figure>
+<svg viewBox="0 0 860 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="宏内核与微内核结构对比图">
+  <defs>
+    <marker id="c1ipc" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#3E8E5A"/></marker>
+  </defs>
+  <rect width="860" height="360" fill="#fff"/>
+  <text x="430" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">宏内核与微内核：服务放在哪里，决定了结构与特性</text>
+
+  <!-- 左：宏内核 -->
+  <text x="220" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#16467A">宏内核（单体内核）</text>
+  <rect x="28" y="66" width="384" height="222" rx="12" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="44" y="88" font-size="12" fill="#1F5C99">内核态：所有服务在同一地址空间、可直接调用</text>
+  <g font-size="12.5" fill="#fff" font-weight="700" text-anchor="middle">
+    <rect x="44" y="100" width="168" height="34" rx="6" fill="#1F5C99"/><text x="128" y="122">进程调度</text>
+    <rect x="228" y="100" width="168" height="34" rx="6" fill="#1F5C99"/><text x="312" y="122">内存管理</text>
+    <rect x="44" y="146" width="168" height="34" rx="6" fill="#1F5C99"/><text x="128" y="168">文件系统</text>
+    <rect x="228" y="146" width="168" height="34" rx="6" fill="#1F5C99"/><text x="312" y="168">设备驱动</text>
+    <rect x="44" y="192" width="168" height="34" rx="6" fill="#1F5C99"/><text x="128" y="214">网络协议</text>
+    <rect x="228" y="192" width="168" height="34" rx="6" fill="#1F5C99"/><text x="312" y="214">系统调用接口</text>
+  </g>
+  <text x="220" y="262" text-anchor="middle" font-size="12" fill="#7A8699">一次系统调用即可完成服务，无进程切换</text>
+
+  <!-- 右：微内核 -->
+  <text x="642" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#2E6E43">微内核</text>
+  <rect x="452" y="66" width="380" height="150" rx="12" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="2"/>
+  <text x="468" y="88" font-size="12" fill="#3E8E5A">用户态：服务是独立进程，不进内核</text>
+  <g font-size="12.5" fill="#fff" font-weight="700" text-anchor="middle">
+    <rect x="468" y="100" width="168" height="38" rx="6" fill="#3E8E5A"/><text x="552" y="125">文件服务</text>
+    <rect x="652" y="100" width="168" height="38" rx="6" fill="#3E8E5A"/><text x="736" y="125">网络服务</text>
+    <rect x="468" y="150" width="168" height="38" rx="6" fill="#3E8E5A"/><text x="552" y="175">设备驱动</text>
+    <rect x="652" y="150" width="168" height="38" rx="6" fill="#3E8E5A"/><text x="736" y="175">显示服务</text>
+  </g>
+  <path d="M540 190 L540 228" stroke="#3E8E5A" stroke-width="2" marker-end="url(#c1ipc)" fill="none"/>
+  <path d="M740 190 L740 228" stroke="#3E8E5A" stroke-width="2" marker-end="url(#c1ipc)" fill="none"/>
+  <rect x="452" y="232" width="380" height="56" rx="10" fill="#FBEFEF" stroke="#C25450" stroke-width="2"/>
+  <text x="642" y="254" text-anchor="middle" font-size="13" font-weight="700" fill="#C25450">微内核（内核态）</text>
+  <text x="642" y="275" text-anchor="middle" font-size="12" fill="#7A8699">只留调度、中断、IPC 等最小功能</text>
+
+  <text x="220" y="316" text-anchor="middle" font-size="12" fill="#1F5C99">优点：调用高效紧凑　缺点：庞大、一处出错易波及全局</text>
+  <text x="642" y="316" text-anchor="middle" font-size="12" fill="#3E8E5A">优点：可靠、易扩展　缺点：IPC 与上下文切换开销大</text>
+  <text x="430" y="344" text-anchor="middle" font-size="11.5" fill="#7A8699">用户服务之间不能直接调用，必须经过内核的消息传递</text>
+</svg>
+<figcaption>宏内核把所有主要服务放进内核态，微内核只保留最小功能、其余服务放在用户态</figcaption>
+</figure>
+
+<div class="def">
+  <div class="label">结构定义</div>
+  <strong>宏内核</strong>把进程管理、内存管理、文件系统、驱动等大部分功能组织成一个运行在内核态的整体；<strong>微内核</strong>只保留调度、中断处理和进程间通信等最小机制，把文件系统、驱动等作为用户态服务器实现。
+</div>
+
+<div class="grid">
+  <div class="card"><h5>分层结构 <span class="tag">按层调用</span></h5><p>系统分为若干层，每层只使用下层提供的功能。结构清晰、便于调试验证；层数过多会降低效率。</p></div>
+  <div class="card"><h5>模块化结构 <span class="tag g">动态组合</span></h5><p>按功能划分模块，模块间通过接口调用；现代宏内核多用可加载模块兼顾效率与灵活性。</p></div>
+  <div class="card"><h5>外核 <span class="tag r">研究方向</span></h5><p>内核只负责资源划分与复用，把硬件资源直接交给应用库管理，隔离性强但实现复杂。</p></div>
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">系统引导 · 从加电到可用</h2>
+<ol class="steps">
+  <li><strong>加电自检</strong> —— 固件（BIOS 或 UEFI）检测 CPU、内存、外设。</li>
+  <li><strong>定位引导程序</strong> —— 读取磁盘 MBR/GPT 上的 Boot Loader（如 GRUB2）。</li>
+  <li><strong>加载内核</strong> —— 把内核映像装入内存并解压，初始化核心数据结构。</li>
+  <li><strong>启动初始进程</strong> —— 挂载根文件系统，运行 PID 1（如 systemd）。</li>
+  <li><strong>初始化服务</strong> —— 启动后台服务与登录界面，系统进入可用状态。</li>
+</ol>
+
+<figure>
+<svg viewBox="0 0 860 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="操作系统引导流程">
+  <defs>
+    <marker id="c1boot" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="260" fill="#fff"/>
+  <text x="430" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">引导流程：控制权逐级移交</text>
+  <g font-size="12.5" text-anchor="middle">
+    <rect x="21" y="62" width="146" height="92" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+    <text x="94" y="88" font-size="13" font-weight="700" fill="#16467A">加电自检</text>
+    <text x="94" y="112" fill="#4A5568">BIOS / UEFI</text>
+    <text x="94" y="134" fill="#7A8699">检测硬件</text>
+
+    <rect x="189" y="62" width="146" height="92" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+    <text x="262" y="88" font-size="13" font-weight="700" fill="#16467A">读取引导程序</text>
+    <text x="262" y="112" fill="#4A5568">MBR / GPT</text>
+    <text x="262" y="134" fill="#7A8699">GRUB2 等</text>
+
+    <rect x="357" y="62" width="146" height="92" rx="10" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="2"/>
+    <text x="430" y="88" font-size="13" font-weight="700" fill="#2E6E43">加载内核</text>
+    <text x="430" y="112" fill="#4A5568">vmlinuz</text>
+    <text x="430" y="134" fill="#7A8699">解压入内存</text>
+
+    <rect x="525" y="62" width="146" height="92" rx="10" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="2"/>
+    <text x="598" y="88" font-size="13" font-weight="700" fill="#2E6E43">初始化系统</text>
+    <text x="598" y="112" fill="#4A5568">挂载根文件系统</text>
+    <text x="598" y="134" fill="#7A8699">启动 PID 1</text>
+
+    <rect x="693" y="62" width="146" height="92" rx="10" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/>
+    <text x="766" y="88" font-size="13" font-weight="700" fill="#A96A17">进入用户态</text>
+    <text x="766" y="112" fill="#4A5568">systemd / init</text>
+    <text x="766" y="134" fill="#7A8699">服务与登录</text>
+  </g>
+  <g stroke="#1F5C99" stroke-width="2" marker-end="url(#c1boot)" fill="none">
+    <path d="M167 108 L187 108"/><path d="M335 108 L355 108"/>
+    <path d="M503 108 L523 108"/><path d="M671 108 L691 108"/>
+  </g>
+  <rect x="21" y="178" width="404" height="58" rx="9" fill="#FBEFEF" stroke="#C25450"/>
+  <text x="38" y="200" font-size="12.5" font-weight="700" fill="#C25450">传统 BIOS</text>
+  <text x="38" y="222" font-size="12" fill="#4A5568">MBR 分区、实模式启动、磁盘容量受限（约 2TB）</text>
+  <rect x="441" y="178" width="398" height="58" rx="9" fill="#ECF5EE" stroke="#3E8E5A"/>
+  <text x="458" y="200" font-size="12.5" font-weight="700" fill="#2E6E43">UEFI</text>
+  <text x="458" y="222" font-size="12" fill="#4A5568">GPT 分区、支持安全启动 Secure Boot、大磁盘</text>
+</svg>
+<figcaption>引导过程：固件 → 引导程序 → 内核 → 初始进程 → 用户服务，控制权逐段移交</figcaption>
+</figure>
+
+<div class="warn">
+  <span class="label">注意</span><br>
+  引导程序（Boot Loader）≠ 内核本身。引导程序的任务是把内核映像装入内存并把控制权交给它；内核解压和初始化发生在引导程序之后。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">虚拟机 · VMM 的两种类型</h2>
+
+<figure>
+<svg viewBox="0 0 860 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="类型1与类型2虚拟机管理程序对比">
+  <defs>
+    <marker id="c1vmm" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="320" fill="#fff"/>
+  <text x="215" y="32" text-anchor="middle" font-size="14" font-weight="700" fill="#16467A">类型 1：裸金属型</text>
+  <text x="645" y="32" text-anchor="middle" font-size="14" font-weight="700" fill="#2E6E43">类型 2：托管型</text>
+
+  <!-- 类型1 -->
+  <g font-size="12.5" text-anchor="middle" fill="#fff" font-weight="700">
+    <rect x="48" y="56" width="158" height="52" rx="9" fill="#1F5C99"/><text x="127" y="87">客户机 A（OS+应用）</text>
+    <rect x="222" y="56" width="158" height="52" rx="9" fill="#1F5C99"/><text x="301" y="87">客户机 B（OS+应用）</text>
+  </g>
+  <rect x="48" y="148" width="332" height="58" rx="10" fill="#FBEFEF" stroke="#C25450" stroke-width="2"/>
+  <text x="214" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#C25450">VMM / Hypervisor</text>
+  <text x="214" y="192" text-anchor="middle" font-size="11.5" fill="#7A8699">Xen / ESXi / Hyper-V</text>
+  <rect x="48" y="234" width="332" height="58" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="214" y="269" text-anchor="middle" font-size="13" font-weight="700" fill="#16467A">物理硬件（CPU / 内存 / 设备）</text>
+  <g stroke="#1F5C99" stroke-width="2" marker-end="url(#c1vmm)" fill="none">
+    <path d="M214 234 L214 210"/><path d="M127 148 L127 110"/><path d="M301 148 L301 110"/>
+  </g>
+
+  <!-- 类型2 -->
+  <g font-size="12.5" text-anchor="middle" fill="#fff" font-weight="700">
+    <rect x="478" y="56" width="158" height="52" rx="9" fill="#3E8E5A"/><text x="557" y="87">客户机 A</text>
+    <rect x="652" y="56" width="158" height="52" rx="9" fill="#3E8E5A"/><text x="731" y="87">客户机 B</text>
+  </g>
+  <rect x="478" y="148" width="332" height="44" rx="9" fill="#FBEFEF" stroke="#C25450" stroke-width="2"/>
+  <text x="644" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="#C25450">VMM（VMware Workstation / VirtualBox）</text>
+  <rect x="478" y="206" width="332" height="44" rx="9" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/>
+  <text x="644" y="234" text-anchor="middle" font-size="13" font-weight="700" fill="#A96A17">宿主操作系统 Host OS</text>
+  <rect x="478" y="264" width="332" height="44" rx="9" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="644" y="292" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16467A">物理硬件</text>
+  <g stroke="#1F5C99" stroke-width="2" marker-end="url(#c1vmm)" fill="none">
+    <path d="M644 264 L644 252"/><path d="M644 206 L644 194"/><path d="M557 148 L557 110"/><path d="M731 148 L731 110"/>
+  </g>
+</svg>
+<figcaption>类型 1 的 VMM 直接运行在硬件上；类型 2 的 VMM 作为一个程序运行在宿主操作系统之上</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>对比项</th><th>类型 1（裸金属）</th><th>类型 2（托管）</th></tr></thead>
+<tbody>
+<tr><td><strong>位置</strong></td><td>直接运行在物理硬件之上</td><td>运行在宿主操作系统之上</td></tr>
+<tr><td><strong>性能</strong></td><td>高，无宿主 OS 额外开销</td><td>较低，需经过宿主 OS 调度</td></tr>
+<tr><td><strong>典型例子</strong></td><td>Xen、VMware ESXi、Hyper-V</td><td>VMware Workstation、VirtualBox</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="trap">
+  <span class="label">易错点</span><br>
+  判断类型的唯一标准是<strong>VMM 下面有没有完整的宿主操作系统</strong>：有宿主 OS 才是类型 2。不要凭"能运行多个虚拟机"来判断，两种类型都能做到。
+</div>
+<div class="ok">
+  <span class="label">要点</span><br>
+  微内核与宏内核的核心权衡是<strong>"效率 vs 可靠性/可扩展性"</strong>；VMM 两种类型的核心权衡是<strong>"性能 vs 部署便捷性"</strong>。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27794" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》1.6 操作系统的结构设计</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27794" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27794</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/2_Structures.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 2 章 操作系统结构</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/2_Structures.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/2_Structures.html</a><p class="ref-d">宏内核、微内核、分层、模块化等结构的对比，以及系统引导过程的基本描述。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/vmm-intro.pdf" target="_blank" rel="noopener">OSTEP · 第 25 章 A Dialogue on Virtualization（虚拟机）</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/vmm-intro.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/vmm-intro.pdf</a><p class="ref-d">专门讲虚拟机监控器（VMM）与「陷入-模拟」机制，解释第一类/第二类虚拟机的实现差别。</p></li><li class="ref-item"><a class="ref-t" href="https://www.kernel.org/doc/html/latest/" target="_blank" rel="noopener">Linux 内核文档总索引</a><a class="ref-u" href="https://www.kernel.org/doc/html/latest/" target="_blank" rel="noopener">https://www.kernel.org/doc/html/latest/</a><p class="ref-d">Linux 官方内核文档入口，可查内核子系统的组织方式，对照本节讲的宏内核结构。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch1-4.js">
+<div class="panel viz-panel">
+<style>
+.b14-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.b14-flow{display:flex;gap:4px;overflow-x:auto;padding:6px 2px 10px}
+.b14-node{flex:1 0 118px;min-width:118px;border:2px solid var(--line);border-radius:10px;background:var(--paper);padding:9px 6px;text-align:center;transition:.3s}
+.b14-node .n1{font-size:11px;color:var(--ink-faint)}
+.b14-node .n2{font-size:13px;font-weight:700;color:var(--ink);margin:3px 0}
+.b14-node .n3{font-size:11px;color:var(--ink-faint)}
+.b14-node.done{border-color:#5AD8A6;background:#ECF5EE}
+.b14-node.active{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-3px);box-shadow:0 4px 12px rgba(31,92,153,.15)}
+.b14-node.active .n2{color:var(--accent-deep)}
+.b14-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:12px;color:var(--ink-soft)}
+.b14-token{padding:4px 9px;border-radius:14px;border:1px solid var(--line);background:var(--paper);transition:.3s}
+.b14-token.past{border-color:#5AD8A6;color:#3E8E5A;background:#ECF5EE}
+.b14-token.now{border-color:var(--accent);color:var(--accent-deep);background:var(--accent-soft);font-weight:700}
+.b14-arrow{color:#AAB4C2}
+.b14-mems{display:flex;flex-direction:column;gap:6px;min-height:160px}
+.b14-mem{display:flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:7px;padding:6px 9px;font-size:12px;color:var(--ink-faint);background:var(--paper);transition:.3s}
+.b14-mem.on{border-style:solid;border-color:#5AD8A6;background:#ECF5EE;color:var(--ink)}
+.b14-mem .mdot{width:9px;height:9px;border-radius:50%;background:#CBD5E0;flex:0 0 9px}
+.b14-mem.on .mdot{background:#3E8E5A}
+.b14-mem.fresh{animation:b14pop .4s ease}
+@keyframes b14pop{from{transform:scale(.94);opacity:.35}to{transform:none;opacity:1}}
+.b14-zone{border:2px solid var(--line);border-radius:9px;padding:9px;margin-bottom:8px}
+.b14-zone.k{border-color:#1F5C99;background:#E8F1F9}
+.b14-zone.u{border-color:#5AD8A6;background:#ECF5EE}
+.b14-zone.k2{border-color:#C25450;background:#FBEFEF}
+.b14-zone .zt{font-size:11.5px;font-weight:700;margin-bottom:7px;color:var(--ink-soft)}
+.b14-srv{display:inline-block;margin:0 5px 5px 0;padding:5px 9px;border-radius:6px;background:var(--paper);border:1px solid var(--line);color:var(--ink);font-size:11.5px}
+.b14-srv.hot{background:var(--accent);color:#fff;border-color:var(--accent)}
+.b14-tip{font-size:11.5px;color:var(--ink-faint);line-height:1.65}
+.b14-code{font-size:12px;line-height:1.75;color:var(--ink-soft)}
+.b14-code span{display:block;padding:1px 8px;border-radius:4px}
+.b14-code span.hl{background:var(--accent-soft);color:var(--accent-deep);font-weight:700}
+</style>
+
+<h2 class="sec">操作系统结构、引导与虚拟机 · 交互式动画演示</h2>
+<p class="viz-intro">从按下电源键到出现登录界面，控制权沿着<strong>固件 → 引导程序 → 内核 → 初始进程 → 用户服务</strong>逐级移交。这里逐步演示 POST 自检、读取 MBR/GPT、加载内核、初始化系统等关键节点，并在每一步标出"控制权在谁手里、内存中新装入什么"。还可切换 BIOS/UEFI 与宏内核/微内核，观察结构差异。</p>
+
+<div class="b14-tabs viz-toolbar">
+  <div class="algo-tabs" role="tablist">
+    <button type="button" class="algo-tab on" data-boot="bios">传统 BIOS + MBR</button>
+    <button type="button" class="algo-tab" data-boot="uefi">UEFI + GPT</button>
+  </div>
+  <div class="algo-tabs" role="tablist">
+    <button type="button" class="algo-tab on" data-struct="mono">宏内核结构</button>
+    <button type="button" class="algo-tab" data-struct="micro">微内核结构</button>
+  </div>
+</div>
+
+<div class="viz-stage">
+  <div class="stage-head">
+    <span class="policy-name" id="b14ModeName">引导方式：传统 BIOS + MBR</span>
+    <span class="clock">控制权：<b id="b14Control">尚未加电</b></span>
+  </div>
+
+  <div class="b14-flow" id="b14Flow"></div>
+  <div class="b14-ctrl" id="b14CtrlStrip"></div>
+
+  <div class="stage-grid" style="grid-template-columns:1.15fr 1fr">
+    <div class="stage-col">
+      <div class="col-title">内存加载情况 Memory</div>
+      <div class="b14-mems" id="b14Mem"></div>
+    </div>
+    <div class="stage-col">
+      <div class="col-title">内核结构 Kernel Structure</div>
+      <div class="b14-struct" id="b14Struct"></div>
+    </div>
+  </div>
+</div>
+
+<div class="viz-controls">
+  <span class="step-info">步骤 <b id="b14StepCur">1</b> / <b id="b14StepTotal">1</b></span>
+  <button type="button" class="ctrl-btn" id="b14Reset" title="重置">⟲</button>
+  <button type="button" class="ctrl-btn" id="b14Prev" title="上一步">◀</button>
+  <button type="button" class="ctrl-btn play" id="b14Play" title="播放/暂停">▶</button>
+  <button type="button" class="ctrl-btn" id="b14Next" title="下一步">▶|</button>
+  <div class="speed-ctrl">
+    <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+    <button type="button" class="speed-btn on" data-speed="1">1×</button>
+    <button type="button" class="speed-btn" data-speed="2">2×</button>
+  </div>
+</div>
+
+<div class="viz-stats">
+  <div class="stats-title">本步状态说明</div>
+  <div class="step-desc" id="b14Desc">点击播放或下一步，跟随控制权走完整个引导过程。</div>
+  <div class="table-wrap">
+    <table class="viz-table">
+      <thead><tr><th>阶段</th><th>控制权</th><th>新加载内容</th><th>关键动作</th></tr></thead>
+      <tbody id="b14StatBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="compare-area">
+  <div class="stats-title">结构对照</div>
+  <div class="compare-note">
+    <div class="cn ok"><b>宏内核</b>：调度、内存、文件系统、驱动等都在内核态同一地址空间，一次系统调用即可完成服务，效率高；但体量大，一处出错可能波及全局。</div>
+    <div class="cn"><b>微内核</b>：只保留调度、中断与 IPC 等最小机制，文件服务、驱动作为用户态进程；可靠、易扩展，但服务间需消息传递，上下文切换开销大。</div>
+    <div class="cn"><b>BIOS/MBR</b>：实模式启动、分区表容量受限（约 2TB）、无安全启动；<b>UEFI/GPT</b>：支持大磁盘与安全启动 Secure Boot，直接加载 EFI 应用。</div>
+    <div class="cn"><b>虚拟机</b>：类型 1 的 VMM 直接运行在硬件上；类型 2 的 VMM 作为程序运行在宿主 OS 之上，判断标准是 VMM 下面有没有完整宿主 OS。</div>
+  </div>
+</div>
+
+<div class="code-area">
+  <div class="stats-title">引导流程伪代码（高亮当前阶段）</div>
+  <div class="b14-code" id="b14Code"></div>
+</div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 2 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：系统引导流程</span>
+</div>
+<div class="exam-stem"><p>计算机开机后，操作系统最终被加载到（  ）。</p>
+<p>A. BIOS</p>
+<p>B. ROM</p>
+<p>C. EPROM</p>
+<p>D. RAM</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>此题为基本常识题，送分题。系统开机后，操作系统的程序会被自动加载到内存中的系统区，这段区域是 RAM。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：系统结构-并行性（单处理机）</span>
+</div>
+<div class="exam-stem"><p>单处理机系统中，可并行的是（）。</p>
+<p>Ⅰ. 进程与进程  Ⅱ. 处理机与设备  Ⅲ. 处理机与通道  Ⅳ. 设备与设备</p>
+<p>A. Ⅰ、Ⅱ、Ⅲ</p>
+<p>B. Ⅰ、Ⅱ、Ⅳ</p>
+<p>C. Ⅰ、Ⅲ、Ⅳ</p>
+<p>D. Ⅱ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在单处理机系统（不包含多核的情况）中，同一时刻只能有一个进程占用处理机，因此进程之间不能并行执行。通道是独立于 CPU 的控制输入／输出的设备，两者可以并行，显然，设备与设备之间也是可以并行的。</p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">内核</h4>
+<p>什么是内核呢？</p>
+<p>计算机是由各种外部硬件设备组成的，比如内存、cpu、硬盘等，如果每个应用都要和这些硬件设备对接通信协议，那这样太累了，所以这个中间人就由内核来负责，<strong>让内核作为应用连接硬件设备的桥梁</strong>，应用程序只需关心与内核交互，不用关心硬件的细节。</p>
+<figure>
+<img src="../../media/book/file99.png" alt="示意图" loading="lazy">
+</figure>
+<p>内核有哪些能力呢？</p>
+<p>现代操作系统，内核一般会提供 4 个基本能力：</p>
+<ul>
+<li><p>管理进程、线程，决定哪个进程、线程使用 CPU，也就是进程调度的能力；</p></li>
+<li><p>管理内存，决定内存的分配和回收，也就是内存管理的能力；</p></li>
+<li><p>管理硬件设备，为进程与硬件设备之间提供通信能力，也就是硬件通信能力；</p></li>
+<li><p>提供系统调用，如果应用程序要运行更高权限运行的服务，那么就需要有系统调用，它是用户程序与操作系统之间的接口。</p></li>
+</ul>
+<p>内核是怎么工作的？</p>
+<p>内核具有很高的权限，可以控制 cpu、内存、硬盘等硬件，而应用程序具有的权限很小，因此大多数操作系统，把内存分成了两个区域：</p>
+<ul>
+<li><p>内核空间，这个内存空间只有内核程序可以访问；</p></li>
+<li><p>用户空间，这个内存空间专门给应用程序使用；</p></li>
+</ul>
+<p>用户空间的代码只能访问一个局部的内存空间，而内核空间的代码可以访问所有内存空间。因此，当程序使用用户空间时，我们常说该程序在<strong>用户态</strong>执行，而当程序使内核空间时，程序则在<strong>内核态</strong>执行。</p>
+<p>应用程序如果需要进入内核空间，就需要通过系统调用，下面来看看系统调用的过程：</p>
+<figure>
+<img src="../../media/book/file100.png" alt="示意图" loading="lazy">
+</figure>
+<p>内核程序执行在内核态，用户程序执行在用户态。当应用程序使用系统调用时，会产生一个中断。发生中断后， CPU 会中断当前在执行的用户程序，转而跳转到中断处理程序，也就是开始执行内核程序。内核处理完后，主动触发中断，把 CPU 执行权限交回给用户程序，回到用户态继续工作。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">Linux 的设计</h4>
+<p>Linux 的开山始祖是来自一位名叫 Linus Torvalds 的芬兰小伙子，他在 1991 年用 C 语言写出了第一版的 Linux 操作系统，那年他 22 岁。</p>
+<p>完成第一版 Linux 后，Linux Torvalds 就在网络上发布了 Linux 内核的源代码，每个人都可以免费下载和使用。</p>
+<p>Linux 内核设计的理念主要有这几个点：</p>
+<ul>
+<li><p><em>MutiTask</em>，多任务</p></li>
+<li><p><em>SMP</em>，对称多处理</p></li>
+<li><p><em>ELF</em>，可执行文件链接格式</p></li>
+<li><p><em>Monolithic Kernel</em>，宏内核</p></li>
+</ul>
+
+<h5 data-number="3.1.2.0.1">MutiTask</h5>
+<p>MutiTask 的意思是<strong>多任务</strong>，代表着 Linux 是一个多任务的操作系统。</p>
+<p>多任务意味着可以有多个任务同时执行，这里的「同时」可以是并发或并行：</p>
+<ul>
+<li><p>对于单核 CPU 时，可以让每个任务执行一小段时间，时间到就切换另外一个任务，从宏观角度看，一段时间内执行了多个任务，这被称为并发。</p></li>
+<li><p>对于多核 CPU 时，多个任务可以同时被不同核心的 CPU 同时执行，这被称为并行。</p></li>
+</ul>
+
+
+<h4 data-number="3.1.2.1">SMP</h4>
+<p>SMP 的意思是<strong>对称多处理</strong>，代表着每个 CPU 的地位是相等的，对资源的使用权限也是相同的，多个 CPU 共享同一个内存，每个 CPU 都可以访问完整的内存和硬件资源。</p>
+<p>这个特点决定了 Linux 操作系统不会有某个 CPU 单独服务应用程序或内核程序，而是每个程序都可以被分配到任意一个 CPU 上被执行。</p>
+
+
+<h4 data-number="3.1.2.2">ELF</h4>
+<p>ELF 的意思是<strong>可执行文件链接格式</strong>，它是 Linux 操作系统中可执行文件的存储格式，你可以从下图看到它的结构：</p>
+<figure>
+<img src="../../media/book/file101.png" alt="示意图" loading="lazy">
+</figure>
+<p>ELF 把文件分成了一个个分段，每一个段都有自己的作用，具体每个段的作用这里我就不详细说明了，感兴趣的同学可以去看《程序员的自我修养——链接、装载和库》这本书。</p>
+<p>另外，ELF 文件有两种索引，Program header table 中记录了「运行时」所需的段，而 Section header table 记录了二进制文件中各个「段的首地址」。</p>
+<p>那 ELF 文件怎么生成的呢？</p>
+<p>我们编写的代码，首先通过「编译器」编译成汇编代码，接着通过「汇编器」变成目标代码，也就是目标文件，最后通过「链接器」把多个目标文件以及调用的各种函数库链接起来，形成一个可执行文件，也就是 ELF 文件。</p>
+<p>那 ELF 文件是怎么被执行的呢？</p>
+<p>执行 ELF 文件的时候，会通过「装载器」把 ELF 文件装载到内存里，CPU 读取内存中的指令和数据，于是程序就被执行起来了。</p>
+
+
+<h4 data-number="3.1.2.3">Monolithic Kernel</h4>
+<p>Monolithic Kernel 的意思是<strong>宏内核</strong>，Linux 内核架构就是宏内核，意味着 Linux 的内核是一个完整的可执行程序，且拥有最高的权限。</p>
+<p>宏内核的特征是系统内核的所有模块，比如进程调度、内存管理、文件系统、设备驱动等，都运行在内核态。</p>
+<p>不过，Linux 也实现了动态加载内核模块的功能，例如大部分设备驱动是以可加载模块的形式存在的，与内核其他模块解藕，让驱动开发和驱动加载更为方便、灵活。</p>
+<figure>
+<img src="../../media/book/file102.png" alt="示意图" loading="lazy">
+</figure>
+<p>与宏内核相反的是<strong>微内核</strong>，微内核架构的内核只保留最基本的能力，比如进程调度、虚拟机内存、中断等，把一些应用放到了用户空间，比如驱动程序、文件系统等。这样服务与服务之间是隔离的，单个服务出现故障或者完全攻击，也不会导致整个操作系统挂掉，提高了操作系统的稳定性和可靠性。 </p>
+<p>微内核内核功能少，可移植性高，相比宏内核有一点不好的地方在于，由于驱动程序不在内核中，而且驱动程序一般会频繁调用底层能力的，于是驱动和硬件设备交互就需要频繁切换到内核态，这样会带来性能损耗。华为的鸿蒙操作系统的内核架构就是微内核。</p>
+<p>还有一种内核叫<strong>混合类型内核</strong>，它的架构有点像微内核，内核里面会有一个最小版本的内核，然后其他模块会在这个基础上搭建，然后实现的时候会跟宏内核类似，也就是把整个内核做成一个完整的程序，大部分服务都在内核中，这就像是宏内核的方式包裹着一个微内核。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">Windows 设计</h4>
+<p>当今 Windows 7、Windows 10 使用的内核叫 Windows NT，NT 全称叫 New Technology。</p>
+<p>下图是 Windows NT 的结构图片：</p>
+<figure>
+<img src="../../media/book/file103.png" alt="示意图" loading="lazy">
+</figure>
+<p>Windows 和 Linux 一样，同样支持 MutiTask 和 SMP，但不同的是，<strong>Window 的内核设计是混合型内核</strong>，在上图你可以看到内核中有一个 <em>MicroKernel</em> 模块，这个就是最小版本的内核，而整个内核实现是一个完整的程序，含有非常多模块。</p>
+<p>Windows 的可执行文件的格式与 Linux 也不同，所以这两个系统的可执行文件是不可以在对方上运行的。</p>
+<p>Windows 的可执行文件格式叫 PE，称为<strong>可移植执行文件</strong>，扩展名通常是<code>.exe</code>、<code>.dll</code>、<code>.sys</code>等。</p>
+<p>PE 的结构你可以从下图中看到，它与 ELF 结构有一点相似。</p>
+<figure>
+<img src="../../media/book/file104.png" alt="示意图" loading="lazy">
+</figure>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian">
+<div class="panel">
+<h2 class="sec">操作系统结构、引导与虚拟机 · 真实系统实现</h2>
+<nav class="tabbar tabbar-os" role="tablist">
+<button type="button" class="tab on" data-os="linux" role="tab" aria-selected="true">Linux</button>
+<button type="button" class="tab" data-os="windows" role="tab" aria-selected="false">Windows</button>
+<button type="button" class="tab" data-os="harmony" role="tab" aria-selected="false">HarmonyOS</button>
+<button type="button" class="tab" data-os="android" role="tab" aria-selected="false">Android</button>
+<button type="button" class="tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
+</nav>
+<div class="os-board">
+
+
+<div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · 宏内核、可加载模块与引导链</h3>
+<p>Linux 是典型的<strong>宏内核</strong>：进程调度、内存管理、文件系统、网络协议栈与设备驱动绝大部分运行在内核态，系统调用直接进入内核完成服务，因此路径短、效率高。同时 Linux 支持<strong>可加载内核模块（LKM）</strong>，驱动和文件系统可在运行时用 <code>insmod</code> / <code>modprobe</code> 载入，兼顾了一定灵活性。</p>
+<p>引导链为：固件（BIOS/UEFI）→ <strong>GRUB2</strong> 读取配置并加载内核映像 <code>vmlinuz</code> 与 initramfs → 内核解压、接管硬件、挂载根文件系统 → 执行 PID 1 的 <code>systemd</code> → 按 target 启动各项服务。GRUB2 配置文件由 <code>grub2-mkconfig</code> 生成，RHEL 系位于 <code>/boot/grub2/grub.cfg</code>，Debian/Ubuntu 系位于 <code>/boot/grub/grub.cfg</code>。</p>
+<pre><code><span class="cm"># 观察内核版本、初始化进程与已加载模块</span>
+uname -r
+ps -p 1 -o comm=                       <span class="cm"># 通常输出 systemd</span>
+lsmod | grep kvm                       <span class="cm"># 查看虚拟化相关内核模块</span>
+<span class="cm"># RHEL 系重新生成 GRUB2 引导配置</span>
+grub2-mkconfig -o /boot/grub2/grub.cfg</code></pre>
+<div class="note">
+  <span class="label">对照</span><br>
+  Linux 用模块机制弥补宏内核"庞大、耦合紧"的不足；微内核（如 MINIX 3、seL4）则把文件系统和驱动移出内核、作为用户态服务器，靠 IPC 通信换取更高的可靠性与可扩展性。
+</div>
+
+</div><div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · KVM 与 QEMU</h3>
+<p><strong>KVM（Kernel-based Virtual Machine）</strong>作为内核模块 <code>kvm.ko</code> 与 <code>kvm-intel.ko</code> / <code>kvm-amd.ko</code> 提供硬件虚拟化能力，通过设备节点 <code>/dev/kvm</code> 把虚拟机监控接口暴露给用户态。QEMU 负责设备模拟，配合 <code>-enable-kvm</code> 时由 CPU 的硬件虚拟化扩展（Intel VT-x / AMD-V）直接执行客户机代码，性能接近裸机。由于 VMM 能力内建在内核中、直接依托硬件，这类方案常按<strong>类型 1</strong>讨论。</p>
+<pre><code><span class="cm"># 确认 KVM 模块已加载，并启动一台客户机</span>
+lsmod | grep '^kvm'        <span class="cm"># kvm / kvm_intel 或 kvm_amd</span>
+qemu-system-x86_64 -enable-kvm -m 2048 \
+  -drive file=disk.qcow2,format=qcow2</code></pre>
+
+</div><div class="os-pane" data-os="windows" role="tabpanel"><h3 class="sub">Windows · 混合内核、BCD 引导与 Hyper-V</h3>
+<p>Windows NT 内核常被称为<strong>混合内核</strong>：执行体（对象管理、内存管理、进程线程管理等）运行在内核态，同时保留微内核式的调度与中断设计；核心映像为 <code>ntoskrnl.exe</code>。引导时 UEFI 固件加载 Windows Boot Manager（<code>bootmgfw.efi</code>），读取 <strong>BCD（Boot Configuration Data）</strong>，再由 <code>winload.efi</code> 加载内核与驱动，最后启动会话管理器并进入登录界面。BCD 可用 <code>bcdedit</code> 查询与修改，系统引导文件可用 <code>bcdboot</code> 重建。</p>
+<pre><code><span class="cm">:: 查看引导配置并重建系统引导文件（管理员权限的 cmd）</span>
+bcdedit /enum all
+bcdboot C:\Windows</code></pre>
+<p><strong>Hyper-V</strong> 是微软的<strong>类型 1</strong> 虚拟机管理程序：它直接运行在物理硬件之上，Windows 自身作为特权"根分区"运行，客户机各自运行在独立分区中，因此不依赖某个宿主 OS 来提供调度。启用后可用 PowerShell 的 Hyper-V cmdlet 管理虚拟机。</p>
+<pre><code><span class="cm"># 以管理员身份运行 PowerShell</span>
+bcdedit /set hypervisorlaunchtype auto
+Get-VM | Select-Object Name, State
+New-VM -Name lab -MemoryStartupBytes 2GB -NewVHDPath C:\lab.vhdx -NewVHDSizeBytes 20GB</code></pre>
+<div class="trap">
+  <span class="label">易错点</span><br>
+  Hyper-V 虽是通过 Windows 功能开启的，但它属于<strong>类型 1</strong>（VMM 直接在硬件上）；VMware Workstation、VirtualBox 属于<strong>类型 2</strong>（VMM 是宿主 OS 上的一个应用程序）。判别依据始终是 VMM 下方是否存在完整宿主操作系统。
+</div>
+
+</div><div class="os-pane" data-os="harmony" role="tabpanel"><h3 class="sub">HarmonyOS · 多内核架构与服务化结构</h3>
+<p>OpenHarmony 采用<strong>多内核</strong>设计：轻量系统（内存为百 KB 级）用无 MMU 的 <strong>LiteOS-M</strong>，小型系统用带 MMU、支持进程隔离的 <strong>LiteOS-A</strong>，标准系统（内存百 MB 级以上）则基于 <strong>Linux 内核</strong>。内核抽象层 KAL 向上统一提供 POSIX 等接口，使同一套系统服务能运行在不同内核之上，这正是"内核虽可替换、上层结构保持稳定"的分层思想。</p>
+<p>内核之上是<strong>系统服务层</strong>：系统能力以 System Ability（系统服务）形式注册到 SAMgr（系统能力管理器），应用通过分布式软总线调用本地或远端设备的能力，从而把"多机"组织成一台"超级终端"。引导方式随形态而异：标准系统通常由 U-Boot 加载 Linux 内核，再启动 init 与系统服务；轻量设备则在上电后由片内 ROM 代码把镜像搬到 RAM 并直接跳转到入口，没有复杂的引导装载器。</p>
+<div class="note">
+  <span class="label">对照</span><br>
+  Linux 是单一宏内核映像加可加载模块；HarmonyOS 用 KAL 把宏内核（Linux）与实时内核（LiteOS）统一到同一套框架下。两者都追求"上层接口稳定"，但实现途径不同：Linux 靠模块 ABI，HarmonyOS 靠内核抽象层与系统服务。
+</div>
+
+</div><div class="os-pane" data-os="android" role="tabpanel"><h3 class="sub">Android · Linux 内核之上的分层结构</h3>
+<p>Android 自底向上分为：<strong>Linux 内核</strong>（进程、内存、驱动、Binder 驱动）→ <strong>HAL 硬件抽象层</strong>（HIDL/AIDL 接口）→ <strong>Android Runtime（ART）</strong>与原生库 → <strong>Java/Kotlin 框架层</strong> → 应用层。新版引入 GKI（通用内核映像）以减少内核碎片化。它沿用 Linux 的宏内核结构，但通过 HAL 把厂商驱动放在用户态实现，体现了"内核最小化、接口稳定化"的思路。</p>
+<p>引导链为：Boot ROM → 引导装载器 → <code>boot</code> 分区中的内核与 ramdisk（新版把 ramdisk 拆到 <code>init_boot</code> / <code>vendor_boot</code>）→ 第一个用户态进程 <code>init</code> → 由 <strong>Zygote</strong> 孵化 <code>system_server</code> 与各应用进程。虚拟化方面，Android 12 起提供 <strong>AVF（Android Virtualization Framework）</strong>，以 crosvm 作为 VMM、依托 KVM 运行保护虚拟机（pVM），用于隔离敏感代码。</p>
+<div class="note">
+  <span class="label">要点</span><br>
+  Android 与 HarmonyOS 都建立在 Linux 内核之上，差别在上方：Android 以 ART 运行时 + 应用框架为主体，HarmonyOS 以系统能力管理器 + 分布式软总线为主体。
+</div>
+
+</div><div class="os-pane" data-os="macos" role="tabpanel"><h3 class="sub">macOS · XNU 混合内核与 launchd</h3>
+<p>macOS 的内核是 <strong>XNU</strong>，典型的<strong>混合内核</strong>：底层 Mach 提供线程、IPC（Mach 端口与消息）、虚拟内存和调度，上层 BSD 提供进程模型、POSIX 接口、文件系统与网络协议栈，两部分在同一内核地址空间内以函数调用通信，而非微内核的跨进程 IPC。设备驱动由 IOKit 框架管理，部分驱动可通过 DriverKit 移到用户态。</p>
+<p>引导链为：UEFI 固件 → <code>boot.efi</code> → 加载内核与驱动 → PID 1 的 <code>launchd</code> 读取配置文件，按 <code>launchd.plist</code> 启动系统守护进程与用户代理。虚拟化方面，macOS 提供 <strong>Hypervisor.framework</strong>，让用户态程序直接使用硬件虚拟化扩展而不必编写内核扩展；<strong>Virtualization.framework</strong> 在其上进一步提供设备模拟和完整的虚拟机管理接口。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="pager"><a href="../ch1-3/index.html"><span class="d">← 上一知识点</span><span class="t">程序运行环境</span></a><a class="nx" href="../ch2-1/index.html"><span class="d">下一知识点 →</span><span class="t">进程与线程</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · 操作系统结构、引导与虚拟机</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>

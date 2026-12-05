@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>目录 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item on" href="../ch4-2/index.html" aria-current="true"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第4章 文件管理</span><span class="sep">/</span><span class="cur">目录</span></div>
+<span class="eyebrow">第4章 · 文件管理</span>
+<h1>目录</h1>
+<p class="lead">目录结构、目录操作与硬链接/软链接</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <p>目录是文件控制块（或 inode 指针）的有序集合，用于按名字检索文件。</p>
+  <ul>
+    <li><strong>单级目录</strong>：全表一张，简单但不允许重名、检索慢。</li>
+    <li><strong>两级目录</strong>：主目录 + 用户目录，解决不同用户间重名。</li>
+    <li><strong>树形目录</strong>：层次清晰，用路径名定位；当前目录/工作目录可简化路径。</li>
+    <li><strong>无环图目录</strong>：在树形基础上允许共享（硬/软链接），需处理删除与一致性。</li>
+  </ul>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>对比项</th><th>硬链接</th><th>软链接（符号链接）</th></tr></thead>
+      <tbody>
+        <tr><td>本质</td><td>多个目录项指向同一 inode</td><td>独立文件，内容为目标路径</td></tr>
+        <tr><td>跨文件系统</td><td>一般不能</td><td>可以</td></tr>
+        <tr><td>原文件删除后</td><td>链接仍可访问（计数未清零）</td><td>链接悬空，指向无效路径</td></tr>
+        <tr><td>占用</td><td>增加链接计数</td><td>额外存放路径数据</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 按名存取的"地图"及其演进</h2>
+
+<div class="def">
+  <div class="label">目录</div>
+  目录是文件控制块（或 inode 指针）的有序集合，本质是<strong>一种特殊文件</strong>，其内容是若干目录项（文件名 → inode 号）。目录把"名字"翻译成"文件的物理位置"，实现按名存取。
+</div>
+
+<figure>
+<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="单级、两级、树形目录结构演进对比">
+  <defs>
+    <marker id="e1a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="300" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">目录结构的演进：从"一张表"到"一棵树"</text>
+
+  <text x="152" y="52" text-anchor="middle" font-size="13.5" font-weight="700" fill="#C25450">单级目录</text>
+  <rect x="35" y="66" width="235" height="160" rx="8" fill="#FBEFEF" stroke="#C25450" stroke-width="1.5"/>
+  <rect x="48" y="78" width="209" height="26" rx="4" fill="#C25450"/>
+  <text x="152" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">根目录表（全系统唯一）</text>
+  <g font-size="12" fill="#4A5568">
+    <text x="60" y="126">a.c　　　inode 12</text>
+    <text x="60" y="155">b.c　　　inode 18</text>
+    <text x="60" y="184">report　inode 25</text>
+    <text x="60" y="213">…　　　不能重名</text>
+  </g>
+  <text x="152" y="252" text-anchor="middle" font-size="11.5" fill="#7A8699">简单，但重名冲突、检索慢、无法分类</text>
+
+  <text x="430" y="52" text-anchor="middle" font-size="13.5" font-weight="700" fill="#E8A33D">两级目录</text>
+  <rect x="365" y="66" width="130" height="30" rx="6" fill="#E8A33D"/>
+  <text x="430" y="87" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">主目录（用户表）</text>
+  <path d="M400 96 L360 124 M460 96 L500 124" stroke="#E8A33D" stroke-width="2" marker-end="url(#e1a)" fill="none"/>
+  <g font-size="12" text-anchor="middle">
+    <rect x="300" y="128" width="115" height="28" rx="5" fill="#fff" stroke="#E8A33D"/><text x="358" y="147" fill="#A96A17">用户 u1</text>
+    <rect x="445" y="128" width="115" height="28" rx="5" fill="#fff" stroke="#E8A33D"/><text x="503" y="147" fill="#A96A17">用户 u2</text>
+  </g>
+  <g font-size="11.5" fill="#4A5568" text-anchor="middle">
+    <rect x="300" y="174" width="115" height="52" rx="5" fill="#FFF6E9" stroke="#E2E7EE"/>
+    <text x="358" y="194">a.c　　b.c</text><text x="358" y="214">test.c</text>
+    <rect x="445" y="174" width="115" height="52" rx="5" fill="#FFF6E9" stroke="#E2E7EE"/>
+    <text x="503" y="194">a.c　　c.c</text><text x="503" y="214">mail</text>
+  </g>
+  <text x="430" y="252" text-anchor="middle" font-size="11.5" fill="#7A8699">不同用户可同名；但仍不便分类与共享</text>
+
+  <text x="700" y="52" text-anchor="middle" font-size="13.5" font-weight="700" fill="#3E8E5A">树形目录</text>
+  <g font-size="11.5" text-anchor="middle" fill="#fff">
+    <rect x="665" y="66" width="70" height="26" rx="5" fill="#3E8E5A"/><text x="700" y="84" font-weight="700">/ (根)</text>
+    <rect x="585" y="116" width="70" height="26" rx="5" fill="#3E8E5A"/><text x="620" y="134">home</text>
+    <rect x="670" y="116" width="62" height="26" rx="5" fill="#3E8E5A"/><text x="701" y="134">usr</text>
+    <rect x="740" y="116" width="54" height="26" rx="5" fill="#3E8E5A"/><text x="767" y="134">etc</text>
+    <rect x="585" y="166" width="70" height="26" rx="5" fill="#3E8E5A"/><text x="620" y="184">stu</text>
+    <rect x="670" y="166" width="62" height="26" rx="5" fill="#3E8E5A"/><text x="701" y="184">bin</text>
+    <rect x="578" y="214" width="84" height="24" rx="4" fill="#fff" stroke="#3E8E5A"/><text x="620" y="231" fill="#2E6E43">a.c</text>
+    <rect x="578" y="246" width="84" height="24" rx="4" fill="#fff" stroke="#3E8E5A"/><text x="620" y="263" fill="#2E6E43">docs</text>
+  </g>
+  <g stroke="#3E8E5A" stroke-width="1.6" marker-end="url(#e1a)" fill="none">
+    <path d="M695 92 L625 112"/><path d="M700 92 L700 112"/><path d="M705 92 L763 112"/>
+    <path d="M620 142 L620 162"/><path d="M701 142 L701 162"/>
+    <path d="M610 192 L600 210"/><path d="M630 192 L635 240"/>
+  </g>
+  <text x="770" y="252" text-anchor="middle" font-size="11.5" fill="#7A8699">路径唯一、层次清晰</text>
+</svg>
+<figcaption>单级 → 两级 → 树形：解决重名、便于管理与定位</figcaption>
+</figure>
+
+<div class="grid">
+  <div class="card">
+    <h5>单级目录 <span class="tag r">最简单</span></h5>
+    <p>全系统一张目录表，实现简单；但不允许重名、文件多时检索慢、不便于分类与共享。</p>
+  </div>
+  <div class="card">
+    <h5>两级目录 <span class="tag">主目录 + 用户目录</span></h5>
+    <p>为每个用户建一个目录，解决不同用户之间的重名问题；但用户内部仍不便分类，文件共享困难。</p>
+  </div>
+  <div class="card">
+    <h5>树形目录 <span class="tag g">主流</span></h5>
+    <p>层次清晰，用路径名唯一定位文件，支持当前目录 / 工作目录与相对路径；不便共享（需链接形成无环图）。</p>
+  </div>
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">树形目录的路径与目录操作</h2>
+
+<figure>
+<svg viewBox="0 0 860 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="树形目录中的绝对路径、相对路径与目录项结构">
+  <defs>
+    <marker id="e2a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="290" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">用路径定位文件：绝对路径与相对路径</text>
+
+  <g font-size="12" text-anchor="middle" fill="#fff">
+    <rect x="165" y="46" width="64" height="28" rx="5" fill="#1F5C99"/><text x="197" y="65" font-weight="700">/ 根</text>
+    <rect x="80" y="100" width="68" height="26" rx="5" fill="#1F5C99"/><text x="114" y="118">home</text>
+    <rect x="163" y="100" width="60" height="26" rx="5" fill="#1F5C99"/><text x="193" y="118">etc</text>
+    <rect x="238" y="100" width="60" height="26" rx="5" fill="#1F5C99"/><text x="268" y="118">usr</text>
+    <rect x="80" y="154" width="68" height="26" rx="5" fill="#3E8E5A"/><text x="114" y="172">stu ←当前</text>
+    <rect x="238" y="154" width="60" height="26" rx="5" fill="#1F5C99"/><text x="268" y="172">bin</text>
+    <rect x="58" y="210" width="52" height="24" rx="4" fill="#fff" stroke="#3E8E5A"/><text x="84" y="227" fill="#2E6E43">a.c</text>
+    <rect x="120" y="210" width="52" height="24" rx="4" fill="#fff" stroke="#3E8E5A"/><text x="146" y="227" fill="#2E6E43">docs</text>
+  </g>
+  <g stroke="#1F5C99" stroke-width="1.6" marker-end="url(#e2a)" fill="none">
+    <path d="M185 74 L120 96"/><path d="M195 74 L193 96"/><path d="M205 74 L263 96"/>
+    <path d="M114 126 L114 150"/><path d="M268 126 L268 150"/>
+    <path d="M100 180 L84 206"/><path d="M130 180 L146 206"/>
+  </g>
+
+  <rect x="330" y="44" width="510" height="212" rx="10" fill="#F7F9FC" stroke="#E2E7EE"/>
+  <g font-size="13" fill="#4A5568">
+    <text x="352" y="76" font-weight="700" fill="#16467A">绝对路径（从根出发）</text>
+    <text x="366" y="103" font-family="monospace" fill="#1B2430">/home/stu/a.c</text>
+    <text x="352" y="140" font-weight="700" fill="#2E6E43">相对路径（从当前目录 /home/stu 出发）</text>
+    <text x="366" y="167" font-family="monospace" fill="#1B2430">docs/t.txt　　　../stu/a.c</text>
+  </g>
+  <rect x="350" y="186" width="470" height="52" rx="7" fill="#E8F1F9" stroke="#1F5C99"/>
+  <g font-size="12.5" fill="#4A5568">
+    <text x="366" y="207" font-weight="700" fill="#16467A">目录项结构：文件名 ｜ inode 号</text>
+    <text x="366" y="228" font-family="monospace">a.c ｜ 251　　docs ｜ 308　　. ｜ 本目录　.. ｜ 父目录</text>
+  </g>
+</svg>
+<figcaption>路径名唯一定位文件；"." 与 ".." 是目录中两个特殊目录项</figcaption>
+</figure>
+
+<ol class="steps">
+  <li><strong>创建目录 mkdir</strong>：在父目录中新增一个目录项，并为新目录分配 inode 与数据块（存放其自身的目录项）。</li>
+  <li><strong>删除目录 rmdir</strong>：仅允许删除<strong>空目录</strong>；回收 inode 与数据块，并从父目录移除对应目录项。</li>
+  <li><strong>打开 / 读目录</strong>：目录可像文件一样被 open，用 readdir / getdents 逐项读出其中的目录项。</li>
+  <li><strong>改变当前目录 chdir</strong>：更新进程的当前目录指针，使相对路径有解析起点。</li>
+  <li><strong>重命名 rename</strong>：修改目录项中的文件名；在同一文件系统内通常只是改目录项，不搬动文件数据。</li>
+</ol>
+
+<div class="warn">
+  <span class="label">注意</span><br>
+  删除非空目录需先递归删除其中内容。目录树中<strong>不能出现环</strong>：只有根目录的父目录指向自己（.. 指向 /）；若允许对目录建立硬链接，就可能形成环导致路径查找无限循环，这也是普通用户不能对目录建硬链接的原因。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">无环图目录与共享</h2>
+
+<figure>
+<svg viewBox="0 0 860 255" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="无环图目录中硬链接共享与软链接指向示意">
+  <defs>
+    <marker id="e3a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1F5C99"/></marker>
+    <marker id="e3b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#C25450"/></marker>
+  </defs>
+  <rect width="860" height="255" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">无环图目录：在树的基础上允许共享（链接）</text>
+
+  <g font-size="12" text-anchor="middle" fill="#fff">
+    <rect x="385" y="46" width="78" height="28" rx="5" fill="#1F5C99"/><text x="424" y="65" font-weight="700">/ 根</text>
+    <rect x="210" y="110" width="90" height="28" rx="5" fill="#1F5C99"/><text x="255" y="129">/proj1</text>
+    <rect x="545" y="110" width="90" height="28" rx="5" fill="#1F5C99"/><text x="590" y="129">/proj2</text>
+    <rect x="170" y="185" width="130" height="34" rx="5" fill="#E8F1F9" stroke="#1F5C99"/><text x="235" y="207" fill="#16467A">report.c（原名）</text>
+    <rect x="505" y="185" width="130" height="34" rx="5" fill="#E8F1F9" stroke="#1F5C99"/><text x="570" y="207" fill="#16467A">copy.c（硬链接）</text>
+    <rect x="650" y="185" width="120" height="34" rx="5" fill="#FBEFEF" stroke="#C25450"/><text x="710" y="207" fill="#C25450">link.c（软链接）</text>
+  </g>
+  <g stroke="#1F5C99" stroke-width="1.8" marker-end="url(#e3a)" fill="none">
+    <path d="M405 74 L265 106"/><path d="M445 74 L580 106"/>
+    <path d="M240 138 L235 181"/><path d="M570 138 L570 181"/>
+  </g>
+  <path d="M650 202 L304 202" stroke="#C25450" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#e3b)" fill="none"/>
+  <text x="355" y="246" text-anchor="middle" font-size="11.5" fill="#C25450">虚线：软链接保存路径 /proj1/report.c</text>
+  <text x="700" y="246" text-anchor="middle" font-size="11.5" fill="#1F5C99">report.c 与 copy.c 共享 inode（计数 2）</text>
+</svg>
+<figcaption>无环图目录：两条实线共享同一 inode（硬链接），红色虚线是保存路径的软链接</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>对比项</th><th>硬链接</th><th>软链接（符号链接）</th></tr></thead>
+<tbody>
+<tr><td><strong>本质</strong></td><td>多个目录项指向同一 inode</td><td>独立文件，内容为目标文件的路径</td></tr>
+<tr><td><strong>跨文件系统</strong></td><td>一般不能</td><td>可以</td></tr>
+<tr><td><strong>原文件删除后</strong></td><td>链接仍可访问（计数未清零）</td><td>链接悬空，指向无效路径</td></tr>
+<tr><td><strong>占用</strong></td><td>增加一个目录项，链接计数 +1</td><td>额外 inode + 路径数据块</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="trap">
+  <span class="label">易错点</span><br>
+  无环图目录通过<strong>链接共享</strong>让同一文件出现在多处，但必须保证图中<strong>无环</strong>：删除共享结点时要正确维护链接计数，计数为 0 才真正删除文件；否则会留下"悬空指针"或造成查找死循环。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27842" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》8.3 文件目录</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27842" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27842</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/11_FileSystemInterface.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 11 章 文件系统接口</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/11_FileSystemInterface.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/11_FileSystemInterface.html</a><p class="ref-d">单级/两级/树形/无环图目录结构的对比，以及目录操作（创建、删除、遍历、重命名）的语义。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf" target="_blank" rel="noopener">OSTEP · 第 39 章 Files and Directories</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf</a><p class="ref-d">重点讲目录就是「文件名 → inode 号」的映射表，并解释硬链接与符号链接的区别。</p></li><li class="ref-item"><a class="ref-t" href="https://os.aimersociety.com/file-allocation.html" target="_blank" rel="noopener">OS Algorithms · 文件分配模拟</a><a class="ref-u" href="https://os.aimersociety.com/file-allocation.html" target="_blank" rel="noopener">https://os.aimersociety.com/file-allocation.html</a><p class="ref-d">演示连续分配、链接分配、索引分配下目录项与磁盘块的组织方式，直观看到硬链接指向同一 inode 的效果。</p></li><li class="ref-item"><a class="ref-t" href="https://www.kernel.org/doc/html/latest/filesystems/index.html" target="_blank" rel="noopener">Linux 内核文档 · 文件系统</a><a class="ref-u" href="https://www.kernel.org/doc/html/latest/filesystems/index.html" target="_blank" rel="noopener">https://www.kernel.org/doc/html/latest/filesystems/index.html</a><p class="ref-d">看 Linux 中 dentry（目录项缓存）与 inode 的真实数据结构与生命周期。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch4-2.js">
+<div class="panel viz-panel">
+<style>
+.f2-body{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:12px}
+.f2-card{border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:12px;min-width:0}
+.f2-subtitle{font-size:11.5px;font-weight:700;color:var(--ink-faint);margin-bottom:9px;letter-spacing:.03em}
+.f2-node{display:flex;align-items:center;gap:8px;padding-top:5px;padding-bottom:5px;border-radius:6px;font-size:12.5px;transition:.18s;white-space:nowrap;overflow:hidden}
+.f2-badge{width:20px;height:20px;border-radius:5px;color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;background:#9270CA}
+.f2-badge.dir{background:#5B8FF9}.f2-badge.file{background:#5AD8A6}.f2-badge.link{background:#F6BD16;color:#5C4200}
+.f2-nm{color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.f2-ino{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);flex:0 0 auto}
+.f2-node.cwd{background:var(--accent-soft)}
+.f2-node.visited{background:#F0F5FA}.f2-node.visited .f2-nm{color:var(--accent-deep)}
+.f2-node.active{background:#FFF4D6;box-shadow:inset 0 0 0 1px #EBD391}
+.f2-node.found{background:#E9F6EE;box-shadow:inset 0 0 0 1px #A9DBBE}
+.f2-node.new{background:#ECF7F0;box-shadow:inset 0 0 0 1px #B9E0C6}
+.f2-node.err{background:#FDECEA;box-shadow:inset 0 0 0 1px #EBA9A5}
+.f2-node.del .f2-nm{text-decoration:line-through;color:var(--ink-faint);opacity:.65}
+.f2-inodes{display:flex;flex-direction:column;gap:7px;max-height:310px;overflow:auto}
+.f2-inode{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--paper);transition:.18s}
+.f2-inode.hi{border-color:#C25450;box-shadow:0 0 0 2px rgba(194,84,80,.14);background:#FDECEA}
+.f2-inode.dead{opacity:.45;background:#F6F7F9}
+.f2-inode.dead .f2-in-top b{text-decoration:line-through}
+.f2-in-top{display:flex;justify-content:space-between;font-size:11.5px;color:var(--accent-deep)}
+.f2-in-top span{color:var(--ink-faint)}
+.f2-in-label{font-size:12px;color:var(--ink);margin:3px 0;font-family:var(--mono)}
+.f2-in-meta{font-size:10.5px;color:var(--ink-faint)}
+.f2-in-meta b{color:#A96A17}
+.f2-ent-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.f2-ent{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:12px}
+.f2-ent th,.f2-ent td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--line)}
+.f2-ent th{color:var(--ink-faint);font-weight:600;font-size:11px}
+.f2-ent tr.match{background:#E9F6EE}.f2-ent tr.match td{color:#2D7245;font-weight:700}
+.f2-ent tr.del td{text-decoration:line-through;opacity:.5}
+.f2-bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.f2-prog{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.f2-seg{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:5px 9px;font-size:12px;font-family:var(--mono);color:var(--ink-faint)}
+.f2-seg.active{background:#FFF4D6;border-color:#EBD391;color:#8A6100;font-weight:700}
+.f2-seg.done{background:#E9F6EE;border-color:#A9DBBE;color:#2D7245;font-weight:700}
+.f2-arrow{color:var(--ink-faint)}
+.f2-chain{font-size:12px;font-family:var(--mono);color:var(--accent-deep);line-height:1.7;word-break:break-all}
+.f2-link{font-size:12.5px;border-radius:7px;padding:9px 11px;line-height:1.5}
+.f2-link.ok{background:#ECF7F0;border:1px solid #A9DBBE;color:#2D7245}
+.f2-link.bad{background:#FDECEA;border:1px solid #EBA9A5;color:#A5322E}
+.f2-link.gone{background:var(--bg);border:1px solid var(--line);color:var(--ink-faint)}
+.f2-muted{font-size:12px;color:var(--ink-faint);font-style:italic}
+@media (max-width:900px){.f2-body,.f2-bottom{grid-template-columns:1fr}}
+</style>
+  <h2 class="sec">目录 · 文件目录检索与链接 · 交互式动画演示</h2>
+  <p class="viz-intro">目录的本质是“文件名到 inode 号”的映射表。这里先用一棵树形目录，逐步演示<strong>绝对路径 / 相对路径</strong>怎样逐层匹配目录项；再切换<strong>硬链接与软链接</strong>，观察创建链接、删除原文件、再次访问链接时，引用计数和悬空指针的不同表现。</p>
+
+  <div class="viz-toolbar">
+    <div class="algo-tabs" role="tablist">
+      <button type="button" class="algo-tab on" data-algo="abs">绝对路径检索</button>
+      <button type="button" class="algo-tab" data-algo="rel">相对路径检索</button>
+      <button type="button" class="algo-tab" data-algo="hard">硬链接</button>
+      <button type="button" class="algo-tab" data-algo="soft">软链接</button>
+    </div>
+  </div>
+
+  <div class="viz-inputs">
+    <div class="viz-inputs-head"><span class="ic">⚙</span> 演示设置（固定示例）</div>
+    <div class="f1-params">
+      <div class="pi-row">绝对路径：<b>/home/user/file.txt</b> · 相对路径：从 <b>/home/user</b> 出发的 <b>../user/file.txt</b></div>
+      <div class="pi-row">目标文件 file.txt 位于 inode <b>9</b> · 软链接分配新 inode <b>10</b></div>
+    </div>
+    <div class="viz-note">左侧为目录树，中间为 inode 节点信息，右侧为当前目录的目录项表。<strong>黄色</strong>表示正在解析的目录项，<strong>红色</strong>表示被删除或出错的对象。</div>
+  </div>
+
+  <div class="viz-stage">
+    <div class="stage-head">
+      <span class="policy-name" id="demoName">绝对路径检索 Absolute Path</span>
+      <span class="clock">当前目录 <b id="curDirLabel">/</b> · 引用计数 <b id="refCount">—</b></span>
+    </div>
+    <div class="f2-body" style="padding:12px">
+      <div class="f2-card"><div class="col-title">目录树 Directory Tree</div><div id="treeBox"></div></div>
+      <div class="f2-card"><div class="col-title">inode 节点</div><div class="f2-inodes" id="inodeBox"></div></div>
+      <div class="f2-card"><div class="col-title">目录项表</div><div id="entryBox"></div></div>
+    </div>
+    <div class="f2-bottom" style="padding:0 12px 14px">
+      <div class="f2-card"><div id="pathBox"></div></div>
+      <div class="f2-card"><div id="linkBox"></div></div>
+    </div>
+  </div>
+
+  <div class="viz-controls">
+    <span class="step-info">步骤 <b id="stepCur">1</b> / <b id="stepTotal">1</b></span>
+    <button type="button" class="ctrl-btn" id="btnReset" title="重置">⟲</button>
+    <button type="button" class="ctrl-btn" id="btnPrev" title="上一步">◀</button>
+    <button type="button" class="ctrl-btn play" id="btnPlay" title="播放/暂停">▶</button>
+    <button type="button" class="ctrl-btn" id="btnNext" title="下一步">▶|</button>
+    <div class="speed-ctrl">
+      <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+      <button type="button" class="speed-btn on" data-speed="1">1×</button>
+      <button type="button" class="speed-btn" data-speed="2">2×</button>
+    </div>
+  </div>
+
+  <div class="viz-stats">
+    <div class="stats-title">本步状态说明</div>
+    <div class="step-desc" id="stepDesc">点击播放或下一步开始演示。</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>项目</th><th>当前值</th><th>说明</th></tr></thead>
+        <tbody id="statBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="compare-area">
+    <div class="stats-title">硬链接与软链接对比</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>对比项</th><th>硬链接</th><th>软链接（符号链接）</th></tr></thead>
+        <tbody>
+          <tr><td>目录项指向</td><td>直接指向同一个 inode</td><td>保存目标文件的路径字符串</td></tr>
+          <tr><td>是否新建 inode</td><td>否，只是多一条目录项</td><td>是，新建 inode 存放路径</td></tr>
+          <tr><td>目标引用计数</td><td>创建时 +1，删除链接时 -1</td><td>不改变</td></tr>
+          <tr><td>删除原文件后</td><td>链接仍可正常访问文件内容</td><td>链接悬空，访问失败</td></tr>
+          <tr><td>删除链接的影响</td><td>计数减 1，归零才回收文件</td><td>只回收链接自身，不影响目标</td></tr>
+          <tr><td>跨文件系统</td><td>通常不允许</td><td>允许</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="compare-note">
+      <div class="cn ok"><b>硬链接</b>本质上是“同一个文件的多个名字”。只有引用计数降为 0 时，inode 和数据块才真正被回收。</div>
+      <div class="cn"><b>软链接</b>是一个独立的小文件，内容是路径。它通过二次解析找到目标，因此目标改名或删除后会出现悬空链接。</div>
+      <div class="cn"><b>路径解析</b>从根目录（绝对路径）或当前工作目录（相对路径）出发，逐级读取目录项中的“名字 → inode 号”，直到最后一级。</div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 15 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：虚拟页式管理、地址翻译</span>
+</div>
+<div class="exam-stem"><p>某 32 位系统采用基于二级页表的请求分页存储管理方式，按字节编址，页目录项和页表项长度均为 4 字节，虚拟地址结构如下所示。</p>
+<p>页目录号（10 位）  页号（10 位）  页内偏移量（12 位）</p>
+<p>某 C 程序中数组 a[1024][1024]的起始虚拟地址为 1080 0000H，数组元素占 4 字节，该程序运行时，其进程的页目录起始物理地址为 0020 1000H，请回答下列问题。</p>
+<p>(1) 数组元素 a[1][2]的虚拟地址是什么？对应的页目录号和页号分别是什么？对应的页目录项的物理地址是什么？若该目录项中存放的页框号为 00301H，则 a[1][2]所在页对应的页表项的物理地址是什么？</p>
+<p>(2) 数组 a 在虚拟地址空间中所占区域是否必须连续？在物理地址空间中所占区域是否必须连续？</p>
+<p>(3) 已知数组 a 按行优先方式存放，若对数组 a 分别按行遍历和按列遍历，则哪一种遍历方式的局部性更好？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1） ①页面大小= 2^12 B = 4096B = 4KB。每个数组元素 4B，每个页面可以存放 4KB/4B= 1024 个数组元素，正好是数组的一行，数组 a 按行优先方式存放。10800000H 的虚 页号为 10800H，因此 a[0] 行存放在虚页号为 10800H 的页面中，a[1] 行存放在页号 为 10801H 的页面中。a[1][2] 的虚拟地址为 10801000H+4×2=10801008H。</p>
+<p>②转换为二进制 0001 0000 1000 0000 0001 0000 0000 1000，根据虚拟地址结构可知，对 应的页目录号为 042H，页号为 001H。</p>
+<p>③进程的页目录表起始地址为 00201000H，每个页目录项长 4B，因此 042H 号页目录 项的物理地址是 00201000H+4×42H=00201108H。</p>
+<p>④页目录项存放的页框号为 00301H，二级页表的起始地址为 00301000H，因此 a[1][2] 所在页的页号为 001H，每个页表项 4B，因此对应的页表项物理地址是 00301000H + 001H×4 = 00301004H。</p>
+<p>2）根据数组的随机存取特点，数组 a 在虚拟地址空间中所占的区域必须连续，由于数组 a 不止占用一页，相邻逻辑页在物理上不一定相邻，因此数组 a 在物理地址空间中所占的 区域可以不连续。</p>
+<p>3）由 1）可知每个页面正好可以存放一整行的数组元素，“按行优先方式存放”意味着数 组的同一行的所有元素都存放在同一个页面中，同一列的各个元素都存放在不同的页面 中，因此数组 a 按行遍历的局部性较好。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：目录、inode</span>
+</div>
+<div class="exam-stem"><p>某文件系统的目录项由文件名和索引结点号构成。若每个目录项长度为 64 字节，其中 4 字节存放索引结点号，60 字节存放文件名。文件名由小写英文字母构成，则该文件系统能创建的文件数量的上限为（ ）。</p>
+<p>A. 2^26</p>
+<p>B. 2^32</p>
+<p>C. 2^60</p>
+<p>D. 2^64</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在总长为 64 字节的目录项中，索引结点占 4 字节，即 32 位。不同目录下的文件的文件名可以相同，所以在考虑系统创建最多文件数量时，只需考虑索引结点的个数，即创建文件数量上限 = 索引结点数量上限。整个系统中最多存储 2^32 个索引结点，因此整个系统最多可以表示 2^32 个文件，选项 B 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：地址翻译、页表</span>
+</div>
+<div class="exam-stem"><p>某计算机主存按字节编址，采用二级分页存储管理，地址结构如下所示：</p>
+<p>虚拟地址 20501225H 对应的页目录号、页号分别是（ ）。</p>
+<p>A. 081H、101H</p>
+<p>B. 081H、401H</p>
+<p>C. 201H、101H</p>
+<p>D. 201H、401H</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>题中给出的是十六进制地址，首先将它转化为二进制地址，然后用二进制地址去匹配题中对应的地址结构。转换为进制地址和地址结构的对应关系如下所示。</p>
+<p>2050 1225H = 0010 0000 01010000 00010010 00100101</p>
+<p>前 10 位、1120 位、2132 位分别对应页目录号、页号和页内偏移。把页目录号、页号单独拿出，转换为十六进制时缺少的位数在高位补零，0000 1000 0001、0001 0000 0001 分别对应 081H、101H，选项 A 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 45 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：地址翻译、clock算法</span>
+</div>
+<div class="exam-stem"><p>请根据题 44 图给出的虚拟存储管理方式，回答下列问题。</p>
+<p>(1) 某虚拟地址对应的页目录号为 6，在相应的页表中对应的页号为 6，页内偏移量为 8，该虚拟地址的十六进制表示是什么？</p>
+<p>(2) 寄存器 PDBR 用于保存当前进程的页目录起始地址，该地址是物理地址还是虚拟地址？进程切换时，PDBR 的内容是否会变化？说明理由。同一进程的线程切换时，PDBR 的内容是否会变化？说明理由。</p>
+<p>(3) 为了支持改进型 CLOCK 置换算法，需要在页表项中设置哪些字段？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）由图可知，地址总长度为 32 位，高 20 位为虚页号，低 12 位为页内地址，且虚页号高 10 位为页目录号，低 10 位为页号。十六进制表示为 01806008H。</p>
+<p>2）PDBR 为页目录基址地址寄存器（Page-Directory Base Register），其存储页目录表物理内存基地址。进程切换时，PDBR 的内容会变化；同一进程的线程切换时，PDBR 的内容不会变化。每个进程的地址空间、页目录和 PDBR 的内容存在一一对应的关系。进程切换时，地址空间发生了变化，对应的页目录及其起始地址也相应变化，因此需要用进程切换后当前进程的页目录起始地址刷新 PDBR。同一进程中的线程共享该进程的地址空间，其线程发生切换时，地址空间不变，线程使用的页目录不变，因此 PDBR 的内容也不变。</p>
+<p>3）改进型 Clock 置换算法需要用到使用位和修改位，故需要设置访问字段（使用位）和修改字段（脏位）。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 45 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：页表、地址翻译、中断IO</span>
+</div>
+<div class="exam-stem"><p>假定题 44 给出的计算机 M 采用二级分页虚拟存储管理方式，虚拟地址格式如下：</p>
+<p>| 页目录号（10 位） | 页表索引（10 位） | 页内偏移量（12 位） |</p>
+<p>请针对题 43 的函数 f1 和题 44 中的机器指令代码，回答下列问题。</p>
+<p>(1) 函数 f1 的机器指令代码占多少页？</p>
+<p>(2) 取第 1 条指令（push ebp）时，若在进行地址变换的过程中需要访问内存中的页目录和页表，则会分别访问它们各自的第几个表项（编号从 0 开始）？</p>
+<p>(3) M 的 I/O 采用中断控制方式。若进程 P 在调用 f1 之前通过 scanf() 获取 n 的值，则在执行 scanf() 的过程中，进程 P 的状态会如何变化？CPU 是否会进入内核态？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）函数 1 的代码段中所有指令的虚拟地址的高 20 位相同，因此 1 的机器指令代码在同 一页中，仅占用 1 页。（1 分）页目录号用于寻找页目录的表项，该表项包含页表的位置。页表 索引用于寻找页表的表项，该表项包含页的位置。</p>
+<p>2）push ebp 指令的虚拟地址的最高 10 位（页目录号）为 0000000001，中间 10 位（页 表索引）为 0000000001，所以，取该指令时访问了页目录的第 1 个表项，（1 分）在对应的页 表中访问了第 1 个表项。（1 分）</p>
+<p>3）在执行 scanf0 的过程中，进程 P 因等待输入而从执行态变为阻塞态。（1 分）输入结束 时，P 被中断处理程序唤醒，变为就绪态。（1 分）P 被调度程序调度，变为运行态。（1 分）CPU 状态会从用户态变为内核态。（1 分）</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：inode、文件链接</span>
+</div>
+<div class="exam-stem"><p>若文件 f1 的硬链接为 f2，两个进程分别打开 f1 和 f2，获得对应的文件描述符为 fd1 和 fd2，则下列叙述中，正确的是（ ）。</p>
+<p>Ⅰ. f1 和 f2 的读写指针位置保持相同</p>
+<p>Ⅱ. f1 和 f2 共享同一个内存索引结点</p>
+<p>Ⅲ. fd1 和 fd2 分别指向各自的用户打开文件表中的一项</p>
+<p>A. 仅Ⅲ</p>
+<p>B. 仅Ⅱ、Ⅲ</p>
+<p>C. 仅Ⅰ、Ⅱ</p>
+<p>D. Ⅰ、Ⅱ和Ⅲ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>背景知识：</p>
+<p>硬链接：f1 和 f2 是同一个 inode 的两个目录项（即它们指向同一个文件的 inode），共享 相同的索引节点（inode） 和数据块。</p>
+<p>打开文件的过程：</p>
+<p>每个进程在打开文件时会创建：</p>
+<p>一个对应的 用户级打开文件表项（即 fd 指向它）</p>
+<p>用户打开文件表项再指向 系统级打开文件表项（Open File Table）</p>
+<p>系统级表项包含文件的读写偏移量（读写指针）和对 inode 的引用</p>
+<p>分析选项：</p>
+<p>Ⅰ. f1 和 f2 的读写指针位置保持相同</p>
+<p>❌ 错误。</p>
+<p>虽然 f1 和 f2 是同一个文件（硬链接），但两个进程分别打开它们时，会在系统级打开文件表中生成两个不同的表项，每个表项维护独立的文件偏移量（读写指针），所以互不影响。</p>
+<p>Ⅱ. f1 和 f2 共享同一个内存索引结点</p>
+<p>✅ 正确。</p>
+<p>硬链接的本质就是多个目录项共享同一个 inode。即使路径不同（f1 和 f2），它们最终指向的是同一个 inode。</p>
+<p>Ⅲ. fd1 和 fd2 分别指向各自的用户打开文件表中的一项</p>
+<p>✅ 正确。</p>
+<p>每个进程维护自己的文件描述符表（用户级文件表），fd1 和 fd2 分别是两个不同进程打开文件得到的描述符，它们自然是指向各自进程的用户打开文件表项。</p>
+<p>Ⅱ 和 Ⅲ 正确，因此，正确答案为 B。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：磁盘格式化</span>
+</div>
+<div class="exam-stem"><p>下列选项中，磁盘逻辑格式化程序所做的工作是（ ）。</p>
+<p>Ⅰ. 对磁盘进行分区</p>
+<p>Ⅱ. 建立文件系统的根目录</p>
+<p>Ⅲ. 确定磁盘扇区校验码所占位数</p>
+<p>Ⅳ. 对保存空闲磁盘块信息的数据结构进行初始化</p>
+<p>A. 仅Ⅱ</p>
+<p>B. 仅Ⅱ、Ⅳ</p>
+<p>C. 仅Ⅲ、Ⅳ</p>
+<p>D. 仅Ⅰ、Ⅱ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>一个新的磁盘是一个空白盘，必须分成扇区以便磁盘控制器能读和写，这个过程称为 物理格式化。低级格式化为磁盘的每个扇区采用特别的数据结构，包括校验码，III 错误。为了使用磁盘存储文件，操作系统还需要将其数据结构记录在磁盘上。这分为两步。第一步是将磁盘分为由一个或多个柱面组成的分区，每个分区可以作为一个独立的磁盘，I 错误。在分区之后，第二步是 逻辑格式化（创建文件系统）。在这一步，操作系统将初始的文件系统数据结构存储到磁盘上。这些数据结构包括空闲和已分配的空间和一个初始 为空的目录，II、IV 正确。所以选 B。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 47 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：目录、外存空间管理</span>
+</div>
+<div class="exam-stem"><p>某磁盘文件系统使用链接分配方式组织文件，簇大小为 4KB。目录文件的每个目录项包括文件名和文件的第一个簇号，其他簇号存放在文件分配表 FAT 中。</p>
+<p>(1) 假定目录树如下图所示，各文件占用的簇号及顺序如下表所示，其中 dir、dir1 是目录，file1、file2 是用户文件。请给出所有目录文件的内容。</p>
+<p>[图表] dir dir1 file1 file2 文件名 簇号 dir 1 dir1 48 file1 100、106、108 file2 200、201、202</p>
+<p>(2) 若 FAT 的每个表项仅存放簇号，占 2 个字节，则 FAT 的最大长度为多少字节？该文件系统支持的文件长度最大是多少？</p>
+<p>(3) 系统通过目录文件和 FAT 实现对文件的按名存取，说明 file1 的 106、108 两个簇号分别存放在 FAT 的哪个表项中。</p>
+<p>(4) 假设仅 FAT 和 dir 目录文件已读入内存，若需将文件 dir/dir1/file1 的第 5000 个字节读入内存，则要访问哪几个簇？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）两个目录文件 dir 和 dirl 的内容如下表所示。（3 分）</p>
+<p>[图表] dir1 48 文件名 簇号 dir 目录文件 file1 100 文件名 簇号 dir1 目录文件 file2 200</p>
+<p>【评分说明】每个目录项的内容正确给 1 分，共 3 分。</p>
+<p>2）由于 FAT 的簇号为 2 个字节，即 16 比特，因此在 FAT 表中最多允许 2¹⁶（65536）个表项，一个 FAT 文件最多包含 2¹⁶（65536）个簇。FAT 的最大长度为 2¹⁶×2B=128KB。（1 分）文件的最大长度是 2¹⁶×4KB=256MB。（1 分）</p>
+<p>【评分说明】若考生考虑到文件结束标志、坏块标志等，且答案正确，同样给分。</p>
+<p>3）在 FAT 的每个表项中存放下一个簇号。file1 的簇号 106 存放在 FAT 的 100 号表项中，（1 分）簇号 108 存放在 FAT 的 106 号表项中。（1 分）</p>
+<p>4）先在 dir 目录文件里找到 dir1 的簇号，然后读取 48 号簇，得到 dir1 目录文件，接着找到 file1 的第一个簇号，据此在 FAT 里查找 file1 的第 5000 个字节所在的簇号，最后访问磁盘中的该簇。因此，需要访问目录文件 dir1 所在的 48 号簇，（1 分）及文件 file1 的 106 号簇。（1 分）</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：页表、虚拟页式管理</span>
+</div>
+<div class="exam-stem"><p>某计算机系统按字节编址，采用二级页表的分页存储管理方式，虚拟地址格式如下所示：</p>
+<p>页目录号（10 位）页表索引（10 位）页内偏移量（12 位）</p>
+<p>请回答下列问题。</p>
+<p>(1) 页和页框的大小各为多少字节？进程的虚拟地址空间大小为多少页？</p>
+<p>(2) 假定页目录项和页表项均占 4 个字节，则进程的页目录和页表共占多少页？要求写出计算过程。</p>
+<p>(3) 若某指令周期内访问的虚拟地址为 0100 0000H 和 0111 2048H，则进行地址转换时共访问多少个二级页表？要求说明坪由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）在分页存储管理方式 中，将用户程序的地址空间分为若干固定大小的区域，称为“页”或“页面”。相应地，将内存空间分为若干物理块或页框（frame），页和页框大小相同。因此，页和页框大小均为 212 B = 4 KB。进程的虚拟地址空间大小为 232/212=220 页。</p>
+<p>2） (210×4)/212 （页目录所占页数）+ (220×4)/212 （页表所占页数）= 1025 页。</p>
+<p>3）需要访问一个二级页表。因为虚拟地址 01000000H 和 01112048H 的最高 10 位的值都是 4，页目录号相同，访问的是同一个二级页表。</p>
+<p>【评分说明】用其他方法计算，思路和结果正确同样给分。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：页表、虚拟页式管理</span>
+</div>
+<div class="exam-stem"><p>某计算机主存按字节编址，逻辑地址和物理地址都是 32 位，页表项大小为 4 字节。请回答下列问题。</p>
+<p>(1) 若使用一级页表的分页存储管理方式，逻辑地址结构为：</p>
+<p>[图表] 页号（20 位） 页内偏移量（12 位）</p>
+<p>则页的大小是多少字节？页表最大占用多少字节？</p>
+<p>(2) 若使用二级页表的分页存储管理方式，逻辑地址结构为：</p>
+<p>[图表] 页目录号（10 位） 页表索引（10 位） 页内偏移量（12 位）</p>
+<p>设逻辑地址为 LA，请分别给出其对应的页目录号和页表索引的表达式。</p>
+<p>(3) 采用 (1) 中的分页存储管理方式，一个代码段起始逻辑地址为 0000 8000H，其长度为 8KB，被装载到从物理地址 0090 0000H 开始的连续主存空间中。页表从主存 0020 0000H 开始的物理地址处连续存放，如下图所示（地址大小自下向上递增）。请计算出该代码段对应的两个页表项的物理地址、这两个页表项中的页框号以及代码页面 2 的起始物理地址。</p>
+<p>[图表] 页框号 2 物理地址 2 页框号 1 物理地址 1 0020 0000H 页表 代码页面 1 代码页面 2 物理地址 3 0090 0000H</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）因为主存按字节编址，页内偏移量是 12 位，所以页大小为 212 B= 4 KB。（1 分）</p>
+<p>页表项数为 220 ，故该一级页表最大为 220×4 B = 4 MB。（2 分）</p>
+<p>2）页目录号可表示为：(((unsigned int)(LA)) &gt;&gt; 22) &amp; 0x3FF。（1 分）</p>
+<p>页表索引可表示为：(((unsigned int)(LA)) &gt;&gt; 12) &amp; 0x3FF。（1 分）</p>
+<p>【评分说明】</p>
+<p>①页目录号也可以写成 (unsigned int)(LA) &gt; 22；如果两个表达式没有对 LA 进行类型转换，同样给分。</p>
+<p>②如果用除法和其他开销很大的运算方法，但对基本原理是理解的，同样给分。</p>
+<p>③参考答案给出的是 C 语言的描述，用其他语言（包括自然语言）正确地表述了，同样给分。</p>
+<p>3）代码页面 1 的逻辑地址为 00008000H，表明其位于第 8 个页的位置，对应页表中的第 8 个页表项，所以第 8 个页表项的物理地址 = 页表起始地址 + 8×页表项的字节数 = 00200000H + 8×4 = 00200020H。由此可得如下图所示的答案。（3 分）</p>
+<p>[图表] 00901H 00900H 0020 0024H 0020 0020H 代码页面2 代码页面1 0090 1000H 0090 0000H 页表</p>
+<p>【评分说明】共 5 个答数。物理地址 1 和物理地址 2 共 1 分；页框号 1 和页框号 2 共 1 分；物理地址 3 给 1 分。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：inode</span>
+</div>
+<div class="exam-stem"><p>用户在删除某文件的过程中，操作系统不可能执行的操作是（ ）。</p>
+<p>A. 删除此文件所在的目录</p>
+<p>B. 删除与此文件关联的目录项</p>
+<p>C. 删除与此文件对应的文件控制块</p>
+<p>D. 释放与此文件关联的内存缓冲区</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>此文件所在目录下可能还存在其他文件，因此删除文件时不能（也不需要）删除文件所在的目录，而与此文件关联的目录项和文件控制块需要随着文件一同删除，同时释放文件关联的内存缓冲区。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：文件系统-物理结构（连续/链式/索引）、FCB 存储方式</span>
+</div>
+<div class="exam-stem"><p>某文件系统为一级目录结构，文件的数据一次性写入磁盘，已写入的文件不可修改，但可多次创建新文件。请回答如下问题∶</p>
+<p>(1) 在连续、链式、索引三种（补全）文件的数据块组织方式中。哪种更合适？要求说明理由。为定位文件数据块，需要在 FCB 中设计哪些相关描述字段？</p>
+<p>(2) 为快速找到文件，对于 FCB，是集中存储好，还是与对应的文件数据块连续存储好？要求说明理由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 连续结构更合适。因为文件一次性写入、不可修改，不存在插入问题，连续结构可满足一次性写入磁盘，且减少了其他不必要的空间开销，顺序查找读取速度最快、支持随机访问。FCB 中需设计文件数据块的起始块号和文件长度（块数）等字段。</p>
+<p>(2) FCB 集中存储好。目录存放在磁盘上，检索目录需访问磁盘，速度较慢；集中存储将文件控制块集中存放，可减少目录所占磁盘块数，从而减少检索目录时的磁盘 I/O 次数和磁头移动次数，加快文件检索速度。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件系统-当前工作目录</span>
+</div>
+<div class="exam-stem"><p>设置当前工作目录的的主要目的是（）。</p>
+<p>A. 节省外存空间</p>
+<p>B. 节省内存空间</p>
+<p>C. 加快文件的检索速度</p>
+<p>D. 加快文件的读/写速度</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>当一个文件系统含有多级目录时，每访问一个文件，都要使用从树根开始到树叶为止、包括各中间结点名的全路径名。当前目录又称工作目录，进程对各个文件的访问都相对于当前目录进行，而不需要从根目录一层一层的检索，加快了文件的检索速度。选项 A 和 B 都与相对目录无关；选项 D，文件的读/写速度取决于磁盘的性能。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：内存管理-二级页表与页目录表</span>
+</div>
+<div class="exam-stem"><p>某计算机采用二级页表的分页存储管理方式，按字节编址，页大小为 2^10 B（补全），页表项大小为 2B，逻辑地址结构为 <code>| 页目录号 | 页号 | 页内偏移量 |</code>。逻辑地址空间大小为 2^16 页（补全），则表示整个逻辑地址空间的页目录表中包含表项的个数至少是（）。</p>
+<p>A. 64</p>
+<p>B. 128</p>
+<p>C. 256</p>
+<p>D. 512</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>页大小为 2^10 B，页表项大小为 2B，故一页可以存放 2^9 个页表项；逻辑地址空间大小为 2^16 页，即共需 2^16 个页表项，则需要 2^7 个页面保存页表项，即页目录表中包含表项的个数至少是 128（补全）。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件系统-软链接与硬链接（引用计数）</span>
+</div>
+<div class="exam-stem"><p>设文件 F1 的当前引用计数值为 1，先建立 F1 的符号链接（软链接）文件 F2，再建立 F1 的硬链接文件 F3，然后删除 F1。此时，F2 和 F3 的引用计数值分别是（）。</p>
+<p>A. 0、1</p>
+<p>B. 1、1</p>
+<p>C. 1、2</p>
+<p>D. 2、1</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>符号链接是一个单独的文件，创建时它的引用计数值为 1；建立硬链接时，源文件引用计数值加 1。删除文件时，删除操作对于符号链接是不可见的，这并不影响文件系统，当以后再通过符号链接访问时，发现文件不存在，直接删除符号链接；但对于硬链接则不可以直接删除，引用计数值减 1，若值不为 0，则不能删除此文件，因为还有其他硬链接指向此文件。</p>
+<p>当建立 F2 时，F1 和 F2 的引用计数值都为 1。当再建立 F3 时，F1 和 F3 的引用计数值就都变成了 2。当后来删除 F1 时，F3 的引用计数值为 2-1 = 1，F2 的引用计数值一直不变。</p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">目录的存储</h4>
+<p>在前面，我们知道了一个普通文件是如何存储的，但还有一个特殊的文件，经常用到的目录，它是如何保存的呢？</p>
+<p>基于 Linux 一切皆文件的设计思想，目录其实也是个文件，你甚至可以通过 <code>vim</code> 打开它，它也有 inode，inode 里面也是指向一些块。</p>
+<p>和普通文件不同的是，<strong>普通文件的块里面保存的是文件数据，而目录文件的块里面保存的是目录里面一项一项的文件信息。</strong></p>
+<p>在目录文件的块中，最简单的保存格式就是<strong>列表</strong>，就是一项一项地将目录下的文件信息（如文件名、文件 inode、文件类型等）列在表里。</p>
+<p>列表中每一项就代表该目录下的文件的文件名和对应的 inode，通过这个 inode，就可以找到真正的文件。</p>
+<figure>
+<img src="../../media/book/file250.png" alt="示意图" loading="lazy">
+</figure>
+<p>通常，第一项是「<code>.</code>」，表示当前目录，第二项是「<code>..</code>」，表示上一级目录，接下来就是一项一项的文件名和 inode。</p>
+<p>如果一个目录有超级多的文件，我们要想在这个目录下找文件，按照列表一项一项的找，效率就不高了。</p>
+<p>于是，保存目录的格式改成<strong>哈希表</strong>，对文件名进行哈希计算，把哈希值保存起来，如果我们要查找一个目录下面的文件名，可以通过名称取哈希。如果哈希能够匹配上，就说明这个文件的信息在相应的块里面。</p>
+<p>Linux 系统的 ext 文件系统就是采用了哈希表，来保存目录的内容，这种方法的优点是查找非常迅速，插入和删除也较简单，不过需要一些预备措施来避免哈希冲突。</p>
+<p>目录查询是通过在磁盘上反复搜索完成，需要不断地进行 I/O 操作，开销较大。所以，为了减少 I/O 操作，把当前使用的文件目录缓存在内存，以后要使用该文件时只要在内存中操作，从而降低了磁盘操作次数，提高了文件系统的访问速度。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">软链接和硬链接</h4>
+<p>有时候我们希望给某个文件取个别名，那么在 Linux 中可以通过<strong>硬链接（<em>Hard Link</em>）</strong> 和<strong>软链接（<em>Symbolic Link</em>）</strong> 的方式来实现，它们都是比较特殊的文件，但是实现方式也是不相同的。</p>
+<p>硬链接是<strong>多个目录项中的「索引节点」指向一个文件</strong>，也就是指向同一个 inode，但是 inode 是不可能跨越文件系统的，每个文件系统都有各自的 inode 数据结构和列表，所以<strong>硬链接是不可用于跨文件系统的</strong>。由于多个目录项都是指向一个 inode，那么<strong>只有删除文件的所有硬链接以及源文件时，系统才会彻底删除该文件。</strong></p>
+<figure>
+<img src="../../media/book/file251.png" alt="示意图" loading="lazy">
+</figure>
+<p>软链接相当于重新创建一个文件，这个文件有<strong>独立的 inode</strong>，但是这个<strong>文件的内容是另外一个文件的路径</strong>，所以访问软链接的时候，实际上相当于访问到了另外一个文件，所以<strong>软链接是可以跨文件系统的</strong>，甚至<strong>目标文件被删除了，链接文件还是在的，只不过指向的文件找不到了而已。</strong></p>
+<figure>
+<img src="../../media/book/file252.png" alt="示意图" loading="lazy">
+</figure>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian">
+<div class="panel">
+<h2 class="sec">目录 · 真实系统实现</h2>
+<nav class="tabbar tabbar-os" role="tablist">
+<button type="button" class="tab on" data-os="linux" role="tab" aria-selected="true">Linux</button>
+<button type="button" class="tab" data-os="windows" role="tab" aria-selected="false">Windows</button>
+<button type="button" class="tab" data-os="harmony" role="tab" aria-selected="false">HarmonyOS</button>
+<button type="button" class="tab" data-os="android" role="tab" aria-selected="false">Android</button>
+<button type="button" class="tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
+</nav>
+<div class="os-board">
+
+
+<div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · dentry 缓存与目录系统调用</h3>
+<p>Linux 把目录当作内容为"文件名 → inode 号"的特殊文件。VFS 用 <code>struct dentry</code> 在内存中缓存目录项与名字解析结果（dcache），加快路径查找：解析 <code>/home/stu/a.c</code> 时逐级查找 dentry，找不到才调用具体文件系统的 <code>lookup</code> 从磁盘读目录项；ext4 还为大目录建立 htree 索引加速按名查找。用户通过 <code>open</code>、<code>mkdir</code>、<code>rmdir</code>、<code>getdents64</code>、<code>rename</code>、<code>chdir</code> 等系统调用操作目录；C 库的 <code>opendir</code>/<code>readdir</code> 是对 <code>getdents64</code> 的封装。</p>
+<pre><code><span class="cm"># 观察目录项与链接</span>
+ls -li                 <span class="cm"># 列出每个名字的 inode 号与链接数</span>
+ln a.c b.c             <span class="cm"># 硬链接：同一 inode，多个目录项</span>
+ln -s /path/a.c s.c    <span class="cm"># 软链接：目录项内容是路径</span>
+readlink -f s.c        <span class="cm"># 解析软链接指向的最终路径</span>
+namei -l /home/stu/a.c <span class="cm"># 逐级显示路径解析过程</span>
+tree /home             <span class="cm"># 以树形显示目录层次</span></code></pre>
+<div class="note"><span class="label">要点</span><br>目录中的 <code>.</code> 与 <code>..</code> 是特殊目录项，分别指向本目录与父目录 inode；它们由文件系统在创建目录时自动填入，使相对路径解析成为可能。</div>
+
+</div><div class="os-pane" data-os="windows" role="tabpanel"><h3 class="sub">Windows · NTFS 目录索引与 junction / 符号链接</h3>
+<p>NTFS 的目录以 B+ 树索引组织（<code>$INDEX_ROOT</code> 为根、超出后转为 <code>$INDEX_ALLOCATION</code>），并同时保留 8.3 短名与长文件名，按名查找效率高于线性扫描目录。Win32 提供 <code>CreateDirectory</code>、<code>RemoveDirectory</code>、<code>FindFirstFile</code>/<code>FindNextFile</code> 进行目录创建与遍历；链接方面既支持硬链接，也支持两类"重解析点"：<strong>目录联结 junction</strong>（<code>mklink /J</code>，仅用于目录，目标须为本地卷上的绝对路径）与<strong>符号链接</strong>（<code>mklink /D</code> 指向目录、不带 <code>/D</code> 指向文件，可指向网络路径）。</p>
+<pre><code><span class="cm">:: CMD：目录与链接</span>
+mkdir newdir
+mklink /J junc C:\Data\Target   <span class="cm"># 目录联结（junction），仅目录</span>
+mklink /D link C:\Data\Target   <span class="cm"># 目录符号链接</span>
+dir /AL                         <span class="cm"># 列出带重解析点的链接项</span>
+fsutil reparsepoint query link  <span class="cm"># 查看重解析点数据（保存的目标路径）</span>
+<span class="cm">:: PowerShell：查看链接类型与目标</span>
+Get-ChildItem C:\Data -Force | Select-Object Name,LinkType,Target</code></pre>
+<div class="trap"><span class="label">对比</span><br>junction 与目录符号链接都保存"目标路径"，但 junction 只能指向本地目录，符号链接可指向文件或远程路径；两者都类似软链接，目标失效后成为悬空链接。NTFS 硬链接则必须同一卷、且不能对目录建立。</div>
+
+</div><div class="os-pane" data-os="harmony" role="tabpanel"><h3 class="sub">HarmonyOS · FAT / exFAT 的目录项</h3>
+<p>在轻量设备的 FAT 文件系统中，目录同样是文件：其内容是一串 <strong>32 字节目录项</strong>，记录文件名、扩展名、属性、起始簇号与文件大小；长文件名由多个连续目录项保存。查找文件时顺序扫描目录项得到起始簇号，再顺着 FAT 表链读出后续簇。OpenHarmony 通过 HDF 块设备驱动访问存储介质，标准系统则沿用 Linux VFS 的 dentry 与路径解析机制，因此 <code>.</code>、<code>..</code> 相对路径与逐级名字解析的语义与 Linux 一致。</p>
+<div class="note"><span class="label">原理串联</span><br>FAT 的"目录项 → 起始簇号 → FAT 链"正对应考纲里的"目录项 → inode → 数据块地址"；显式链接的 FAT 表既是文件物理结构，也兼任空闲簇管理（簇项为 0 表示空闲）。</div>
+
+</div><div class="os-pane" data-os="android" role="tabpanel"><h3 class="sub">Android · 沙箱目录与 FUSE 视图</h3>
+<p>Android 沿袭 Linux 的目录模型：<code>/</code> 为根，<code>/system</code>、<code>/vendor</code>、<code>/data</code> 等分区在开机时挂载到全局目录树，<code>/data/data/包名</code> 是每个应用的私有目录，由 UID 和 SELinux 策略限制其他应用访问，这正是"目录项 + 权限位"机制的现实应用。底层 ext4/f2fs 为目录建立索引（如 ext4 的 htree），因此大目录按名查找不必线性扫描。用户看到的 <code>/sdcard</code> 则由 FUSE 守护进程提供：它把内部存储模拟成一个统一目录树，按应用身份过滤可见内容，实现分区存储（scoped storage），所以同一路径在不同应用中可能看到不同的目录集合。目录项中的"名字 → inode 号"模型在 FUSE 层之下依然成立。</p>
+
+</div><div class="os-pane" data-os="macos" role="tabpanel"><h3 class="sub">macOS · 大小写策略与目录快照</h3>
+<p>macOS 的 HFS+ 用 catalog B 树按名索引目录项，APFS 同样用 B 树结构维护目录；默认文件系统<strong>大小写不敏感</strong>（<code>File</code> 与 <code>file</code> 视为同名），也提供大小写敏感的可选变体，这一点与 Linux 默认大小写敏感不同，跨平台开发时容易踩坑。符号链接与普通文件硬链接都受支持，但不允许用户为目录建立硬链接。Time Machine 在 APFS 上依靠只读快照保存某一时刻的完整目录树：快照把当时的元数据与数据块冻结下来，后续修改走写时复制，既能快速备份，又不会因硬链接形成目录环。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="pager"><a href="../ch4-1/index.html"><span class="d">← 上一知识点</span><span class="t">文件系统基础</span></a><a class="nx" href="../ch4-3/index.html"><span class="d">下一知识点 →</span><span class="t">文件系统实现</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · 目录</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>

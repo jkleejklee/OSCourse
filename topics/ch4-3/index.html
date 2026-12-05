@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文件系统实现 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item on" href="../ch4-3/index.html" aria-current="true"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第4章 文件管理</span><span class="sep">/</span><span class="cur">文件系统实现</span></div>
+<span class="eyebrow">第4章 · 文件管理</span>
+<h1>文件系统实现</h1>
+<p class="lead">外存布局、空闲空间管理、VFS 与挂载</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <h4 class="sub-title">外存布局</h4>
+  <p>典型磁盘分区包含：引导块、超级块（记录文件系统参数）、inode 区（各文件元数据）、数据区（文件内容与目录项）。</p>
+
+  <h4 class="sub-title">空闲空间管理</h4>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>方法</th><th>原理</th></tr></thead>
+      <tbody>
+        <tr><td><strong>空闲表</strong></td><td>记录各空闲区的起始块号与长度，适合连续分配</td></tr>
+        <tr><td><strong>空闲链表</strong></td><td>空闲块串成链，分配/回收沿链操作</td></tr>
+        <tr><td><strong>位示图</strong></td><td>一位对应一个盘块，0 空闲 / 1 占用，紧凑易查找</td></tr>
+        <tr><td><strong>成组链接</strong></td><td>UNIX 采用：把空闲块分组，组间链接，兼顾效率与容量</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4 class="sub-title">虚拟文件系统与挂载</h4>
+  <ul>
+    <li><strong>VFS 虚拟文件系统</strong>：向上提供统一的文件操作接口，向下屏蔽不同具体文件系统（ext、FAT 等）的差异。</li>
+    <li><strong>挂载(mount)</strong>：把某个文件系统接入到目录树的挂载点，使其文件可见、可访问。</li>
+  </ul></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 磁盘上的布局</h2>
+
+<figure>
+<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="经典文件系统磁盘布局与 ext4 块组结构">
+  <rect width="860" height="300" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">文件系统怎样把磁盘"分区而治"</text>
+
+  <text x="30" y="52" font-size="13" font-weight="700" fill="#16467A">① 经典连续布局（一个分区内部）</text>
+  <rect x="30" y="64" width="70" height="56" fill="#FFF6E9" stroke="#E8A33D" stroke-width="1.5"/>
+  <rect x="100" y="64" width="90" height="56" fill="#FBEFEF" stroke="#C25450" stroke-width="1.5"/>
+  <rect x="190" y="64" width="200" height="56" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="1.5"/>
+  <rect x="390" y="64" width="440" height="56" fill="#E8F1F9" stroke="#1F5C99" stroke-width="1.5"/>
+  <g font-size="12.5" font-weight="700" text-anchor="middle">
+    <text x="65" y="96" fill="#A96A17">引导块</text>
+    <text x="145" y="96" fill="#C25450">超级块</text>
+    <text x="290" y="96" fill="#2E6E43">inode 区</text>
+    <text x="610" y="96" fill="#16467A">数据区</text>
+  </g>
+  <g font-size="11.5" fill="#7A8699">
+    <text x="30" y="140">开机引导程序</text>
+    <text x="100" y="140">文件系统全局参数</text>
+    <text x="200" y="140">所有 inode（各文件元数据 / 地址表）</text>
+    <text x="430" y="140">文件数据块 + 目录文件中的目录项</text>
+  </g>
+
+  <text x="30" y="182" font-size="13" font-weight="700" fill="#16467A">② ext4 把分区再切成多个块组（block group），每组自带管理信息</text>
+  <rect x="30" y="196" width="80" height="50" fill="#FBEFEF" stroke="#C25450" stroke-width="1.5"/>
+  <rect x="110" y="196" width="95" height="50" fill="#FBEFEF" stroke="#C25450" stroke-width="1.5"/>
+  <rect x="205" y="196" width="75" height="50" fill="#E8F1F9" stroke="#1F5C99" stroke-width="1.5"/>
+  <rect x="280" y="196" width="80" height="50" fill="#E8F1F9" stroke="#1F5C99" stroke-width="1.5"/>
+  <rect x="360" y="196" width="170" height="50" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="1.5"/>
+  <rect x="530" y="196" width="300" height="50" fill="#FFF6E9" stroke="#E8A33D" stroke-width="1.5"/>
+  <g font-size="11" font-weight="700" text-anchor="middle" fill="#4A5568">
+    <text x="70" y="226">超级块</text>
+    <text x="158" y="226">组描述符</text>
+    <text x="242" y="226">块位图</text>
+    <text x="320" y="226">inode位图</text>
+    <text x="445" y="226">inode 表</text>
+    <text x="680" y="226">数据块区</text>
+  </g>
+  <rect x="30" y="260" width="800" height="26" rx="6" fill="#F7F9FC" stroke="#E2E7EE"/>
+  <text x="430" y="277" text-anchor="middle" font-size="12" fill="#4A5568">超级块损坏 → 整个文件系统无法识别；块位图 / inode 位图记录本组空闲资源</text>
+</svg>
+<figcaption>上：引导块 / 超级块 / inode 区 / 数据区；下：ext4 块组内更细的布局</figcaption>
+</figure>
+
+<div class="def">
+  <div class="label">超级块与 inode 区</div>
+  <strong>引导块</strong>存放引导程序；<strong>超级块</strong>记录文件系统的全局参数（块大小、inode 总数、空闲块数、空闲 inode 数、魔数等），是文件系统的"总目录"；<strong>inode 区</strong>集中存放所有 inode；<strong>数据区</strong>存放文件数据块和作为文件存在的目录项。
+</div>
+
+<div class="note">
+  <span class="label">要点</span><br>
+  格式化（mkfs）时就把磁盘划分成上述区域并写空 inode / 位图。访问任何文件都从超级块入手：先由路径找到 inode 号，再据此定位 inode 在磁盘上的位置，最后按地址项读数据块。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">空闲空间管理：怎样找到"空盘块"</h2>
+
+<figure>
+<svg viewBox="0 0 860 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="位示图与成组链接法示意">
+  <defs>
+    <marker id="f1a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="270" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">位示图：一位对应一个盘块</text>
+
+  <g font-size="11.5" text-anchor="middle" font-weight="700">
+    <g fill="#3E8E5A">
+      <rect x="45" y="52" width="36" height="36" rx="4" fill="#ECF5EE" stroke="#3E8E5A"/><text x="63" y="76" fill="#2E6E43">0</text>
+      <rect x="89" y="52" width="36" height="36" rx="4" fill="#ECF5EE" stroke="#3E8E5A"/><text x="107" y="76" fill="#2E6E43">0</text>
+      <rect x="177" y="52" width="36" height="36" rx="4" fill="#ECF5EE" stroke="#3E8E5A"/><text x="195" y="76" fill="#2E6E43">0</text>
+      <rect x="221" y="52" width="36" height="36" rx="4" fill="#ECF5EE" stroke="#3E8E5A"/><text x="239" y="76" fill="#2E6E43">0</text>
+      <rect x="353" y="52" width="36" height="36" rx="4" fill="#ECF5EE" stroke="#3E8E5A"/><text x="371" y="76" fill="#2E6E43">0</text>
+      <rect x="441" y="52" width="36" height="36" rx="4" fill="#ECF5EE" stroke="#3E8E5A"/><text x="459" y="76" fill="#2E6E43">0</text>
+      <rect x="485" y="52" width="36" height="36" rx="4" fill="#ECF5EE" stroke="#3E8E5A"/><text x="503" y="76" fill="#2E6E43">0</text>
+    </g>
+    <g fill="#C25450">
+      <rect x="133" y="52" width="36" height="36" rx="4" fill="#FBEFEF" stroke="#C25450"/><text x="151" y="76" fill="#C25450">1</text>
+      <rect x="265" y="52" width="36" height="36" rx="4" fill="#FBEFEF" stroke="#C25450"/><text x="283" y="76" fill="#C25450">1</text>
+      <rect x="309" y="52" width="36" height="36" rx="4" fill="#FBEFEF" stroke="#C25450"/><text x="327" y="76" fill="#C25450">1</text>
+      <rect x="397" y="52" width="36" height="36" rx="4" fill="#FBEFEF" stroke="#C25450"/><text x="415" y="76" fill="#C25450">1</text>
+      <rect x="529" y="52" width="36" height="36" rx="4" fill="#FBEFEF" stroke="#C25450"/><text x="547" y="76" fill="#C25450">1</text>
+    </g>
+  </g>
+  <g font-size="10" fill="#7A8699" text-anchor="middle">
+    <text x="63" y="103">0</text><text x="107" y="103">1</text><text x="151" y="103">2</text><text x="195" y="103">3</text>
+    <text x="239" y="103">4</text><text x="283" y="103">5</text><text x="327" y="103">6</text><text x="371" y="103">7</text>
+    <text x="415" y="103">8</text><text x="459" y="103">9</text><text x="503" y="103">10</text><text x="547" y="103">11</text>
+  </g>
+  <g font-size="12" fill="#4A5568">
+    <rect x="45" y="122" width="16" height="16" rx="3" fill="#ECF5EE" stroke="#3E8E5A"/><text x="68" y="135">0 = 空闲（可分配）</text>
+    <rect x="215" y="122" width="16" height="16" rx="3" fill="#FBEFEF" stroke="#C25450"/><text x="238" y="135">1 = 已占用</text>
+  </g>
+  <rect x="40" y="156" width="530" height="52" rx="7" fill="#F7F9FC" stroke="#E2E7EE"/>
+  <g font-size="12" fill="#4A5568">
+    <text x="56" y="178" font-weight="700" fill="#16467A">块号 = 字号 × 字长 + 位号</text>
+    <text x="56" y="198">分配：找第一个 0 并置 1；回收：把对应位清 0</text>
+  </g>
+
+  <rect x="600" y="44" width="240" height="164" rx="10" fill="#FFF6E9" stroke="#E8A33D" stroke-width="1.5"/>
+  <text x="720" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#A96A17">成组链接法（UNIX）</text>
+  <g font-size="11.5" text-anchor="middle" fill="#4A5568">
+    <rect x="630" y="82" width="180" height="28" rx="5" fill="#fff" stroke="#E8A33D"/><text x="720" y="101">超级块：空闲块栈</text>
+    <rect x="630" y="124" width="180" height="28" rx="5" fill="#fff" stroke="#E8A33D"/><text x="720" y="143">第 1 组：100 个空闲块</text>
+    <rect x="630" y="166" width="180" height="28" rx="5" fill="#fff" stroke="#E8A33D"/><text x="720" y="185">第 2 组：100 个空闲块</text>
+  </g>
+  <g stroke="#E8A33D" stroke-width="1.8" marker-end="url(#f1a)" fill="none">
+    <path d="M720 110 L720 120"/><path d="M720 152 L720 162"/>
+  </g>
+  <text x="720" y="222" text-anchor="middle" font-size="11.5" fill="#7A8699">组内首块存下一组的块号与块数</text>
+
+  <rect x="40" y="230" width="800" height="28" rx="6" fill="#F7F9FC" stroke="#E2E7EE"/>
+  <text x="440" y="249" text-anchor="middle" font-size="12" fill="#4A5568">位示图可整体放入内存，查找快、占用小；成组链接只占少量盘块，适合大容量磁盘</text>
+</svg>
+<figcaption>左：位示图逐位标记盘块；右：成组链接把空闲块分组串联</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>方法</th><th>原理</th><th>特点</th></tr></thead>
+<tbody>
+<tr><td><strong>空闲表</strong></td><td>记录每个连续空闲区的起始块号与长度</td><td>适合连续分配，可用首次适应 / 最佳适应；表可能很大</td></tr>
+<tr><td><strong>空闲链表</strong></td><td>把空闲块串成链，分配时从链头摘下</td><td>实现简单，但不能随机访问，链本身也要占盘块</td></tr>
+<tr><td><strong>位示图</strong></td><td>每位对应一盘块，0 空闲 / 1 占用</td><td>占用空间小、可驻留内存、易查找，应用最广</td></tr>
+<tr><td><strong>成组链接</strong></td><td>空闲块分组，组间用指针链接，首组常驻超级块</td><td>UNIX 经典方案：兼顾大容量与分配效率</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">虚拟文件系统 VFS 与挂载 mount</h2>
+
+<figure>
+<svg viewBox="0 0 860 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VFS 向上提供统一接口向下屏蔽具体文件系统差异">
+  <defs>
+    <marker id="f2a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="240" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">VFS：统一接口 + 多态落地</text>
+
+  <rect x="330" y="42" width="200" height="34" rx="7" fill="#E8F1F9" stroke="#1F5C99"/>
+  <text x="430" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#16467A">用户进程 open / read / write</text>
+  <path d="M430 76 L430 100" stroke="#1F5C99" stroke-width="2" marker-end="url(#f2a)" fill="none"/>
+  <rect x="310" y="104" width="240" height="32" rx="7" fill="#E8F1F9" stroke="#1F5C99"/>
+  <text x="430" y="126" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16467A">系统调用接口（统一文件操作）</text>
+  <path d="M430 136 L430 156" stroke="#1F5C99" stroke-width="2" marker-end="url(#f2a)" fill="none"/>
+  <rect x="290" y="160" width="280" height="44" rx="9" fill="#1F5C99"/>
+  <text x="430" y="180" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">VFS 虚拟文件系统层</text>
+  <text x="430" y="197" text-anchor="middle" font-size="11" fill="#CFE2F3">super_block / inode / dentry / file</text>
+
+  <g stroke="#1F5C99" stroke-width="1.8" marker-end="url(#f2a)" fill="none">
+    <path d="M340 204 L150 224"/><path d="M395 204 L320 224"/>
+    <path d="M465 204 L540 224"/><path d="M520 204 L710 224"/>
+  </g>
+  <g font-size="11.5" text-anchor="middle" fill="#4A5568">
+    <text x="125" y="236">ext4</text>
+    <text x="320" y="236">FAT32 / exFAT</text>
+    <text x="540" y="236">NTFS</text>
+    <text x="715" y="236">proc / sysfs</text>
+  </g>
+</svg>
+<figcaption>VFS 屏蔽 ext4、FAT、NTFS、proc 等差异，向上提供统一视图</figcaption>
+</figure>
+
+<figure>
+<svg viewBox="0 0 860 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="把 U 盘文件系统挂载到目录树的挂载点示意">
+  <defs>
+    <marker id="f3a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#C25450"/></marker>
+  </defs>
+  <rect width="860" height="265" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">mount：把一个文件系统接到目录树的某个挂载点</text>
+
+  <text x="215" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16467A">根文件系统（ext4）的目录树</text>
+  <g font-size="12" text-anchor="middle" fill="#fff">
+    <rect x="175" y="62" width="80" height="28" rx="5" fill="#1F5C99"/><text x="215" y="81" font-weight="700">/ 根</text>
+    <rect x="115" y="108" width="60" height="26" rx="5" fill="#1F5C99"/><text x="145" y="126">bin</text>
+    <rect x="185" y="108" width="60" height="26" rx="5" fill="#1F5C99"/><text x="215" y="126">home</text>
+    <rect x="255" y="108" width="60" height="26" rx="5" fill="#1F5C99"/><text x="285" y="126">usr</text>
+    <rect x="175" y="152" width="80" height="30" rx="5" fill="#FBEFEF" stroke="#C25450" stroke-width="2"/>
+    <text x="215" y="172" fill="#C25450" font-weight="700">/mnt/usb</text>
+  </g>
+  <g stroke="#1F5C99" stroke-width="1.6" fill="none">
+    <path d="M205 90 L150 104"/><path d="M215 90 L215 104"/><path d="M225 90 L280 104"/><path d="M215 134 L215 148"/>
+  </g>
+  <text x="215" y="205" text-anchor="middle" font-size="11.5" fill="#C25450">挂载点：原本是空目录，挂载后其内容被"遮盖"</text>
+
+  <text x="650" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="#A96A17">U 盘上的 FAT 文件系统</text>
+  <rect x="500" y="70" width="300" height="120" rx="10" fill="#FFF6E9" stroke="#E8A33D" stroke-width="1.5"/>
+  <text x="650" y="94" text-anchor="middle" font-size="12.5" font-weight="700" fill="#A96A17">FAT 卷的根目录</text>
+  <g font-size="12" fill="#4A5568">
+    <text x="530" y="124">a.txt　　b.mp4</text>
+    <text x="530" y="150">photos/　readme.md</text>
+    <text x="530" y="176" fill="#7A8699">/dev/sdb1（设备文件）</text>
+  </g>
+
+  <path d="M500 156 L300 168" stroke="#C25450" stroke-width="2.2" marker-end="url(#f3a)" fill="none"/>
+  <rect x="315" y="118" width="180" height="26" rx="5" fill="#fff" stroke="#C25450"/>
+  <text x="405" y="136" text-anchor="middle" font-size="11.5" fill="#C25450" font-family="monospace">mount /dev/sdb1 /mnt/usb</text>
+
+  <rect x="40" y="226" width="780" height="28" rx="6" fill="#F7F9FC" stroke="#E2E7EE"/>
+  <text x="430" y="245" text-anchor="middle" font-size="12" fill="#4A5568">挂载后访问 /mnt/usb/a.txt → VFS 转发给 FAT 驱动；umount 后挂载点恢复原内容</text>
+</svg>
+<figcaption>mount 把 FAT 卷接到 /mnt/usb，随后路径访问由 VFS 转发到具体驱动</figcaption>
+</figure>
+
+<div class="grid">
+  <div class="card">
+    <h5>四大对象 <span class="tag">VFS</span></h5>
+    <p><code>super_block</code>（已挂载文件系统）、<code>inode</code>（文件元数据）、<code>dentry</code>（目录项）、<code>file</code>（打开的文件实例），各自配一组操作函数表。</p>
+  </div>
+  <div class="card">
+    <h5>统一视图 <span class="tag g">屏蔽差异</span></h5>
+    <p>上层只调用统一接口，VFS 通过函数指针分派到具体文件系统；新增文件系统只要实现规定的操作集并注册即可。</p>
+  </div>
+  <div class="card">
+    <h5>挂载 <span class="tag r">mount</span></h5>
+    <p>把设备上的文件系统关联到目录树中的挂载点；同一设备可挂到不同目录，卸载后挂载点原有内容重现。</p>
+  </div>
+</div>
+
+<div class="ok">
+  <span class="label">要点</span><br>
+  文件描述符 fd → 系统打开文件表 → <code>file</code> 对象 → <code>dentry</code> → <code>inode</code> → 具体文件系统驱动 → 磁盘块。理解这条链，就把"文件基础、目录、文件系统实现"三节串成了一条线。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27846" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》9.1 外存的组织方式</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27846" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27846</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/12_FileSystemImplementation.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 12 章 文件系统实现</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/12_FileSystemImplementation.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/12_FileSystemImplementation.html</a><p class="ref-d">文件系统布局（引导块、超级块、inode 表、数据区）、空闲空间管理（位图、成组链接）、以及日志结构文件系统。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf" target="_blank" rel="noopener">OSTEP · 第 40 章 File System Implementation</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf</a><p class="ref-d">用 vsfs 这个极简文件系统讲清 inode、数据位图、目录项如何配合完成一次文件读写。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-ffs.pdf" target="_blank" rel="noopener">OSTEP · 第 41 章 Locality and The Fast File System</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-ffs.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/file-ffs.pdf</a><p class="ref-d">讲 FFS 如何利用磁盘局部性做柱面组划分，是理解「文件系统实现为何影响性能」的好材料。</p></li><li class="ref-item"><a class="ref-t" href="https://www.kernel.org/doc/html/latest/filesystems/index.html" target="_blank" rel="noopener">Linux 内核文档 · 文件系统</a><a class="ref-u" href="https://www.kernel.org/doc/html/latest/filesystems/index.html" target="_blank" rel="noopener">https://www.kernel.org/doc/html/latest/filesystems/index.html</a><p class="ref-d">对照真实内核看超级块、inode、dentry 的组织与挂载流程。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch4-3.js">
+<div class="panel viz-panel">
+<style>
+.f3-disk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+.f3-blk{min-height:46px;border:1px solid var(--line);border-radius:7px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:.18s;text-align:center}
+.f3-bno{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint)}
+.f3-btxt{font-size:10.5px;color:var(--ink-soft)}
+.f3-blk.free{background:#ECF5EE;border-color:#BEDFC9}.f3-blk.free .f3-btxt{color:#2D7245}
+.f3-blk.used{background:var(--bg)}.f3-blk.used .f3-btxt{color:var(--ink-faint)}
+.f3-blk.link{background:#F1ECF8;border-color:#CDBBE6}.f3-blk.link .f3-btxt{color:#6A4BA0}
+.f3-blk.top{background:#FFF4D6;border-color:#EBD391}.f3-blk.top .f3-btxt{color:#8A6100;font-weight:700}
+.f3-blk.hi{border:2px solid #C25450;box-shadow:0 0 0 3px rgba(194,84,80,.14);transform:translateY(-2px)}
+.f3-dsbox{margin-top:14px;border-top:1px solid var(--line);padding:12px 16px 16px;background:var(--paper)}
+.f3-subtitle{font-size:12px;font-weight:700;color:var(--ink-faint);margin-bottom:9px}
+.f3-tab{width:100%;border-collapse:collapse;font-size:12.5px}
+.f3-tab th,.f3-tab td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+.f3-tab th{color:var(--ink-faint);font-size:11.5px}
+.f3-tab tr.scan{background:#FFF4D6}.f3-tab tr.act{background:#E9F6EE;font-weight:700;color:#2D7245}
+.f3-empty{color:var(--ink-faint);font-style:italic;text-align:center!important}
+.f3-chain{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.f3-head{font-size:11.5px;font-weight:700;color:var(--accent-deep);background:var(--accent-soft);border-radius:6px;padding:5px 8px}
+.f3-cnode{border:1px solid #BEDFC9;background:#ECF5EE;color:#2D7245;border-radius:6px;padding:5px 9px;font-family:var(--mono);font-size:12px}
+.f3-cnode.act{background:#5AD8A6;border-color:#3E8E5A;color:#fff;font-weight:700}
+.f3-carrow{color:var(--ink-faint)}
+.f3-nil{font-size:12px;color:var(--ink-faint);font-style:italic}
+.f3-bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+.f3-bit{border:1px solid var(--line);border-radius:7px;display:flex;flex-direction:column;align-items:center;padding:6px 0;background:var(--bg)}
+.f3-bit .f3-bi{font-family:var(--mono);font-size:10px;color:var(--ink-faint)}
+.f3-bit b{font-family:var(--mono);font-size:17px;line-height:1.3}
+.f3-bit.zero b{color:#2D7245}.f3-bit.one b{color:#A5322E}
+.f3-bit.scan{border-color:#F6BD16;background:#FFF9E8;box-shadow:0 0 0 2px rgba(246,189,22,.22)}
+.f3-bit.flip{border-color:#C25450;background:#FDECEA;box-shadow:0 0 0 2px rgba(194,84,80,.18)}
+.f3-sb{display:flex;gap:7px;flex-wrap:wrap}
+.f3-slot{border:1px solid #BEDFC9;background:#ECF5EE;color:#2D7245;border-radius:7px;padding:7px 12px;font-family:var(--mono);font-size:13px}
+.f3-slot.top{background:#FFF4D6;border-color:#EBD391;color:#8A6100;font-weight:700;box-shadow:0 0 0 2px rgba(246,189,22,.2)}
+.f3-slot.link{background:#F1ECF8;border-color:#CDBBE6;color:#6A4BA0;font-weight:700}
+.f3-grps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px}
+.f3-grp{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--bg)}
+.f3-grp.active{border-color:#5B8FF9;background:#E8F1F9;box-shadow:0 0 0 2px rgba(91,143,249,.15)}
+.f3-grp.used{opacity:.45}
+.f3-gh{font-size:11.5px;color:var(--accent-deep);font-weight:700;margin-bottom:7px}
+.f3-gl{display:flex;flex-wrap:wrap;gap:5px}
+.f3-gn{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);border:1px solid var(--line);background:var(--paper);border-radius:5px;padding:3px 6px}
+.f3-note{font-size:12px;color:var(--ink-soft);background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:6px;padding:8px 11px;margin-top:12px;line-height:1.6}
+@media (max-width:760px){.f3-disk,.f3-bits{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+  <h2 class="sec">文件系统实现 · 空闲空间管理 · 交互式动画演示</h2>
+  <p class="viz-intro">文件系统的“空闲空间管理”负责记录哪些磁盘块可用，并在分配、回收时更新数据结构。这里切换<strong>空闲表法、空闲链表法、位示图法、成组链接法</strong>，逐步观察分配块与回收块时数据结构如何变化，位示图会看到二进制位的置 1 / 置 0，成组链接法会看到分组与超级块指针的迁移。</p>
+
+  <div class="viz-toolbar">
+    <div class="algo-tabs" role="tablist">
+      <button type="button" class="algo-tab on" data-algo="table">空闲表法</button>
+      <button type="button" class="algo-tab" data-algo="chain">空闲链表法</button>
+      <button type="button" class="algo-tab" data-algo="bitmap">位示图法</button>
+      <button type="button" class="algo-tab" data-algo="group">成组链接法</button>
+    </div>
+  </div>
+
+  <div class="viz-inputs">
+    <div class="viz-inputs-head"><span class="ic">⚙</span> 演示设置（固定示例）</div>
+    <div class="f1-params">
+      <div class="pi-row">前三种方法：磁盘 <b>16</b> 个块（0~15）· 空闲区 <b>[0,4)</b>、<b>[7,3)</b>、<b>[12,4)</b></div>
+      <div class="pi-row">成组链接法：块 <b>20~34</b> · 每组最多 <b>4</b> 块 · 超级块保存当前组</div>
+    </div>
+    <div class="viz-note">上方磁盘条展示各块状态；下方展示当前方法的数据结构。空闲表按首次适应分配，空闲链表用头插法回收，位示图逐位更新，成组链接法重点观察链接块的装入与新建。</div>
+  </div>
+
+  <div class="viz-stage">
+    <div class="stage-head">
+      <span class="policy-name" id="freeName">空闲表法 Free List Table</span>
+      <span class="clock">当前空闲块 <b id="freeCount">11</b></span>
+    </div>
+    <div style="padding:14px 16px 4px">
+      <div class="col-title">磁盘块状态 Disk Blocks</div>
+      <div id="diskGrid" class="f3-disk"></div>
+    </div>
+    <div class="f3-dsbox">
+      <div id="dsBox"></div>
+      <div class="f3-note" id="dsNote"></div>
+    </div>
+  </div>
+
+  <div class="viz-controls">
+    <span class="step-info">步骤 <b id="stepCur">1</b> / <b id="stepTotal">1</b></span>
+    <button type="button" class="ctrl-btn" id="btnReset" title="重置">⟲</button>
+    <button type="button" class="ctrl-btn" id="btnPrev" title="上一步">◀</button>
+    <button type="button" class="ctrl-btn play" id="btnPlay" title="播放/暂停">▶</button>
+    <button type="button" class="ctrl-btn" id="btnNext" title="下一步">▶|</button>
+    <div class="speed-ctrl">
+      <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+      <button type="button" class="speed-btn on" data-speed="1">1×</button>
+      <button type="button" class="speed-btn" data-speed="2">2×</button>
+    </div>
+  </div>
+
+  <div class="viz-stats">
+    <div class="stats-title">本步状态说明</div>
+    <div class="step-desc" id="stepDesc">点击播放或下一步开始演示。</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>项目</th><th>当前值</th><th>说明</th></tr></thead>
+        <tbody id="statBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="compare-area">
+    <div class="stats-title">四种空闲空间管理方法对比</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>方法</th><th>空间开销</th><th>分配 / 回收效率</th><th>连续分配</th><th>主要特点</th></tr></thead>
+        <tbody>
+          <tr><td><strong>空闲表法</strong></td><td>每个空闲区一项</td><td>顺序扫描表项，O(n)</td><td>方便</td><td>适用于以连续分配为主的系统，需维护表的合并</td></tr>
+          <tr><td><strong>空闲链表法</strong></td><td>每个空闲块一个指针</td><td>头插 / 摘链头，O(1)</td><td>不方便</td><td>简单但不能随机访问，需顺序遍历链表</td></tr>
+          <tr><td><strong>位示图法</strong></td><td>每块 1 位，最省</td><td>扫描位串，快</td><td>方便</td><td>易找连续空闲块，位示图需常驻内存</td></tr>
+          <tr><td><strong>成组链接法</strong></td><td>只在链接块中保存组信息</td><td>通常只在超级块中弹栈 / 压栈</td><td>较方便</td><td>UNIX 采用，兼顾大型磁盘与极少磁盘 I/O</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="compare-note">
+      <div class="cn ok"><b>位示图</b>用一位代表一块，既省空间又能快速判断连续空闲区，是现代文件系统常用的做法。</div>
+      <div class="cn"><b>成组链接法</b>把空闲块分组，每组首块保存下一组清单，平时只需在内存的超级块栈上操作，只有跨组时才读一次磁盘。</div>
+      <div class="cn"><b>空闲表</b>与<b>空闲链表</b>分别代表“按区管理”和“按块管理”两种思路，前者便于连续分配，后者分配回收简单。</div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 25 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：同步原则</span>
+</div>
+<div class="exam-stem"><p>下列准则中，实现临界区互斥机制必须遵循的是（ ）。</p>
+<p>Ⅰ、两个进程不能同时进入临界区</p>
+<p>Ⅱ、允许进程访问空闲的临界资源</p>
+<p>Ⅲ、进程等待进入临界区的时间是有限的</p>
+<p>Ⅳ、不能进入临界区的执行态进程立即放弃 CPU</p>
+<p>A. 仅Ⅰ、Ⅳ</p>
+<p>B. 仅Ⅱ、Ⅲ</p>
+<p>C. 仅Ⅰ、Ⅱ、Ⅲ</p>
+<p>D. 仅Ⅰ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>实现临界区互斥需满足多个 同步原则。“忙则等待”准则，即两个进程不能同时访问临界区，Ⅰ 正确。 “空闲让进”准则，若临界区空闲，则允许其他进程访问，Ⅱ 正确。 “有限等待” 准则，即进程应该在有限时间内访问临界区，Ⅲ 正确。Ⅰ、Ⅱ 和 Ⅲ 是互斥机制必须遵循的 原则。Ⅳ 是“让权等待”准则，不一定非得实现，如皮特森算法。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：目录、inode</span>
+</div>
+<div class="exam-stem"><p>某文件系统的目录项由文件名和索引结点号构成。若每个目录项长度为 64 字节，其中 4 字节存放索引结点号，60 字节存放文件名。文件名由小写英文字母构成，则该文件系统能创建的文件数量的上限为（ ）。</p>
+<p>A. 2^26</p>
+<p>B. 2^32</p>
+<p>C. 2^60</p>
+<p>D. 2^64</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在总长为 64 字节的目录项中，索引结点占 4 字节，即 32 位。不同目录下的文件的文件名可以相同，所以在考虑系统创建最多文件数量时，只需考虑索引结点的个数，即创建文件数量上限 = 索引结点数量上限。整个系统中最多存储 2^32 个索引结点，因此整个系统最多可以表示 2^32 个文件，选项 B 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 44 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：机械硬盘、CHS地址、IO软件层次</span>
+</div>
+<div class="exam-stem"><p>某计算机系统中的磁盘有 300 个柱面，每个柱面有 10 个磁道，每个磁道有 200 个扇区，扇区大小为 512B。文件系统的每个簇包含 2 个扇区。请回答下列问题：</p>
+<p>(1) 磁盘的容量是多少？</p>
+<p>(2) 假设磁头在 85 号柱面上，此时有 4 个磁盘访问请求，簇号分别为 100260、60005、101660 和 110560。若采用最短寻道时间优先 (SSTF) 调度算法，则系统访问簇的先后次序是什么？</p>
+<p>(3) 第 100530 簇在磁盘上的物理地址是什么？将簇号转换成磁盘物理地址的过程是由 I/O 系统的什么程序完成的？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）磁盘容量 = 磁盘的柱面数每个柱面的磁道数每个磁道的扇区数每个扇区的大小 =</p>
+<p>(300×10×200×512/1024)KB=3×10^5KB</p>
+<p>。</p>
+<p>2）磁头在 85 号柱面上，对 SSTF 算法而言，总是访问当前柱面距离最近的地址。注意每 个簇包含 2 个扇区，通过计算得到，85 号柱面对应的簇号为 85000～85999。通过比较得 出，系统最先访问离 85000～85999 最近的 100260，随后访问离 100260 最近的 101660， 然后访问 110560，最后访问 60005。顺序为 100260、101660、110560、60005。</p>
+<p>3）参考 CHS 地址，第 100530 簇在磁盘上的物理地址由其所在的柱面号、磁道号、扇区号构成。</p>
+<p>柱面号= ⌊簇号/每个柱面的簇数⌋ = ⌊100530/(10×200/2)⌋ = 100。</p>
+<p>磁道号 = ⌊(簇号%每个柱面的簇数)/每个磁道的簇数⌋ = ⌊530/(200/2)⌋ = 5。</p>
+<p>扇区号 = 扇区地址%每个磁道的扇区数 = (530×2) % 200 = 60。</p>
+<p>将簇号转换成磁盘物理地址的过程由磁盘驱动程序完成。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：外存空间管理</span>
+</div>
+<div class="exam-stem"><p>下列选项中，可用于文件系统管理空闲磁盘块的数据结构是（ ）。</p>
+<p>Ⅰ. 位图</p>
+<p>Ⅱ. 索引结点</p>
+<p>Ⅲ. 空闲磁盘块链</p>
+<p>Ⅳ. 文件分配表 (FAT)</p>
+<p>A. 仅Ⅰ、Ⅱ</p>
+<p>B. 仅Ⅰ、Ⅲ、Ⅳ</p>
+<p>C. 仅Ⅰ、Ⅲ</p>
+<p>D. 仅Ⅱ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>传统的文件系统 管理空间磁盘的方法 包括空闲表法、空闲链表法、位示图和成组链接法，Ⅰ、Ⅲ 正确。文件分配表（FAT）的表项与物理磁盘块一一对应，并且可以用一个特殊的数字 -1 表示文件的最后一块，用 -2 表示这个磁盘块是空闲的（当然，规定用 -3、-4 来表示也是可行的）。因此文件分配表（FAT）不仅记录了文件中各个块的先后链接关系，同时还标记了空闲的磁盘块，操作系统可以通过 FAT 对文件存储空间进行管理，Ⅳ正确。索引结点是操作系统为了实现文件名与文件信息分开而设计的数据结构，存储了文件描述信息，索引结点属于文件目录管理部分的内容，Ⅱ错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：文件系统、文件物理结构</span>
+</div>
+<div class="exam-stem"><p>某文件系统采用索引节点存放文件的属性和地址信息，簇大小为 4KB。每个文件索引节点占 64B，有 11 个地址项，其中直接地址项 8 个，一级、二级和三级间接地址项各 1 个，每个地址项长度为 4B。请回答下列问题。</p>
+<p>(1) 该文件系统能支持的最大文件长度是多少？（给出计算表达式即可）</p>
+<p>(2) 文件系统用 1M（1M= 2^20 ）个簇存放文件索引节点，用 512M 个簇存放文件数据。若一个图像文件的大小为 5600B，则该文件系统最多能存放多少个这样的图像文件？</p>
+<p>(3) 若文件 F1 的大小为 6KB，文件 F2 的大小为 40KB，则该文件系统获取 F1 和 F2 最后一个簇的簇号需要的时间是否相同？为什么？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）簇大小为 4KB，每个地址项长度为 4B，故每簇有 4KB/4B = 1024 个地址项。最大文件的物理块数可达</p>
+<p>8+1×1024+1×1024²+1×1024³</p>
+<p>，每个物理块（簇）大小为 4KB，故最大文件长度为</p>
+<p>(8+1×1024+1×1024²+1×1024³)×4KB=32KB+4MB+4GB+4TB</p>
+<p>。</p>
+<p>2）文件索引节点总个数为 1M×4KB/64B=64M，5600B 的文件占 2 个簇，512M 个簇可存放的文件总个数为 512M/2=256M。可表示的文件总个数受限于文件索引节点总个数，故能存储 64M 个大小为 5600B 的图像文件。</p>
+<p>3）文件 F1 的大小为</p>
+<p>6KB&lt;4KB×8=32KB</p>
+<p>，故获取文件 F1 的最后一个簇的簇号只需要访问索引节点的直接地址项。文件 F2 的大小为 40KB，</p>
+<p>4KB×8&lt;40KB&lt;4KB×8+4KB×1024</p>
+<p>，故获取 F2 的最后一个簇的簇号还需要读一级索引表。综上，需要的时间不相同。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：inode</span>
+</div>
+<div class="exam-stem"><p>某文件系统中，针对每个文件，用户类别分为 4 类：安全管理员、文件主、文件主的伙伴、其他用户；访问权限分为 5 种：完全控制、执行、修改、读取、写入。若文件控制块中用二进制位串表示文件权限，为表示不同类别用户对一个文件的访问权限，则描述文件权限的位数至少应为（ ）。</p>
+<p>A. 5</p>
+<p>B. 9</p>
+<p>C. 12</p>
+<p>D. 20</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>可以把用户访问权限抽象为一个矩阵，行代表用户，列代表访问权限。这个矩阵有 4 行 5 列，1 代表 true，0 代表 false，所以需要 20 位，选 D。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：磁盘格式化</span>
+</div>
+<div class="exam-stem"><p>下列选项中，磁盘逻辑格式化程序所做的工作是（ ）。</p>
+<p>Ⅰ. 对磁盘进行分区</p>
+<p>Ⅱ. 建立文件系统的根目录</p>
+<p>Ⅲ. 确定磁盘扇区校验码所占位数</p>
+<p>Ⅳ. 对保存空闲磁盘块信息的数据结构进行初始化</p>
+<p>A. 仅Ⅱ</p>
+<p>B. 仅Ⅱ、Ⅳ</p>
+<p>C. 仅Ⅲ、Ⅳ</p>
+<p>D. 仅Ⅰ、Ⅱ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>一个新的磁盘是一个空白盘，必须分成扇区以便磁盘控制器能读和写，这个过程称为 物理格式化。低级格式化为磁盘的每个扇区采用特别的数据结构，包括校验码，III 错误。为了使用磁盘存储文件，操作系统还需要将其数据结构记录在磁盘上。这分为两步。第一步是将磁盘分为由一个或多个柱面组成的分区，每个分区可以作为一个独立的磁盘，I 错误。在分区之后，第二步是 逻辑格式化（创建文件系统）。在这一步，操作系统将初始的文件系统数据结构存储到磁盘上。这些数据结构包括空闲和已分配的空间和一个初始 为空的目录，II、IV 正确。所以选 B。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：外存空间管理</span>
+</div>
+<div class="exam-stem"><p>某文件系统的簇和磁盘扇区大小分别为 1KB 和 512B。若一个文件的大小为 1026B，则系统分配给该文件的磁盘空间大小是（ ）。</p>
+<p>A. 1026B</p>
+<p>B. 1536B</p>
+<p>C. 1538B</p>
+<p>D. 2048B</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在文件系统中，磁盘空间 以簇为单位 分配，每个簇的大小为 1KB（1024B）。而磁盘扇区大小为 512B，但分配时只考虑簇的整数倍。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 25 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：动态分区分配</span>
+</div>
+<div class="exam-stem"><p>某计算机按字节编址，其动态分区内存管理采用最佳适应算法，每次分配和回收内存后都对空闲分区链重新排序。当前空闲分区信息如下表所示。</p>
+<div class="table-wrap"><table><thead><tr>
+<th>分区起始地址</th><th>20K</th><th>500K</th><th>1000K</th><th>200K</th>
+</tr></thead><tbody>
+<tr><td>分区大小</td><td>40KB</td><td>80KB</td><td>100KB</td><td>200KB</td></tr>
+</tbody></table></div>
+<p>回收起始地址为 60K、大小为 140KB 的分区后，系统中空闲分区的数量、空闲分区链第一个分区的起始地址和大小分别是（ ）。</p>
+<p>A. 3、20K、380KB</p>
+<p>B. 3、500K、80KB</p>
+<p>C. 4、20K、180KB</p>
+<p>D. 4、500K、80KB</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>参考 动态内存内存回收过程，回收起始地址为 60K、大小为 140KB 的分区时，它与表中第一个分区和第四个分区合并，成为起始地址为 20K、大小为 380KB 的分区，剩余 3 个空闲分区。在回收内存后，算法会对空闲分区链按分区大小由小到大进行排序，表中的第二个分区排第一。所以选择 B。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 47 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：目录、外存空间管理</span>
+</div>
+<div class="exam-stem"><p>某磁盘文件系统使用链接分配方式组织文件，簇大小为 4KB。目录文件的每个目录项包括文件名和文件的第一个簇号，其他簇号存放在文件分配表 FAT 中。</p>
+<p>(1) 假定目录树如下图所示，各文件占用的簇号及顺序如下表所示，其中 dir、dir1 是目录，file1、file2 是用户文件。请给出所有目录文件的内容。</p>
+<p>[图表] dir dir1 file1 file2 文件名 簇号 dir 1 dir1 48 file1 100、106、108 file2 200、201、202</p>
+<p>(2) 若 FAT 的每个表项仅存放簇号，占 2 个字节，则 FAT 的最大长度为多少字节？该文件系统支持的文件长度最大是多少？</p>
+<p>(3) 系统通过目录文件和 FAT 实现对文件的按名存取，说明 file1 的 106、108 两个簇号分别存放在 FAT 的哪个表项中。</p>
+<p>(4) 假设仅 FAT 和 dir 目录文件已读入内存，若需将文件 dir/dir1/file1 的第 5000 个字节读入内存，则要访问哪几个簇？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）两个目录文件 dir 和 dirl 的内容如下表所示。（3 分）</p>
+<p>[图表] dir1 48 文件名 簇号 dir 目录文件 file1 100 文件名 簇号 dir1 目录文件 file2 200</p>
+<p>【评分说明】每个目录项的内容正确给 1 分，共 3 分。</p>
+<p>2）由于 FAT 的簇号为 2 个字节，即 16 比特，因此在 FAT 表中最多允许 2¹⁶（65536）个表项，一个 FAT 文件最多包含 2¹⁶（65536）个簇。FAT 的最大长度为 2¹⁶×2B=128KB。（1 分）文件的最大长度是 2¹⁶×4KB=256MB。（1 分）</p>
+<p>【评分说明】若考生考虑到文件结束标志、坏块标志等，且答案正确，同样给分。</p>
+<p>3）在 FAT 的每个表项中存放下一个簇号。file1 的簇号 106 存放在 FAT 的 100 号表项中，（1 分）簇号 108 存放在 FAT 的 106 号表项中。（1 分）</p>
+<p>4）先在 dir 目录文件里找到 dir1 的簇号，然后读取 48 号簇，得到 dir1 目录文件，接着找到 file1 的第一个簇号，据此在 FAT 里查找 file1 的第 5000 个字节所在的簇号，最后访问磁盘中的该簇。因此，需要访问目录文件 dir1 所在的 48 号簇，（1 分）及文件 file1 的 106 号簇。（1 分）</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：位图法</span>
+</div>
+<div class="exam-stem"><p>文件系统用 位图法 表示磁盘空间的分配情况，位图存于磁盘的 32～127 号块中，每个盘块占 1024 个字节，盘块和块内字节均从 0 开始编号。假设要释放的盘块号为 409612，则位图中要修改的位所在的盘块号和块内字节序号分别是（ ）。</p>
+<p>A. 81、1</p>
+<p>B. 81、2</p>
+<p>C. 82、1</p>
+<p>D. 82、2</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>盘块号＝起始块号 + ⌊盘块号/(1024x8)」= 32 + ⌊409612/(1024x8)」= 32 + 50 = 82，这里问的是块内字节号而不是位号，因此还需要除以 8（1 字节=8 位），块内字节号= ⌊（盘块号%(1024x8))/8」= 1。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：文件物理结构</span>
+</div>
+<div class="exam-stem"><p>文件 F 由 200 条记录组成，记录从 1 开始编号。用户打开文件后，欲将内存中的一条记录插入文件 F 中，作为其第 30 条记录。请回答下列问题，并说明理由。</p>
+<p>(1) 若文件系统采用连续分配方式，每个磁盘块存放一条记录，文件 F 存储区域前后均有足够的空闲磁盘空间，则完成上述插入操作最少需要访问多少次磁盘块？F 的文件控制块内容会发生哪些改变？</p>
+<p>(2) 若文件系统采用链接分配方式，每个磁盘块存放一条记录和一个链接指针，则完成上述插入操作需要访问多少次磁盘块？若每个存储块大小为 1KB，其中 4B 存放链接指针，则该文件系统支持的文件最大长度是多少？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）系统采用顺序分配方式时，插入记录需要移动其他的记录块，整个文件共有 200 条记录，要插入新记录作为第 30 条，而存储区前后均有足够的磁盘空间，且要求最少的访问存储块数，则要把文件前 29 条记录前移，若算访盘次数移动一条记录读出和存回磁盘各是一次访盘，29 条记录共访盘 58 次，存回第 30 条记录访盘 1 次，共访盘 59 次。（1 分）</p>
+<p>F 的文件控制区的起始块号和文件长度的内容会因此改变。（1 分）</p>
+<p>2）文件系统采用链接分配方式时，插入记录并不用移动其他记录，只需找到相应的记录，修改指针即可。插入的记录为其第 30 条记录，那么 需要找到文件系统的第 29 块，一共需要访盘 29 次，然后把第 29 块的下块地址部分赋给新块，把新块存回内存会访盘 1 次，然后修改内存中第 29 块的下块地址字段，再存回磁盘（1 分），一共访盘 31 次。（1 分）</p>
+<p>4 字节共 32 位，可以寻址 232=4G 块存储块，每块的大小为 1KB，即 1024B，其中下块地址部分占 4B，数据部分占 1020B，那么该系统的文件最大长度是 4G×1020B=4080GB。（2 分）</p>
+<p>【评分说明】</p>
+<p>①第 1 小题的第 2 小问，若答案中不包含文件的起始地址和文件大小，则不给分。</p>
+<p>②若按 1024×232B=4096GB 计算最大长度，给 1 分。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：外存空间管理、位图法</span>
+</div>
+<div class="exam-stem"><p>现有一个容量为 10GB 的磁盘分区，磁盘空间以簇 (Cluster) 为单位进行分配，簇的大小为 4KB，若采用位图法管理该分区的空闲空间，即用一位 (bit) 标识一个簇是否被分配，则存放该位图所需簇的个数为（ ）。</p>
+<p>A. 80</p>
+<p>B. 320</p>
+<p>C. 80K</p>
+<p>D. 320K</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>簇 的总数为 10GB/4KB = 2.5M, 用一位标识一簇是否被分配，则整个磁盘共需要 2.5M 位，即需要 2.5M/8 =320KB, 因此共需要 320KB/4KB = 80 个簇，选 A。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：inode</span>
+</div>
+<div class="exam-stem"><p>若某文件系统索引结点 (inode) 中有直接地址项和间接地址项，则下列选项中，与单个文件长度无关的因素是（ ）。</p>
+<p>A. 索引结点的总数</p>
+<p>B. 间接地址索引的级数</p>
+<p>C. 地址项的个数</p>
+<p>D. 文件块大小</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>四个选项中，只有 A 选项是与单个文件长度无关的。索引结点 的总数即文件的总数，与单个文件的长度无关；间接地址级数越多、地址项数越多、文件块越大，单个文件的长度就会越大。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：文件系统-索引结构、FCB、最大文件长度</span>
+</div>
+<div class="exam-stem"><p>某文件系统空间的最大容量为 4TB（1TB= 2^40 B）（补全），以磁盘块为基本分配单位。磁盘块大小为 1KB。文件控制块 (FCB) 包含一个 512B 的索引表区。请回答下列问题。</p>
+<p>(1) 假设索引表区仅采用直接索引结构，索引表区存放文件占用的磁盘块号，索引表项中块号最少占多少字节？可支持的单个文件最大长度是多少字节？</p>
+<p>(2) 假设索引表区采用如下结构：第 0～7 字节采用 &lt;起始块号，块数&gt; 格式表示文件创建时预分配的连续存储空间，其中起始块号占 6B，块数占 2B；剩余 504 字节采用直接索引结构，一个索引项占 6B，那么可支持的单个文件最大长度是多少字节？为了使单个文件的长度达到最大，请指出起始块号和块数分别所占字节数的合理值并说明理由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 4TB / 1KB = 2^40 / 2^10 = 2^30 块，块号需 30 位，最少占 4 字节（⌈30/8⌉=4）。索引表区 512B，可容纳 512/4 = 128 个直接索引项，故单个文件最大长度 = 128 × 1KB = 128KB。</p>
+<p>(2) 起始块号占 6B、块数占 2B 时：连续存储空间最多可表示 2^16 - 1 = 65535 块；剩余 504B 采用直接索引，一个索引项 6B，共 504/6 = 84 项，可索引 84 块。故单个文件最大长度 = (65535 + 84) × 1KB = 64MB + 84KB（即 65619KB）。</p>
+<p>为使单个文件长度达到最大，应让连续区的块数字段表示的空间尽可能接近系统最大容量 4TB。合理值为起始块号占 4B、块数占 4B：起始块号 4B 可寻址 2^32 个磁盘块，即覆盖整个 4TB 文件系统空间；块数 4B 也可表示最多 2^32 个磁盘块（4TB），从而使文件长度达到上限。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 45 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：页面置换-驻留集扫描回收策略</span>
+</div>
+<div class="exam-stem"><p>某请求分页系统的局部页面置换策略如下：系统从 0 时刻开始扫描，每隔 5 个时间单位扫描一轮驻留集（扫描时间忽略不计），本轮没有被访问过的页框将被系统回收，并放入到空闲页框链尾，其中内容在下一次被分配之前不被清空。当发生缺页时，如果该页曾被使用过且还在空闲页框链表中，则重新放回进程的驻留集中；否则，从空闲页框链表头部取出一个页框。</p>
+<p>假设不考虑其他进程的影响和系统开销，初始时进程驻留集为空。目前系统空闲页框链表中页框号依次为 32、15、21、41。进程 P 依次访问的 &lt;虚拟页号，访问时刻&gt; 是：</p>
+<p>&lt;1, 1&gt;、&lt;3, 2&gt;、&lt;0, 4&gt;、&lt;0, 6&gt;、&lt;1, 11&gt;、&lt;0, 13&gt;、&lt;2, 14&gt;。请回答下列问题。</p>
+<p>(1) 访问&lt;0, 4&gt;时，对应的页框号是什么？</p>
+<p>(2) 访问&lt;1, 11&gt;时，对应的页框号是什么？说明理由。</p>
+<p>(3) 访问&lt;2, 14&gt;时，对应的页框号是什么？说明理由。</p>
+<p>(4) 该策略是否适合于时间局部性好的程序？说明理由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 21。访问 &lt;1,1&gt; 分配空闲链头页框 32，访问 &lt;3,2&gt; 分配页框 15，访问 &lt;0,4&gt; 分配页框 21。</p>
+<p>(2) 32。时刻 5 扫描时 32、15、21 均被访问过，不回收；时刻 10 扫描时只有 21 在上一轮被访问，32、15 被回收并放入空闲链尾（空闲链变为 41→32→15），驻留集只剩 21。访问 &lt;1,11&gt; 时 1 号页曾被访问且页框 32 还在空闲链中（内容未清空），故将页框 32 重新放回驻留集。</p>
+<p>(3) 41。访问 &lt;2,14&gt; 时发生缺页，2 号页不在空闲链中，从空闲链头部取出页框 41。</p>
+<p>(4) 适合。该策略会保留最近访问过的页面，对时间局部性好的程序，刚被回收的页面更可能再次被访问，可从空闲页框链表中重新取回，减少缺页，优势更明显。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：文件系统-物理结构（连续/链式/索引）、FCB 存储方式</span>
+</div>
+<div class="exam-stem"><p>某文件系统为一级目录结构，文件的数据一次性写入磁盘，已写入的文件不可修改，但可多次创建新文件。请回答如下问题∶</p>
+<p>(1) 在连续、链式、索引三种（补全）文件的数据块组织方式中。哪种更合适？要求说明理由。为定位文件数据块，需要在 FCB 中设计哪些相关描述字段？</p>
+<p>(2) 为快速找到文件，对于 FCB，是集中存储好，还是与对应的文件数据块连续存储好？要求说明理由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 连续结构更合适。因为文件一次性写入、不可修改，不存在插入问题，连续结构可满足一次性写入磁盘，且减少了其他不必要的空间开销，顺序查找读取速度最快、支持随机访问。FCB 中需设计文件数据块的起始块号和文件长度（块数）等字段。</p>
+<p>(2) FCB 集中存储好。目录存放在磁盘上，检索目录需访问磁盘，速度较慢；集中存储将文件控制块集中存放，可减少目录所占磁盘块数，从而减少检索目录时的磁盘 I/O 次数和磁头移动次数，加快文件检索速度。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 45 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：进程同步与互斥-信号量（生产者-消费者变型）</span>
+</div>
+<div class="exam-stem"><p>某银行提供 1 个服务窗口和 10 个顾客等待座位。顾客到达银行时，若有空座位，则到取号机领取一个号，等待叫号。取号机每次仅允许一位顾客使用。当营业员空闲时，通过叫号选取一位顾客，并为其服务。顾客和营业员的活动过程描述如下：</p>
+<p><code>`</code>c</p>
+<p>cobegin</p>
+<p>{</p>
+<p>    process 顾客 i</p>
+<p>    {</p>
+<p>        从取号机获得一个号码;</p>
+<p>        等待叫号;</p>
+<p>        获得服务;</p>
+<p>    }</p>
+<p>    process 营业员</p>
+<p>    {</p>
+<p>        while (TRUE) {</p>
+<p>            叫号;</p>
+<p>            为顾客服务;</p>
+<p>        }</p>
+<p>    }</p>
+<p>}coend</p>
+<p><code>`</code></p>
+<p>请添加必要的信号量和 P、V（或 <code>wait()</code>、<code>signal()</code>）操作实现上述过程的互斥和同步。要求写出完整的过程，说明信号量的含义并赋初值。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>定义信号量：</p>
+<p>- <code>seets = 10</code>：空座位数（资源信号量）</p>
+<p>- <code>mutex = 1</code>：取号机互斥信号量</p>
+<p>- <code>haveCustom = 0</code>：顾客与营业员同步，无顾客时营业员休息</p>
+<p><code>`</code>c</p>
+<p>semaphore seets = 10;      // 有 10 个座位的资源信号量</p>
+<p>semaphore mutex = 1;       // 取号机互斥信号量</p>
+<p>semaphore haveCustom = 0;  // 顾客与营业员同步，无顾客时营业员休息</p>
+<p>process 顾客 {</p>
+<p>    P(seets);                 // 等空位</p>
+<p>    P(mutex);                 // 申请使用取号机</p>
+<p>    从取号机上取号;</p>
+<p>    V(mutex);                 // 取号完毕</p>
+<p>    V(haveCustom);            // 通知营业员有新顾客到来</p>
+<p>    等待营业员叫号;</p>
+<p>    V(seets);                 // 离开座位接受服务</p>
+<p>}</p>
+<p>process 营业员 {</p>
+<p>    while (TRUE) {</p>
+<p>        P(haveCustom);        // 没有顾客则休息</p>
+<p>        叫号;</p>
+<p>        为顾客服务;</p>
+<p>    }</p>
+<p>}</p>
+<p><code>`</code></p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 45 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：磁盘调度-CSCAN、磁盘空闲空间管理（位示图）、Flash 存储器</span>
+</div>
+<div class="exam-stem"><p>假设计算机系统采用 CSCAN（循环扫描）磁盘调度策略，使用 2KB 的内存空间记录 16384 个磁盘块的空闲状态。</p>
+<p>(1) 请说明在上述条件如何进行磁盘块空闲状态的管理。</p>
+<p>(2) 设某单面磁盘的旋转速度为 6000rpm，每个磁道有 100 个扇区，相邻磁道间的平均移动的时间为 1ms。若在某时刻，磁头位于 100 号磁道处，并沿着磁道号增大的方向移动（见下图），磁道号的请求队列为 50, 90, 30, 120，对请求队列中的每个磁道需读取 1 个随机分布的扇区，则读完这个扇区点共需要多少时间？需要给出计算过程。</p>
+<p>(3) 如果将磁盘替换为随机访问的 Flash 半导体存储器（如 U 盘、SSD 等），是否有比 CSCAN 更高效的磁盘调度策略？若有，给出磁盘调度策略的名称并说明理由；若无，说明理由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 采用位示图（位图）管理。2KB = 16384 bit，用 16384 个二进制位对应 16384 个磁盘块，每位取 0/1 表示对应磁盘块空闲/占用。</p>
+<p>(2) CSCAN 单向扫描：磁头从 100 号磁道沿增大方向移动，先访问 120，然后回到 0 号磁道方向依次访问 30、50、90（原题配图所示）。移动磁道数 = (120-100) + (120-30) + (50-30) + (90-50) = 20+90+20+40 = 170，寻道时间 = 170×1ms = 170ms。磁盘转速 6000rpm = 100 转/秒，每转 10ms，平均旋转延迟 = 5ms，4 个扇区共 20ms。每磁道 100 个扇区，读取一个扇区的时间 = 10ms/100 = 0.1ms，4 个扇区共 0.4ms。总时间 = 170 + 20 + 0.4 = 190.4ms。</p>
+<p>(3) 有，采用 FCFS（先来先服务）策略。Flash 半导体存储器采用随机访问，不存在磁盘的寻道时间和旋转延迟，按 I/O 请求先后顺序服务即可，无需使用 CSCAN 等磁盘调度算法。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件系统-当前工作目录</span>
+</div>
+<div class="exam-stem"><p>设置当前工作目录的的主要目的是（）。</p>
+<p>A. 节省外存空间</p>
+<p>B. 节省内存空间</p>
+<p>C. 加快文件的检索速度</p>
+<p>D. 加快文件的读/写速度</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>当一个文件系统含有多级目录时，每访问一个文件，都要使用从树根开始到树叶为止、包括各中间结点名的全路径名。当前目录又称工作目录，进程对各个文件的访问都相对于当前目录进行，而不需要从根目录一层一层的检索，加快了文件的检索速度。选项 A 和 B 都与相对目录无关；选项 D，文件的读/写速度取决于磁盘的性能。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件系统-混合索引结构</span>
+</div>
+<div class="exam-stem"><p>设文件索引结点中有 7 个地址项，其中 4 个地址项是直接地址索引，2 个地址项是一级间接地址索引，1 个地址项是二级间接地址索引，每个地址项大小为 4B，若磁盘索引块和磁盘数据块大小均为 256B，则可表示的单个文件最大长度是（）。</p>
+<p>A. 33KB</p>
+<p>B. 519KB</p>
+<p>C. 1057KB</p>
+<p>D. 1651KB</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>每个磁盘索引块和磁盘数据块大小均为 256B，每个磁盘索引块有 256/4=64 个地址项。因此，4 个直接地址索引指向的数据块大小为 4×256B；2 个一级间接索引包含的直接地址索引数为 2×(256/4)，即其指向的数据块大小为 2×(256/4)×256B。1 个二级间接索引所包含的直接地址索引数为 (256/4)×(256/4)，即其所指向的数据块大小为 (256/4)×(256/4)×256B。即 7 个地址项所指向的数据块总大小为 4×256+2×(256/4)×256+(256/4)×(256/4)×256=1082368B=1057KB。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：内存管理-动态分区最佳适配</span>
+</div>
+<div class="exam-stem"><p>某基于动态分区存储管理的计算机，其主存容量为 55MB（初始为空闲），采用最佳适配 (Best Fit) 算法，分配和释放的顺序为：分配 15MB、分配 30MB、释放 15MB、分配 8MB、分配 6MB（补全），此时主存中最大空闲分区的大小是（）。</p>
+<p>A. 7MB</p>
+<p>B. 9MB</p>
+<p>C. 10MB</p>
+<p>D. 15MB</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>最佳适应算法是指每次为作业分配内存空间时，总是找到能满足空间大小需要的最小的空闲分区给作业，可以产生最小的内存空闲分区，如下图所示。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件系统-软链接与硬链接（引用计数）</span>
+</div>
+<div class="exam-stem"><p>设文件 F1 的当前引用计数值为 1，先建立 F1 的符号链接（软链接）文件 F2，再建立 F1 的硬链接文件 F3，然后删除 F1。此时，F2 和 F3 的引用计数值分别是（）。</p>
+<p>A. 0、1</p>
+<p>B. 1、1</p>
+<p>C. 1、2</p>
+<p>D. 2、1</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>符号链接是一个单独的文件，创建时它的引用计数值为 1；建立硬链接时，源文件引用计数值加 1。删除文件时，删除操作对于符号链接是不可见的，这并不影响文件系统，当以后再通过符号链接访问时，发现文件不存在，直接删除符号链接；但对于硬链接则不可以直接删除，引用计数值减 1，若值不为 0，则不能删除此文件，因为还有其他硬链接指向此文件。</p>
+<p>当建立 F2 时，F1 和 F2 的引用计数值都为 1。当再建立 F3 时，F1 和 F3 的引用计数值就都变成了 2。当后来删除 F1 时，F3 的引用计数值为 2-1 = 1，F2 的引用计数值一直不变。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件系统-FCB（存取控制信息）</span>
+</div>
+<div class="exam-stem"><p>文件系统中，文件访问控制信息存储的合理位置是（）。</p>
+<p>A. 文件控制块</p>
+<p>B. 文件分配表</p>
+<p>C. 用户口令表</p>
+<p>D. 系统注册表</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>为了实现"按名存取"，在文件系统中为每个文件设置用于描述和控制文件的数据结构，称之为文件控制块 (FCB)。在文件控制块中，通常包含以下三类信息，即基本信息、存取控制信息及使用信息。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件系统-物理结构（索引结构）</span>
+</div>
+<div class="exam-stem"><p>下列文件物理结构中，适合随机访问且易于文件扩展的是（）。</p>
+<p>A. 连续结构</p>
+<p>B. 索引结构</p>
+<p>C. 链式结构且磁盘块定长</p>
+<p>D. 链式结构且磁盘块变长</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>文件的物理结构包括连续、链式、索引三种，其中链式结构不能实现随机访问，连续结构的文件不易于扩展。因此随机访问且易于扩展是索引结构的特性。</p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">虚拟文件系统</h4>
+<p>文件系统的种类众多，而操作系统希望<strong>对用户提供一个统一的接口</strong>，于是在用户层与文件系统层引入了中间层，这个中间层就称为<strong>虚拟文件系统（<em>Virtual File System，VFS</em>）。</strong></p>
+<p>VFS 定义了一组所有文件系统都支持的数据结构和标准接口，这样程序员不需要了解文件系统的工作原理，只需要了解 VFS 提供的统一接口即可。</p>
+<p>在 Linux 文件系统中，用户空间、系统调用、虚拟机文件系统、缓存、文件系统以及存储之间的关系如下图：</p>
+<figure>
+<img src="../../media/book/file235.png" alt="示意图" loading="lazy">
+</figure>
+<p>Linux 支持的文件系统也不少，根据存储位置的不同，可以把文件系统分为三类：</p>
+<ul>
+<li><p><em>磁盘的文件系统</em>，它是直接把数据存储在磁盘中，比如 Ext 2/3/4、XFS 等都是这类文件系统。</p></li>
+<li><p><em>内存的文件系统</em>，这类文件系统的数据不是存储在硬盘的，而是占用内存空间，我们经常用到的 <code>/proc</code> 和 <code>/sys</code> 文件系统都属于这一类，读写这类文件，实际上是读写内核中相关的数据。</p></li>
+<li><p><em>网络的文件系统</em>，用来访问其他计算机主机数据的文件系统，比如 NFS、SMB 等等。</p></li>
+</ul>
+<p>文件系统首先要先挂载到某个目录才可以正常使用，比如 Linux 系统在启动时，会把文件系统挂载到根目录。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">文件系统的结构</h4>
+<p>前面提到 Linux 是用位图的方式管理空闲空间，用户在创建一个新文件时，Linux 内核会通过 inode 的位图找到空闲可用的 inode，并进行分配。要存储数据时，会通过块的位图找到空闲的块，并分配，但仔细计算一下还是有问题的。</p>
+<p>数据块的位图是放在磁盘块里的，假设是放在一个块里，一个块 4K，每位表示一个数据块，共可以表示 <code>4 * 1024 * 8 = 2^15</code> 个空闲块，由于 1 个数据块是 4K 大小，那么最大可以表示的空间为 <code>2^15 * 4 * 1024 = 2^27</code> 个 byte，也就是 128M。</p>
+
+<p>也就是说按照上面的结构，如果采用「一个块的位图 + 一系列的块」，外加「一个块的 inode 的位图 + 一系列的 inode 的结构」能表示的最大空间也就 128M，这太少了，现在很多文件都比这个大。</p>
+<p>在 Linux 文件系统，把这个结构称为一个<strong>块组</strong>，那么有 N 多的块组，就能够表示 N 大的文件。</p>
+<p>下图给出了 Linux Ext2 整个文件系统的结构和块组的内容，文件系统都由大量块组组成，在硬盘上相继排布：</p>
+<figure>
+<img src="../../media/book/file249.png" alt="示意图" loading="lazy">
+</figure>
+<p>最前面的第一个块是引导块，在系统启动时用于启用引导，接着后面就是一个一个连续的块组了，块组的内容如下：</p>
+<ul>
+<li><p><em>超级块</em>，包含的是文件系统的重要信息，比如 inode 总个数、块总个数、每个块组的 inode 个数、每个块组的块个数等等。</p></li>
+<li><p><em>块组描述符</em>，包含文件系统中各个块组的状态，比如块组中空闲块和 inode 的数目等，每个块组都包含了文件系统中「所有块组的组描述符信息」。</p></li>
+<li><p><em>数据位图和 inode 位图</em>， 用于表示对应的数据块或 inode 是空闲的，还是被使用中。</p></li>
+<li><p><em>inode 列表</em>，包含了块组中所有的 inode，inode 用于保存文件系统中与各个文件和目录相关的所有元数据。</p></li>
+<li><p><em>数据块</em>，包含文件的有用数据。</p></li>
+</ul>
+<p>你可以会发现每个块组里有很多重复的信息，比如<strong>超级块和块组描述符表，这两个都是全局信息，而且非常的重要</strong>，这么做是有两个原因：</p>
+<ul>
+<li><p>如果系统崩溃破坏了超级块或块组描述符，有关文件系统结构和内容的所有信息都会丢失。如果有冗余的副本，该信息是可能恢复的。</p></li>
+<li><p>通过使文件和管理数据尽可能接近，减少了磁头寻道和旋转，这可以提高文件系统的性能。</p></li>
+</ul>
+<p>不过，Ext2 的后续版本采用了稀疏技术。该做法是，超级块和块组描述符表不再存储到文件系统的每个块组中，而是只写入到块组 0、块组 1 和其他 ID 可以表示为 3、 5、7 的幂的块组中。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">空闲空间管理</h4>
+<p>前面说到的文件的存储是针对已经被占用的数据块组织和管理，接下来的问题是，如果我要保存一个数据块，我应该放在硬盘上的哪个位置呢？难道需要将所有的块扫描一遍，找个空的地方随便放吗？</p>
+<p>那这种方式效率就太低了，所以针对磁盘的空闲空间也是要引入管理的机制，接下来介绍几种常见的方法：</p>
+<ul>
+<li><p>空闲表法</p></li>
+<li><p>空闲链表法</p></li>
+<li><p>位图法</p></li>
+</ul>
+
+<h4 data-number="7.1.5.1">空闲表法</h4>
+<p>空闲表法就是为所有空闲空间建立一张表，表内容包括空闲区的第一个块号和该空闲区的块个数，注意，这个方式是连续分配的。如下图：</p>
+<figure>
+<img src="../../media/book/file247.png" alt="示意图" loading="lazy">
+</figure>
+<p>当请求分配磁盘空间时，系统依次扫描空闲表里的内容，直到找到一个合适的空闲区域为止。当用户撤销一个文件时，系统回收文件空间。这时，也需顺序扫描空闲表，寻找一个空闲表条目并将释放空间的第一个物理块号及它占用的块数填到这个条目中。</p>
+<p>这种方法仅当有少量的空闲区时才有较好的效果。因为，如果存储空间中有着大量的小的空闲区，则空闲表变得很大，这样查询效率会很低。另外，这种分配技术适用于建立连续文件。</p>
+
+
+<h4 data-number="7.1.5.2">空闲链表法</h4>
+<p>我们也可以使用「链表」的方式来管理空闲空间，每一个空闲块里有一个指针指向下一个空闲块，这样也能很方便的找到空闲块并管理起来。如下图：</p>
+<figure>
+<img src="../../media/book/file248.png" alt="示意图" loading="lazy">
+</figure>
+<p>当创建文件需要一块或几块时，就从链头上依次取下一块或几块。反之，当回收空间时，把这些空闲块依次接到链头上。</p>
+<p>这种技术只要在主存中保存一个指针，令它指向第一个空闲块。其特点是简单，但不能随机访问，工作效率低，因为每当在链上增加或移动空闲块时需要做很多 I/O 操作，同时数据块的指针消耗了一定的存储空间。</p>
+<p>空闲表法和空闲链表法都不适合用于大型文件系统，因为这会使空闲表或空闲链表太大。</p>
+
+
+<h4 data-number="7.1.5.3">位图法</h4>
+<p>位图是利用二进制的一位来表示磁盘中一个盘块的使用情况，磁盘上所有的盘块都有一个二进制位与之对应。</p>
+<p>当值为 0 时，表示对应的盘块空闲，值为 1 时，表示对应的盘块已分配。它形式如下：</p>
+<pre><code>1111110011111110001110110111111100111 ...</code></pre>
+<p>在 Linux 文件系统就采用了位图的方式来管理空闲空间，不仅用于数据空闲块的管理，还用于 inode 空闲块的管理，因为 inode 也是存储在磁盘的，自然也要有对其管理。</p>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian">
+<div class="panel">
+<h2 class="sec">文件系统实现 · 真实系统落地</h2>
+<nav class="tabbar tabbar-os" role="tablist">
+<button type="button" class="tab on" data-os="linux" role="tab" aria-selected="true">Linux</button>
+<button type="button" class="tab" data-os="windows" role="tab" aria-selected="false">Windows</button>
+<button type="button" class="tab" data-os="harmony" role="tab" aria-selected="false">HarmonyOS</button>
+<button type="button" class="tab" data-os="android" role="tab" aria-selected="false">Android</button>
+<button type="button" class="tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
+</nav>
+<div class="os-board">
+
+
+<div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · ext4 超级块、位图与 VFS 四大对象</h3>
+<p>ext4 格式化后把分区切成块组，<strong>组 0</strong> 含引导扇区、超级块与组描述符表；每组各有块位图、inode 位图、inode 表和数据区。超级块 <code>struct ext4_super_block</code> 保存块数、inode 数、空闲计数、块大小与魔数 <code>0xEF53</code>；空闲块与空闲 inode 分别由位图管理，分配路径（如 <code>ext4_new_blocks</code>、<code>ext4_free_blocks</code>）在位图中找 0 / 清 0，多块分配由 mballoc 完成。</p>
+<p>VFS 的核心是四大对象：<code>struct super_block</code>（一个已挂载文件系统）、<code>struct inode</code>（一个文件）、<code>struct dentry</code>（一个目录项）、<code>struct file</code>（一次打开）。每类对象配一组操作函数表（<code>super_operations</code>、<code>inode_operations</code>、<code>dentry_operations</code>、<code>file_operations</code>），具体文件系统实现这些函数指针即可插入 VFS；注册入口是 <code>register_filesystem</code> 与 <code>struct file_system_type</code> 的 <code>.mount</code> 回调。</p>
+<pre><code><span class="cm"># 查看布局、位图使用与挂载</span>
+sudo dumpe2fs -h /dev/sda1   <span class="cm"># 超级块与块组概要</span>
+lsblk                        <span class="cm"># 列出块设备与分区</span>
+df -i                        <span class="cm"># inode 使用率，对应 inode 位图</span>
+findmnt                      <span class="cm"># 查看挂载点与文件系统类型</span>
+cat /proc/mounts             <span class="cm"># 内核维护的已挂载文件系统列表</span>
+sudo mount /dev/sdb1 /mnt/usb  <span class="cm"># 挂载（成功后可用 df 看到）</span>
+sudo umount /mnt/usb         <span class="cm"># 卸载</span></code></pre>
+<div class="note"><span class="label">链路</span><br><code>mount</code> 触发内核的挂载流程，创建 <code>super_block</code> 与根 <code>dentry</code>，再把它们接到目录树的挂载点；此后访问该子树由 VFS 分派给 ext4 驱动。</div>
+
+</div><div class="os-pane" data-os="windows" role="tabpanel"><h3 class="sub">Windows · NTFS 卷布局、$Bitmap 与卷装入点</h3>
+<p>NTFS 卷的前部是引导扇区 <code>$Boot</code>，随后是系统文件：<code>$MFT</code>（主文件表）、<code>$MFTMirr</code>（MFT 镜像）、<code>$LogFile</code>（日志）、<code>$Volume</code>、<code>$AttrDef</code>、根目录 <code>.</code>、<strong><code>$Bitmap</code></strong>、<code>$BadClus</code> 等。其中 <code>$Bitmap</code> 的每一位对应一个簇，正是"位示图"管理空闲空间的真实落地；查询卷空闲空间可用 <code>FSCTL_GET_VOLUME_BITMAP</code> 控制码。Windows 没有 Unix 式的单一挂载树，而是给卷分配盘符或通过<strong>卷装入点</strong>挂到 NTFS 目录上，Win32 对应 <code>SetVolumeMountPoint</code> / <code>DeleteVolumeMountPoint</code>，内核侧由 I/O 管理器与文件系统驱动（<code>IoRegisterFileSystem</code>、<code>IRP_MJ_CREATE</code> 等）完成分派。</p>
+<pre><code><span class="cm">:: CMD：卷布局 / 空间 / 挂载</span>
+fsutil fsinfo ntfsinfo C:      <span class="cm"># MFT 起始簇、每簇扇区数等卷参数</span>
+fsutil volume diskfree C:     <span class="cm"># 卷的总字节数与空闲字节数</span>
+mountvol                      <span class="cm"># 查看 / 创建 / 删除卷装入点</span>
+mountvol X: \\?\Volume{GUID}\ <span class="cm"># 把卷挂到盘符 X:</span>
+<span class="cm">:: PowerShell：查看卷与空间</span>
+Get-Volume | Select-Object DriveLetter,FileSystem,Size,SizeRemaining</code></pre>
+<div class="trap"><span class="label">对照</span><br>Linux 的空闲管理用块位图 + inode 位图；NTFS 用 <code>$Bitmap</code> 位图按簇管理，并用 <code>$LogFile</code> 日志保证元数据一致性。两者都体现"位示图占用小、可快速查找"的考点。</div>
+
+</div><div class="os-pane" data-os="harmony" role="tabpanel"><h3 class="sub">HarmonyOS · HDF 块设备与 FAT/exFAT 挂载</h3>
+<p>OpenHarmony 标准系统沿用 Linux VFS：存储驱动经 <strong>HDF</strong> 框架注册为块设备，文件系统（ext4 / f2fs / FAT / exFAT）通过标准 <code>mount</code> 接入全局目录树，<code>/proc/mounts</code> 同样可查看挂载表。轻量系统（LiteOS-M 类）使用 FAT 文件系统时，空闲空间由 FAT 表管理：<strong>簇项为 0 表示空闲</strong>，文件占用链首簇号写在目录项中，这正是"显式链接分配 + 空闲链表"的现实版本；若启用 exFAT，则改用位图与簇堆管理空闲空间，思路与 NTFS 的 <code>$Bitmap</code> 类似。</p>
+<div class="note"><span class="label">一句话记忆</span><br>Linux 的 <code>mount</code> + VFS 四大对象、Windows 的卷装入点 + I/O 管理器、鸿蒙的 HDF 块设备 + FAT 挂载，都是把"具体实现"接到"统一文件视图"上的不同写法。</div>
+
+</div><div class="os-pane" data-os="android" role="tabpanel"><h3 class="sub">Android · 挂载命名空间与按文件加密</h3>
+<p>Android 的 init 进程在启动阶段按 <code>fstab</code> 挂载各分区：<code>/system</code>、<code>/vendor</code> 等多为只读，<code>/data</code> 可写并存放应用数据；同时通过<strong>挂载命名空间</strong>为每个应用隔离可见的挂载点，这与 VFS"挂载即把文件系统接到目录树某节点"的模型一致。底层 ext4/f2fs 的超级块、位图与 inode 分配机制照常工作。在此基础上，FBE（文件级加密）把密钥按文件或目录粒度管理，DE 密钥用于开机即需访问的目录，CE 密钥与用户凭据绑定、解锁后才可用；未解锁时应用只能访问 DE 区，这正是直接启动（Direct Boot）的实现基础。用户可见的 <code>/sdcard</code> 则是 FUSE 挂载点，由守护进程在 VFS 之上补一层权限与视图转换。</p>
+
+</div><div class="os-pane" data-os="macos" role="tabpanel"><h3 class="sub">macOS · APFS 容器、空间池与快照</h3>
+<p>XNU 的 VFS 层与 Linux 思路相通：<code>mount</code> 结构对应超级块，<code>vnode</code> 对应 inode，<code>vnodeops</code> 对应 inode/file 操作表，磁盘管理工具只是把这些挂载操作包装成用户接口。HFS+ 用分配文件位图标记空闲块，并用目录 B 树完成名字解析。APFS 则把磁盘先组成<strong>容器</strong>，容器中可建多个卷，所有卷共享同一空闲空间池，避免了固定分区造成的空间浪费；元数据采用写时复制，更新时先写新块再原子切换指针，崩溃后仍能保持一致性。<strong>快照</strong>是 APFS 的关键能力：它记录某一时刻的元数据树，只读且可瞬时创建，Time Machine 借此保存历史版本，后续改动通过写时复制与旧快照分离。</p>
+</div>
+</div>
+</div>
+</div>
+<div class="pager"><a href="../ch4-2/index.html"><span class="d">← 上一知识点</span><span class="t">目录</span></a><a class="nx" href="../ch5-1/index.html"><span class="d">下一知识点 →</span><span class="t">I/O 基础与控制方式</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · 文件系统实现</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>

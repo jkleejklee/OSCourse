@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>虚拟内存管理 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item on" href="../ch3-2/index.html" aria-current="true"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第3章 内存管理</span><span class="sep">/</span><span class="cur">虚拟内存管理</span></div>
+<span class="eyebrow">第3章 · 内存管理</span>
+<h1>虚拟内存管理</h1>
+<p class="lead">请求分页、页面置换、页框分配与抖动工作集</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <div class="def">
+    <div class="label">虚拟内存</div>
+    基于局部性原理，作业只装入部分页面/段即可运行，运行中按需把缺失部分调入内存，暂时不用的部分调出到外存，从而在逻辑上扩充内存容量。
+  </div>
+
+  <h4 class="sub-title">请求分页机制</h4>
+  <ul>
+    <li>页表项除页框号外，还包含有效位（是否在内存）、访问位、修改位（脏位）、外存地址等。</li>
+    <li>访问到不在内存的页时触发<strong>缺页中断</strong>（属于内中断/异常），由内核调页入内存；若内存已满则先按置换算法选出页面换出。</li>
+  </ul>
+
+  <h4 class="sub-title">页面置换算法</h4>
+  <div class="algo-grid">
+    <div class="algo">
+      <h5>OPT 最优置换</h5>
+      <p>淘汰以后最长时间不再使用的页。缺页率最低，但需预知未来引用序列，理论上不可实现，作为评价基准。</p>
+    </div>
+    <div class="algo">
+      <h5>FIFO 先进先出</h5>
+      <p>淘汰最先进入内存的页。实现简单；可能出现 Belady 异常（分配页框增多，缺页率反而上升）。</p>
+    </div>
+    <div class="algo">
+      <h5>LRU 最近最久未使用</h5>
+      <p>淘汰最久没有被访问的页，依据最近过去推断近期。性能接近 OPT，实现需硬件/栈支持，开销较大。</p>
+    </div>
+    <div class="algo">
+      <h5>CLOCK 时钟置换</h5>
+      <p>用访问位做循环扫描：访问位为 0 则淘汰，为 1 则清 0 并跳过。改进型时钟再结合修改位，优先淘汰未访问且未修改的页。</p>
+    </div>
+  </div>
+
+  <h4 class="sub-title">分配与置换策略</h4>
+  <ul>
+    <li>固定分配局部置换：每进程页框数固定，缺页时只在本进程页面中置换。</li>
+    <li>可变分配全局置换：可从全局内存中为进程增减页框，置换范围是全系统。</li>
+    <li>可变分配局部置换：可调整页框数，但置换只在本进程内部进行。</li>
+  </ul>
+
+  <h4 class="sub-title">抖动与工作集</h4>
+  <div class="warn">
+    <span class="label">抖动（颠簸）</span><br>
+    分配的页框不足，进程频繁缺页，大部分时间用于页面换入换出而非有效工作。工作集是某段时间内实际访问页面的集合；驻留集应与工作集匹配，过大则浪费内存，过小则抖动。
+  </div>
+
+  <h4 class="sub-title">其他要点</h4>
+  <ul>
+    <li><strong>内存映射文件</strong>：把磁盘文件直接映射到进程地址空间，按页访问，读写经内存完成，减少额外拷贝。</li>
+    <li>性能相关：缺页率、有效访问时间（EAT）需结合缺页中断处理时间与置换开销估算。</li>
+  </ul></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 一图解构</h2>
+
+<div class="def">
+  <div class="label">虚拟内存</div>
+  基于<strong>局部性原理</strong>，作业只需把当前要用的部分页面/段装入内存即可运行；运行中按需把缺失部分调入，暂时不用的部分调出到外存，从而在逻辑上扩充内存容量。
+</div>
+
+<figure>
+<svg viewBox="0 0 860 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="请求分页缺页中断处理流程">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C25450"/></marker>
+    <marker id="arg" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#3E8E5A"/></marker>
+  </defs>
+  <rect width="860" height="360" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">请求分页：缺页中断处理流程</text>
+  <!-- 开始 -->
+  <rect x="30" y="44" width="230" height="44" rx="8" fill="#1F5C99"/>
+  <text x="145" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">① 访问逻辑地址 → 查页表</text>
+  <!-- 判断菱形 -->
+  <polygon points="430,44 520,66 430,88 340,66" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/>
+  <text x="430" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#A96A17">有效位=1？</text>
+  <path d="M260 66 L335 66" stroke="#1F5C99" stroke-width="2" marker-end="url(#ar)" fill="none"/>
+  <!-- 命中分支 -->
+  <rect x="560" y="44" width="270" height="44" rx="8" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="2"/>
+  <text x="695" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2E6E43">命中：合成物理地址，访问内存</text>
+  <path d="M520 66 L555 66" stroke="#3E8E5A" stroke-width="2" marker-end="url(#arg)" fill="none"/>
+  <text x="536" y="58" font-size="11" fill="#3E8E5A">是</text>
+  <!-- 缺失处理链 -->
+  <path d="M430 88 L430 116" stroke="#C25450" stroke-width="2" marker-end="url(#arr)" fill="none"/>
+  <text x="440" y="106" font-size="11" fill="#C25450">否（缺页）</text>
+  <rect x="80" y="120" width="290" height="42" rx="8" fill="#FBEFEF" stroke="#C25450" stroke-width="2"/>
+  <text x="225" y="147" text-anchor="middle" font-size="12.5" font-weight="700" fill="#C25450">② 触发缺页中断，保护 CPU 现场</text>
+  <path d="M225 162 L225 184" stroke="#C25450" stroke-width="2" marker-end="url(#arr)" fill="none"/>
+  <rect x="80" y="188" width="290" height="42" rx="8" fill="#fff" stroke="#1F5C99" stroke-width="2"/>
+  <text x="225" y="215" text-anchor="middle" font-size="12.5" fill="#4A5568">③ 查外存地址，寻找空闲页框</text>
+  <path d="M225 230 L225 252" stroke="#1F5C99" stroke-width="2" marker-end="url(#ar)" fill="none"/>
+  <polygon points="225,254 320,278 225,302 130,278" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/>
+  <text x="225" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#A96A17">有空闲页框？</text>
+  <!-- 无空闲 -->
+  <path d="M130 278 L70 278" stroke="#C25450" stroke-width="2" marker-end="url(#arr)" fill="none"/>
+  <rect x="30" y="310" width="160" height="42" rx="8" fill="#FBEFEF" stroke="#C25450" stroke-width="2"/>
+  <text x="110" y="330" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C25450">④按算法选页换出</text>
+  <text x="110" y="345" text-anchor="middle" font-size="10.5" fill="#C25450">脏页写回磁盘</text>
+  <text x="92" y="271" font-size="11" fill="#C25450">否</text>
+  <path d="M190 322 L400 292" stroke="#C25450" stroke-width="2" marker-end="url(#arr)" fill="none"/>
+  <!-- 有空闲 / 调入 -->
+  <path d="M320 278 L400 278" stroke="#3E8E5A" stroke-width="2" marker-end="url(#arg)" fill="none"/>
+  <text x="344" y="271" font-size="11" fill="#3E8E5A">是</text>
+  <rect x="405" y="256" width="200" height="44" rx="8" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="505" y="283" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16467A">⑤ 调入所需页，更新页表</text>
+  <path d="M505 256 L505 206" stroke="#1F5C99" stroke-width="2" marker-end="url(#ar)" fill="none"/>
+  <rect x="405" y="160" width="200" height="44" rx="8" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="2"/>
+  <text x="505" y="187" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2E6E43">⑥ 恢复现场，重执行指令</text>
+  <text x="480" y="336" text-anchor="middle" font-size="11" fill="#7A8699">缺页中断属于内中断（异常），由内核完成调页</text>
+</svg>
+<figcaption>缺页处理：命中直接访问；缺失则保护现场、调页入内存（必要时先换出），再恢复现场重新执行</figcaption>
+</figure>
+
+<div class="grid">
+  <div class="card"><h5>有效位 <span class="tag">存在位</span></h5><p>表示该页是否已调入内存，是触发缺页中断的判据。</p></div>
+  <div class="card"><h5>访问位 <span class="tag">引用位</span></h5><p>记录页面最近是否被访问，供 CLOCK、LRU 等置换算法参考。</p></div>
+  <div class="card"><h5>修改位 <span class="tag r">脏位</span></h5><p>记录页面是否被写过；换出时若被修改须写回外存，否则直接丢弃。</p></div>
+  <div class="card"><h5>外存地址 <span class="tag g">调页依据</span></h5><p>指出该页在磁盘/交换区中的位置，缺页时据此调入。</p></div>
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">页面置换算法</h2>
+
+<figure>
+<svg viewBox="0 0 860 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CLOCK 时钟置换算法示意">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C25450"/></marker>
+  </defs>
+  <rect width="860" height="280" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">CLOCK 时钟置换：循环扫描访问位，近似 LRU</text>
+  <!-- 环 -->
+  <circle cx="280" cy="152" r="100" fill="none" stroke="#E2E7EE" stroke-width="14" stroke-dasharray="6 5"/>
+  <g font-size="12" font-weight="700" text-anchor="middle">
+    <rect x="232" y="34" width="96" height="36" rx="6" fill="#E8F1F9" stroke="#1F5C99"/><text x="280" y="57" fill="#16467A">页0 a=1</text>
+    <rect x="319" y="84" width="96" height="36" rx="6" fill="#E8F1F9" stroke="#1F5C99"/><text x="367" y="107" fill="#16467A">页1 a=1</text>
+    <rect x="319" y="184" width="96" height="36" rx="6" fill="#FBEFEF" stroke="#C25450" stroke-width="2"/><text x="367" y="207" fill="#C25450">页2 a=0</text>
+    <rect x="232" y="234" width="96" height="36" rx="6" fill="#E8F1F9" stroke="#1F5C99"/><text x="280" y="257" fill="#16467A">页3 a=1</text>
+    <rect x="145" y="184" width="96" height="36" rx="6" fill="#E8F1F9" stroke="#1F5C99"/><text x="193" y="207" fill="#16467A">页4 a=1</text>
+    <rect x="145" y="84" width="96" height="36" rx="6" fill="#E8F1F9" stroke="#1F5C99"/><text x="193" y="107" fill="#16467A">页5 a=1</text>
+  </g>
+  <!-- 指针 -->
+  <path d="M280 152 L357 197" stroke="#C25450" stroke-width="2.5" marker-end="url(#arr)" fill="none"/>
+  <text x="280" y="146" text-anchor="middle" font-size="11" fill="#C25450">扫描指针</text>
+  <!-- 说明 -->
+  <rect x="510" y="52" width="320" height="190" rx="10" fill="#FFF6E9" stroke="#E8A33D"/>
+  <text x="526" y="78" font-size="13" font-weight="700" fill="#A96A17">扫描规则</text>
+  <text x="526" y="106" font-size="12" fill="#4A5568">• 访问位 a = 1 → 清 0，指针前移</text>
+  <text x="526" y="132" font-size="12" fill="#4A5568">• 访问位 a = 0 → 淘汰该页</text>
+  <text x="526" y="158" font-size="12" fill="#4A5568">• 指针按时钟方向循环移动</text>
+  <text x="526" y="190" font-size="12" font-weight="700" fill="#C25450">图中指向页2(a=0) → 淘汰页2</text>
+  <text x="526" y="218" font-size="11.5" fill="#7A8699">改进型结合修改位，优先淘汰(0,0)页</text>
+</svg>
+<figcaption>CLOCK 用一个循环队列和访问位近似 LRU：遇到 a=0 即淘汰，a=1 则清零后继续扫描</figcaption>
+</figure>
+
+<div class="grid">
+  <div class="card"><h5>OPT <span class="tag">最优基准</span></h5><p>淘汰以后最长时间不再访问的页，缺页率最低；但需预知未来引用序列，不可实现，只作评价基准。</p></div>
+  <div class="card"><h5>FIFO <span class="tag r">最简单</span></h5><p>淘汰最先进入内存的页，实现简单；但可能出现 Belady 异常，性能较差。</p></div>
+  <div class="card"><h5>LRU <span class="tag g">性能近优</span></h5><p>淘汰最近最久未使用的页，依据"最近过去"推断"近期未来"，性能好但需硬件或栈支持，开销大。</p></div>
+  <div class="card"><h5>CLOCK <span class="tag">折中实用</span></h5><p>用访问位做循环扫描，是 LRU 的低成本近似，兼顾性能与实现代价，被广泛采用。</p></div>
+</div>
+<div class="warn">
+  <span class="label">Belady 异常</span><br>
+  采用 FIFO 时，给进程分配的页框数增加，缺页率反而可能上升，称为 Belady 异常。OPT 与 LRU 属于"栈式算法"，不会出现该现象。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">抖动、工作集与映射文件</h2>
+
+<figure>
+<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="抖动与工作集：缺页率随页框数变化曲线">
+  <rect width="860" height="300" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">抖动与工作集：页框数不足时缺页率骤升</text>
+  <!-- 坐标轴 -->
+  <line x1="90" y1="250" x2="810" y2="250" stroke="#4A5568" stroke-width="2"/>
+  <line x1="90" y1="250" x2="90" y2="50" stroke="#4A5568" stroke-width="2"/>
+  <path d="M810 250 L802 246 L802 254 Z" fill="#4A5568"/>
+  <path d="M90 50 L86 58 L94 58 Z" fill="#4A5568"/>
+  <text x="812" y="270" font-size="12" fill="#4A5568">分配页框数 →</text>
+  <text x="34" y="52" font-size="12" fill="#4A5568">缺页率</text>
+  <!-- 抖动区阴影 -->
+  <rect x="92" y="56" width="180" height="192" fill="#FBEFEF" opacity="0.7"/>
+  <text x="182" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#C25450">抖动区</text>
+  <text x="182" y="94" text-anchor="middle" font-size="11" fill="#C25450">页框数 &lt; 工作集</text>
+  <!-- 曲线 -->
+  <path d="M92 80 C 150 170, 220 224, 300 238 C 400 248, 560 248, 800 248" fill="none" stroke="#1F5C99" stroke-width="3"/>
+  <!-- 工作集分界虚线 -->
+  <line x1="272" y1="60" x2="272" y2="250" stroke="#E8A33D" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="272" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#A96A17">工作集 W</text>
+  <text x="430" y="232" font-size="12" fill="#3E8E5A">合理区：驻留集 ≈ 工作集</text>
+  <text x="640" y="232" font-size="12" fill="#7A8699">页框过多 → 浪费内存</text>
+  <text x="450" y="286" text-anchor="middle" font-size="12" fill="#4A5568">工作集是某段时间 Δ 内进程实际访问的页面集合，驻留集应与它匹配</text>
+</svg>
+<figcaption>缺页率随页框数增加而下降；页框少于工作集时陷入抖动，过多则浪费内存</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>策略</th><th>页框分配</th><th>置换范围</th></tr></thead>
+<tbody>
+<tr><td><strong>固定分配局部置换</strong></td><td>每进程页框数固定不变</td><td>只在本进程页面内置换</td></tr>
+<tr><td><strong>可变分配全局置换</strong></td><td>可从全局为进程增减页框</td><td>换出范围是整个系统</td></tr>
+<tr><td><strong>可变分配局部置换</strong></td><td>页框数可动态调整</td><td>调整后仍只在本进程内置换</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="warn">
+  <span class="label">抖动（颠簸）</span><br>
+  分配页框不足或多道程序度过高时，进程频繁缺页，大部分时间花在页面换入换出而非有效计算上，称为抖动。工作集是某段时间 Δ 内实际访问的页面集合；驻留集应与工作集匹配，过小则抖动，过大则浪费。
+</div>
+<div class="ok">
+  <span class="label">要点</span><br>
+  <strong>内存映射文件</strong>把磁盘文件映射到进程地址空间，按页访问、读写经内存完成，减少数据拷贝并支持多进程共享。有效访问时间 EAT =（1−缺页率 p）×访存时间 + p ×（缺页处理时间 + 访存时间）。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27828" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》6.3 页面置换算法</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27828" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27828</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/9_VirtualMemory.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 9 章 虚拟内存</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/9_VirtualMemory.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/9_VirtualMemory.html</a><p class="ref-d">请求分页、缺页中断处理流程、FIFO/LRU/OPT 置换算法、抖动与工作集模型，与本节知识点逐条对应。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf" target="_blank" rel="noopener">OSTEP · 第 21 章 Beyond Physical Memory: Mechanisms</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf</a><p class="ref-d">讲交换空间、页表项中的存在位与「页错误」处理，说明虚拟内存如何突破物理内存限制。</p></li><li class="ref-item"><a class="ref-t" href="https://www.mysimulator.uk/distributed/page-replacement/" target="_blank" rel="noopener">Page Replacement · LRU/FIFO/Clock/Optimal 模拟</a><a class="ref-u" href="https://www.mysimulator.uk/distributed/page-replacement/" target="_blank" rel="noopener">https://www.mysimulator.uk/distributed/page-replacement/</a><p class="ref-d">输入页面引用串即可对比四种置换算法的缺页次数，并能看到 Bélády 异常（增加页框反而缺页更多）。</p></li><li class="ref-item"><a class="ref-t" href="https://os.remberger.dev/" target="_blank" rel="noopener">Page Replacement Visualizer</a><a class="ref-u" href="https://os.remberger.dev/" target="_blank" rel="noopener">https://os.remberger.dev/</a><p class="ref-d">轻量的页面置换可视化工具，逐步展示页框内容与命中/缺页判定，无需注册。</p></li><li class="ref-item"><a class="ref-t" href="http://williamstallings.com/OS-Animation/Animations.html" target="_blank" rel="noopener">Stallings 操作系统教材配套动画</a><a class="ref-u" href="http://williamstallings.com/OS-Animation/Animations.html" target="_blank" rel="noopener">http://williamstallings.com/OS-Animation/Animations.html</a><p class="ref-d">含页面置换与工作集的动画演示，可观察不同算法下页框的变化过程。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch3-2.js">
+<style>
+.pm-viz .pm-input-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.pm-viz .pm-field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink-soft)}
+.pm-viz .pm-field input{padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:13px}
+.pm-viz .pm-field small{font-size:11px;color:var(--ink-faint)}
+.pm-viz .pm-btn{font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 14px;border:1px solid var(--accent);border-radius:7px;background:var(--accent);color:#fff;cursor:pointer}
+.pm-viz .pm-btn.ghost{background:var(--paper);color:var(--accent-deep)}
+.pm-viz .pm-strip{display:flex;flex-wrap:wrap;gap:5px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.pm-viz .pm-pill{min-width:28px;height:28px;padding:0 6px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink-faint);font-family:var(--mono);font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.pm-viz .pm-pill.hit{background:#E6F5EC;border-color:#B9DEC7;color:#2F7A4B}
+.pm-viz .pm-pill.fault{background:#FBE9E8;border-color:#EFC4C2;color:#A83C38}
+.pm-viz .pm-pill.cur{border:2px solid var(--accent);color:var(--accent-deep);font-weight:700;box-shadow:0 0 0 3px var(--accent-soft)}
+.pm-viz .pm-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pm-viz .pm-col{padding:14px 16px;border-right:1px solid var(--line)}
+.pm-viz .pm-col:last-child{border-right:none}
+.pm-viz .pm-frames{display:flex;gap:9px;flex-wrap:wrap}
+.pm-viz .pm-frame{width:74px;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:9px 5px;text-align:center;transition:.2s}
+.pm-viz .pm-frame .pm-fid{font-size:10.5px;color:var(--ink-faint)}
+.pm-viz .pm-frame .pm-fp{font-family:var(--mono);font-size:19px;font-weight:800;color:var(--ink);margin:3px 0}
+.pm-viz .pm-frame .pm-fi{font-size:10.5px;color:var(--ink-faint);font-family:var(--mono)}
+.pm-viz .pm-frame.target{border:2px solid var(--accent);background:#EAF1FB}
+.pm-viz .pm-frame.hit{border:2px solid #3E8E5A;background:#E6F5EC}
+.pm-viz .pm-frame.victim{border:2px solid #C25450;background:#FBE9E8;animation:pmshake .35s}
+.pm-viz .pm-frame.new{border:2px solid var(--accent);background:#EAF1FB;box-shadow:0 0 0 3px var(--accent-soft)}
+@keyframes pmshake{0%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}100%{transform:translateX(0)}}
+.pm-viz .pm-aux{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-height:70px}
+.pm-viz .pm-tag{font-size:11px;color:var(--ink-faint);margin-right:2px}
+.pm-viz .pm-cell{border:1px solid var(--line);border-radius:7px;background:var(--paper);padding:6px 9px;font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+.pm-viz .pm-cell.victim{border-color:#C25450;background:#FBE9E8;color:#A83C38;font-weight:700}
+.pm-viz .pm-cell.cur{border-color:var(--accent);background:#EAF1FB;color:var(--accent-deep);font-weight:700}
+.pm-viz .pm-cell.use1{background:#FFF3CE;border-color:#E8CF7A;color:#A96A17}
+.pm-viz .pm-hand{font-size:11px;color:var(--accent-deep);font-weight:700}
+.pm-viz .pm-verdict{padding:11px 16px;font-size:13px;font-weight:700;border-top:1px solid var(--line);background:var(--bg);color:var(--ink-soft)}
+.pm-viz .pm-verdict.hit{background:#E6F5EC;color:#2F7A4B}
+.pm-viz .pm-verdict.fault{background:#FBE9E8;color:#A83C38}
+.pm-viz .pm-verdict.victim{background:#FFF3CE;color:#A96A17}
+.pm-viz .pm-verdict.load{background:#EAF1FB;color:var(--accent-deep)}
+.pm-viz .pm-metrics{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.pm-viz .pm-metrics>div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:12px;color:var(--ink-soft)}
+.pm-viz .pm-metrics b{font-family:var(--mono);font-size:15px;color:var(--accent-deep);margin-left:5px}
+.pm-viz .pm-metrics .fault b{color:#A83C38}
+.pm-viz .pm-log-wrap{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.pm-viz .pm-log-wrap table{width:100%;border-collapse:collapse;font-size:12px}
+.pm-viz .pm-log-wrap th,.pm-viz .pm-log-wrap td{border-bottom:1px solid var(--line);padding:5px 10px;text-align:center;color:var(--ink-soft)}
+.pm-viz .pm-log-wrap th{background:var(--bg);position:sticky;top:0;color:var(--ink-faint)}
+.pm-viz .pm-log-wrap td.f{color:#A83C38;font-weight:700}
+.pm-viz .pm-log-wrap td.h{color:#2F7A4B;font-weight:700}
+.pm-viz .pm-best{background:#E6F5EC!important}
+@media(max-width:820px){.pm-viz .pm-grid{grid-template-columns:1fr}.pm-viz .pm-col{border-right:none;border-bottom:1px solid var(--line)}}
+</style>
+<div class="panel viz-panel pm-viz">
+  <h2 class="sec">虚拟内存管理 · 交互式动画演示</h2>
+  <p class="viz-intro">内存块装满后又要调入新页，该淘汰谁？<strong>页面置换算法</strong>决定牺牲页：FIFO 淘汰最早装入的页，LRU 淘汰最久未用的页，CLOCK 用使用位做近似，OPT 淘汰将来最晚才用的页（理论最优，需预知访问串）。这里给定访问序列和内存块数，逐步演示每次访问的命中判定、牺牲页选择、装入与统计，并实时对比四种算法的缺页率。</p>
+
+  <div class="viz-toolbar">
+    <div class="algo-tabs" role="tablist">
+      <button type="button" class="algo-tab on" data-algo="fifo">FIFO 先进先出</button>
+      <button type="button" class="algo-tab" data-algo="lru">LRU 最近最久未用</button>
+      <button type="button" class="algo-tab" data-algo="clock">CLOCK 时钟置换</button>
+      <button type="button" class="algo-tab" data-algo="opt">OPT 最佳置换</button>
+    </div>
+  </div>
+
+  <div class="viz-inputs">
+    <div class="viz-inputs-head"><span class="ic">⚙</span> 实验参数</div>
+    <div class="pm-input-row">
+      <label class="pm-field">内存块数 <input type="number" id="pmFrames" min="2" max="5" value="3"><small>2 ~ 5</small></label>
+      <label class="pm-field" style="flex:1;min-width:260px">页面访问序列 <input type="text" id="pmSeq" style="width:100%" value="7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1"><small>用空格分隔的页号</small></label>
+      <button type="button" class="pm-btn" id="pmApply">应用参数</button>
+      <button type="button" class="pm-btn ghost" id="pmPreset">恢复经典序列</button>
+    </div>
+    <div class="viz-note">经典序列：7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1，3 个内存块。修改参数后点击下方"应用参数"重新模拟；切换算法会从头重播。</div>
+  </div>
+
+  <div class="viz-stage">
+    <div class="stage-head">
+      <span class="policy-name" id="pmAlgoName">FIFO · 先进先出</span>
+      <span class="clock">访问进度 <b id="pmPos">0</b> / <b id="pmLen">20</b></span>
+    </div>
+    <div class="pm-strip" id="pmStrip"></div>
+    <div class="pm-grid">
+      <div class="pm-col">
+        <div class="col-title">内存块（页框）</div>
+        <div class="pm-frames" id="pmFramesBox"></div>
+      </div>
+      <div class="pm-col">
+        <div class="col-title">算法辅助结构</div>
+        <div class="pm-aux" id="pmAux"></div>
+      </div>
+    </div>
+    <div class="pm-verdict" id="pmVerdict">点击播放或下一步，观察每次访问如何处理。</div>
+  </div>
+
+  <div class="viz-controls">
+    <span class="step-info">步骤 <b id="pmCur">1</b> / <b id="pmTotal">1</b></span>
+    <button type="button" class="ctrl-btn" id="pmReset" title="重置">⟲</button>
+    <button type="button" class="ctrl-btn" id="pmPrev" title="上一步">◀</button>
+    <button type="button" class="ctrl-btn play" id="pmPlay" title="播放/暂停">▶</button>
+    <button type="button" class="ctrl-btn" id="pmNext" title="下一步">▶|</button>
+    <div class="speed-ctrl">
+      <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+      <button type="button" class="speed-btn on" data-speed="1">1×</button>
+      <button type="button" class="speed-btn" data-speed="2">2×</button>
+    </div>
+    <span class="time-info">缺页率 <b id="pmRateTop">0%</b></span>
+  </div>
+
+  <div class="viz-stats">
+    <div class="stats-title">本步状态说明</div>
+    <div class="step-desc" id="pmDesc">点击播放或下一步开始演示。</div>
+    <div class="pm-metrics">
+      <div>已访问 <b id="pmVisited">0</b></div>
+      <div>命中 <b id="pmHit">0</b></div>
+      <div class="fault">缺页 <b id="pmFault">0</b></div>
+      <div>缺页率 <b id="pmRate">0.00%</b></div>
+    </div>
+    <div class="table-wrap" style="margin-top:4px">
+      <div class="pm-log-wrap">
+        <table class="viz-table">
+          <thead><tr><th>访问次序</th><th>页面</th><th>结果</th><th>牺牲页</th><th>装入后内存块</th></tr></thead>
+          <tbody id="pmLogBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="compare-area">
+    <div class="stats-title">四种算法对比（当前访问序列与内存块数，随参数实时更新）</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>算法</th><th>命中次数</th><th>缺页次数</th><th>缺页率</th><th>评价</th></tr></thead>
+        <tbody id="pmCompareBody"></tbody>
+      </table>
+    </div>
+    <div class="compare-note">
+      <div class="cn ok"><b>OPT</b> 是理论下界：它淘汰将来最晚才被访问（或永不访问）的页，但必须预知整个访问串，无法真正实现，常作为衡量其它算法优劣的标准。</div>
+      <div class="cn"><b>LRU</b> 利用局部性原理，用过去最近的使用情况预测未来，性能通常接近 OPT；实现需要额外的栈或硬件支持，本页用"最近使用顺序"链表展示。</div>
+      <div class="cn"><b>CLOCK</b> 是 LRU 的低成本近似：使用位为 1 的页给第二次机会（清 0 后指针前移），遇到使用位为 0 的页即淘汰，只需较少的硬件开销。</div>
+      <div class="cn"><b>FIFO</b> 实现最简单，但可能淘汰经常访问的页，甚至出现"给更多内存块反而缺页更多"的 Belady 异常，本页切换块数即可观察。</div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 20 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：虚拟页式管理、地址翻译</span>
+</div>
+<div class="exam-stem"><p>某 32 位系统采用基于二级页表的请求分页存储管理方式，按字节编址，页目录项和页表项长度均为 4 字节，虚拟地址结构如下所示。</p>
+<p>页目录号（10 位）  页号（10 位）  页内偏移量（12 位）</p>
+<p>某 C 程序中数组 a[1024][1024]的起始虚拟地址为 1080 0000H，数组元素占 4 字节，该程序运行时，其进程的页目录起始物理地址为 0020 1000H，请回答下列问题。</p>
+<p>(1) 数组元素 a[1][2]的虚拟地址是什么？对应的页目录号和页号分别是什么？对应的页目录项的物理地址是什么？若该目录项中存放的页框号为 00301H，则 a[1][2]所在页对应的页表项的物理地址是什么？</p>
+<p>(2) 数组 a 在虚拟地址空间中所占区域是否必须连续？在物理地址空间中所占区域是否必须连续？</p>
+<p>(3) 已知数组 a 按行优先方式存放，若对数组 a 分别按行遍历和按列遍历，则哪一种遍历方式的局部性更好？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1） ①页面大小= 2^12 B = 4096B = 4KB。每个数组元素 4B，每个页面可以存放 4KB/4B= 1024 个数组元素，正好是数组的一行，数组 a 按行优先方式存放。10800000H 的虚 页号为 10800H，因此 a[0] 行存放在虚页号为 10800H 的页面中，a[1] 行存放在页号 为 10801H 的页面中。a[1][2] 的虚拟地址为 10801000H+4×2=10801008H。</p>
+<p>②转换为二进制 0001 0000 1000 0000 0001 0000 0000 1000，根据虚拟地址结构可知，对 应的页目录号为 042H，页号为 001H。</p>
+<p>③进程的页目录表起始地址为 00201000H，每个页目录项长 4B，因此 042H 号页目录 项的物理地址是 00201000H+4×42H=00201108H。</p>
+<p>④页目录项存放的页框号为 00301H，二级页表的起始地址为 00301000H，因此 a[1][2] 所在页的页号为 001H，每个页表项 4B，因此对应的页表项物理地址是 00301000H + 001H×4 = 00301004H。</p>
+<p>2）根据数组的随机存取特点，数组 a 在虚拟地址空间中所占的区域必须连续，由于数组 a 不止占用一页，相邻逻辑页在物理上不一定相邻，因此数组 a 在物理地址空间中所占的 区域可以不连续。</p>
+<p>3）由 1）可知每个页面正好可以存放一整行的数组元素，“按行优先方式存放”意味着数 组的同一行的所有元素都存放在同一个页面中，同一列的各个元素都存放在不同的页面 中，因此数组 a 按行遍历的局部性较好。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：访存过程</span>
+</div>
+<div class="exam-stem"><p>下列因素中，影响请求分页系统有效（平均）访存时间的是（ ）。</p>
+<p>Ⅰ. 缺页率</p>
+<p>Ⅱ. 磁盘读写时间</p>
+<p>Ⅲ. 内存访问时间</p>
+<p>Ⅳ. 执行缺页处理程序的 CPU 时间</p>
+<p>A. 仅Ⅱ、Ⅲ</p>
+<p>B. 仅Ⅰ、Ⅳ</p>
+<p>C. 仅Ⅰ、Ⅲ、Ⅳ</p>
+<p>D. Ⅰ、Ⅱ、Ⅲ和Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>I 影响缺页中断的频率，缺页率越高，平均访存时间越长；Ⅱ 和 Ⅳ 影响缺页中断的处理时 间，中断处理时间越长，平均访存时间越长；皿影响访问页表和访问目标物理地址的时间， 故Ⅰ、Ⅱ、Ⅲ 和Ⅳ 均正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：页面置换算法、LRU</span>
+</div>
+<div class="exam-stem"><p>某系统采用 LRU 页置换算法和局部置换策略，若系统为进程 P 预分配了 4 个页框，进程 P 访问页号的序列为 0, 1, 2, 7, 0, 5, 3, 5, 0, 2, 7, 6，则进程访问上述页的过程中，产生页置换的总次数是（ ）。</p>
+<p>A. 3</p>
+<p>B. 4</p>
+<p>C. 5</p>
+<p>D. 6</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>LRU 每次执行页面置换时会换出最近最久没有使用过的页面。第一次访问 5 页面时，会把最久未被使用的 1 页面换出，第一次访问 3 页面时，会把最久未访问的 2 页面换出。具体的页面置换情况如下图所示：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>访问页面</th><th>0</th><th>1</th><th>2</th><th>7</th><th>0</th><th>5</th><th>3</th><th>5</th><th>0</th><th>2</th><th>7</th><th>6</th>
+</tr></thead><tbody>
+<tr><td>物理块</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>物理块</td><td></td><td>1</td><td>1</td><td>1</td><td>1</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>6</td></tr>
+<tr><td>物理块</td><td></td><td></td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>3</td><td>3</td><td>3</td><td>7</td><td>7</td></tr>
+<tr><td>物理块</td><td></td><td></td><td></td><td>7</td><td>7</td><td>7</td><td>7</td><td>7</td><td>7</td><td>2</td><td>2</td><td>2</td></tr>
+<tr><td>缺页否</td><td>√</td><td>√</td><td>√</td><td>√</td><td></td><td>√</td><td>√</td><td></td><td></td><td>√</td><td>√</td><td>√</td></tr>
+</tbody></table></div>
+<p>需要注意的是：题中问的是页置换算法，而不是缺页次数，所以前 4 次缺页未还也的操作不考虑在内，答案为 5 次，故选 C。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 45 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：地址翻译、clock算法</span>
+</div>
+<div class="exam-stem"><p>请根据题 44 图给出的虚拟存储管理方式，回答下列问题。</p>
+<p>(1) 某虚拟地址对应的页目录号为 6，在相应的页表中对应的页号为 6，页内偏移量为 8，该虚拟地址的十六进制表示是什么？</p>
+<p>(2) 寄存器 PDBR 用于保存当前进程的页目录起始地址，该地址是物理地址还是虚拟地址？进程切换时，PDBR 的内容是否会变化？说明理由。同一进程的线程切换时，PDBR 的内容是否会变化？说明理由。</p>
+<p>(3) 为了支持改进型 CLOCK 置换算法，需要在页表项中设置哪些字段？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）由图可知，地址总长度为 32 位，高 20 位为虚页号，低 12 位为页内地址，且虚页号高 10 位为页目录号，低 10 位为页号。十六进制表示为 01806008H。</p>
+<p>2）PDBR 为页目录基址地址寄存器（Page-Directory Base Register），其存储页目录表物理内存基地址。进程切换时，PDBR 的内容会变化；同一进程的线程切换时，PDBR 的内容不会变化。每个进程的地址空间、页目录和 PDBR 的内容存在一一对应的关系。进程切换时，地址空间发生了变化，对应的页目录及其起始地址也相应变化，因此需要用进程切换后当前进程的页目录起始地址刷新 PDBR。同一进程中的线程共享该进程的地址空间，其线程发生切换时，地址空间不变，线程使用的页目录不变，因此 PDBR 的内容也不变。</p>
+<p>3）改进型 Clock 置换算法需要用到使用位和修改位，故需要设置访问字段（使用位）和修改字段（脏位）。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：驻留集</span>
+</div>
+<div class="exam-stem"><p>某进程访问页面的序列如下所示。</p>
+<p>[图表] · ··, 1, 3, 4, 5, 6, 0, 3, 2, 3, 2,     0, 4, 0, 3, 2, 9, 2, 1, · ·· 时间</p>
+<p>若工作集的窗口大小为 6，则在 t 时刻的工作集为（ ）。</p>
+<p>A. {6, 0, 3, 2}</p>
+<p>B. {2, 3, 0, 4}</p>
+<p>C. {0, 4, 3, 2, 9}</p>
+<p>D. {4, 5, 6, 0, 3, 2}</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在任一时刻 t，都存在一个 集合，它包含所有最近 k 次（该题窗口大小为 6）内存访问所访问过的页面。这个集合 w(k, t) 就是工作集。该题中最近 6 次访问的页面分别为 6, 0, 3, 2, 3, 2, 再去除重复的页面，形成的工作集为 {6, 0, 3, 2}。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：页面置换算法、clock算法</span>
+</div>
+<div class="exam-stem"><p>某系统采用改进型 CLOCK 置换算法，页表项中字段 A 为访问位，M 为修改位。A=0 表示页最近没有被访问，A=1 表示页最近被访问过。M=0 表示页没有被修改过，M=1 表示页被修改过。按 (A, M) 所有可能的取值，将页分为四类：(0, 0)、(1, 0)、(0, 1) 和 (1, 1)，则该算法淘汰页的次序为（ ）。</p>
+<p>A. (0, 0), (0, 1), (1,0), (1, 1)</p>
+<p>B. (0, 0), (1, 0), (0, 1), (1, 1)</p>
+<p>C. (0, 0), (0, 1), (1, 1), (1, 0)</p>
+<p>D. (0, 0), (1, 1), (0, 1), (1, 0)</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>改进型 Clock 也称为 “二次机会（Second-Chance）算法的增强版”，依据页的访问位 A 和修改位 M 将页分成四类：</p>
+<p>- (0, 0)：最近未被访问，未被修改 —— 优先淘汰</p>
+<p>- (0, 1)：最近未被访问，但被修改 —— 淘汰代价较大（需写回磁盘），次优先</p>
+<p>- (1, 0)：最近被访问，未被修改 —— 说明该页仍有用，再次保留</p>
+<p>- (1, 1)：最近被访问，已被修改 —— 最不愿意淘汰</p>
+<p>因此，淘汰顺序是按照代价和“是否有用”排序的：</p>
+<p>👉 (0, 0) &lt; (0, 1) &lt; (1, 0) &lt; (1, 1)</p>
+<p>✅ 正确答案是：A. (0, 0), (0, 1), (1, 0), (1, 1)</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：页表、虚拟页式管理</span>
+</div>
+<div class="exam-stem"><p>某计算机系统按字节编址，采用二级页表的分页存储管理方式，虚拟地址格式如下所示：</p>
+<p>页目录号（10 位）页表索引（10 位）页内偏移量（12 位）</p>
+<p>请回答下列问题。</p>
+<p>(1) 页和页框的大小各为多少字节？进程的虚拟地址空间大小为多少页？</p>
+<p>(2) 假定页目录项和页表项均占 4 个字节，则进程的页目录和页表共占多少页？要求写出计算过程。</p>
+<p>(3) 若某指令周期内访问的虚拟地址为 0100 0000H 和 0111 2048H，则进行地址转换时共访问多少个二级页表？要求说明坪由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）在分页存储管理方式 中，将用户程序的地址空间分为若干固定大小的区域，称为“页”或“页面”。相应地，将内存空间分为若干物理块或页框（frame），页和页框大小相同。因此，页和页框大小均为 212 B = 4 KB。进程的虚拟地址空间大小为 232/212=220 页。</p>
+<p>2） (210×4)/212 （页目录所占页数）+ (220×4)/212 （页表所占页数）= 1025 页。</p>
+<p>3）需要访问一个二级页表。因为虚拟地址 01000000H 和 01112048H 的最高 10 位的值都是 4，页目录号相同，访问的是同一个二级页表。</p>
+<p>【评分说明】用其他方法计算，思路和结果正确同样给分。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：页框分配和置换策略</span>
+</div>
+<div class="exam-stem"><p>在请求分页系统中，页面分配策略与页面置换策略不能组合使用的是（ ）。</p>
+<p>A. 可变分配，全局置换</p>
+<p>B. 可变分配，局部置换</p>
+<p>C. 固定分配，全局置换</p>
+<p>D. 固定分配，局部置换</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察内存置换策略：对各进程进行固定分配时页面数不变，不可能出现全局置换。而 A、B、D 是现代操作系统中常见的 3 种策略。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：页面置换算法、LRU</span>
+</div>
+<div class="exam-stem"><p>系统为某进程分配了 4 个页框，该进程已访问的页号序列为 2, 0, 2, 9, 3, 4, 2, 8, 2, 4, 8, 4, 5。若进程要访问的下一页的页号为 7，依据 LRU 算法，应淘汰页的页号是（ ）。</p>
+<p>A. 2</p>
+<p>B. 3</p>
+<p>C. 4</p>
+<p>D. 8</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>参考 LRU，对页号序列从后往前计数，直到数到 4（页框数）个不同的数字为止，这个停止的数字就是要淘汰的页号（最近最久未使用的页），题中为页号 2。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：页表</span>
+</div>
+<div class="exam-stem"><p>下列选项中，属于多级页表优点的是（ ）。</p>
+<p>A. 加快地址变换速度</p>
+<p>B. 减少缺页中断次数</p>
+<p>C. 减少页表项所占字节数</p>
+<p>D. 减少页表所占的连续内存空间</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>多级页表 不仅不会加快地址的变换速度，而且会因为增加更多的查表过程，使地址转换速度减慢；也不会减少缺页中断的次数，反而如果访问过程中多级的页表都不在内存中，会大大增加缺页的次数，也并不会减少页表项所占的字节数，而多级页表能够减少页表所占的连续内存空间，即当页表太大时，将页表再分级，可以把每张页表控制在一页之内，减少页表所占的连续内存空间，因此选 D。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：Belady异常</span>
+</div>
+<div class="exam-stem"><p>在页式虚拟存储管理系统中，采用某些页面置换算法，会出现 Belady 异常现象，即进程的缺页次数会随着分配给该进程的页框个数的增加而增加。下列算法中，可能出现 Belady 异常现象的是（ ）。</p>
+<p>I. LRU 算法</p>
+<p>II. FIFO 算法</p>
+<p>III. OPT 算法</p>
+<p>A. 仅 II</p>
+<p>B. 仅 I、II</p>
+<p>C. 仅 I、III</p>
+<p>D. 仅 II、III</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>只有 FIFO 算法才会导致 Belady 异常，选 A。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：页表、虚拟页式管理</span>
+</div>
+<div class="exam-stem"><p>某计算机主存按字节编址，逻辑地址和物理地址都是 32 位，页表项大小为 4 字节。请回答下列问题。</p>
+<p>(1) 若使用一级页表的分页存储管理方式，逻辑地址结构为：</p>
+<p>[图表] 页号（20 位） 页内偏移量（12 位）</p>
+<p>则页的大小是多少字节？页表最大占用多少字节？</p>
+<p>(2) 若使用二级页表的分页存储管理方式，逻辑地址结构为：</p>
+<p>[图表] 页目录号（10 位） 页表索引（10 位） 页内偏移量（12 位）</p>
+<p>设逻辑地址为 LA，请分别给出其对应的页目录号和页表索引的表达式。</p>
+<p>(3) 采用 (1) 中的分页存储管理方式，一个代码段起始逻辑地址为 0000 8000H，其长度为 8KB，被装载到从物理地址 0090 0000H 开始的连续主存空间中。页表从主存 0020 0000H 开始的物理地址处连续存放，如下图所示（地址大小自下向上递增）。请计算出该代码段对应的两个页表项的物理地址、这两个页表项中的页框号以及代码页面 2 的起始物理地址。</p>
+<p>[图表] 页框号 2 物理地址 2 页框号 1 物理地址 1 0020 0000H 页表 代码页面 1 代码页面 2 物理地址 3 0090 0000H</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）因为主存按字节编址，页内偏移量是 12 位，所以页大小为 212 B= 4 KB。（1 分）</p>
+<p>页表项数为 220 ，故该一级页表最大为 220×4 B = 4 MB。（2 分）</p>
+<p>2）页目录号可表示为：(((unsigned int)(LA)) &gt;&gt; 22) &amp; 0x3FF。（1 分）</p>
+<p>页表索引可表示为：(((unsigned int)(LA)) &gt;&gt; 12) &amp; 0x3FF。（1 分）</p>
+<p>【评分说明】</p>
+<p>①页目录号也可以写成 (unsigned int)(LA) &gt; 22；如果两个表达式没有对 LA 进行类型转换，同样给分。</p>
+<p>②如果用除法和其他开销很大的运算方法，但对基本原理是理解的，同样给分。</p>
+<p>③参考答案给出的是 C 语言的描述，用其他语言（包括自然语言）正确地表述了，同样给分。</p>
+<p>3）代码页面 1 的逻辑地址为 00008000H，表明其位于第 8 个页的位置，对应页表中的第 8 个页表项，所以第 8 个页表项的物理地址 = 页表起始地址 + 8×页表项的字节数 = 00200000H + 8×4 = 00200020H。由此可得如下图所示的答案。（3 分）</p>
+<p>[图表] 00901H 00900H 0020 0024H 0020 0020H 代码页面2 代码页面1 0090 1000H 0090 0000H 页表</p>
+<p>【评分说明】共 5 个答数。物理地址 1 和物理地址 2 共 1 分；页框号 1 和页框号 2 共 1 分；物理地址 3 给 1 分。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：缺页异常</span>
+</div>
+<div class="exam-stem"><p>若用户进程访问内存时产生缺页，则下列选项中，操作系统可能执行的操作是（ ）。</p>
+<p>I. 处理越界错</p>
+<p>II. 置换页</p>
+<p>III. 分配内存</p>
+<p>A. 仅 I、II</p>
+<p>B. 仅 II、III</p>
+<p>C. 仅 I、III</p>
+<p>D. I、II 和 III</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>用户进程访问内存时缺页会发生缺页中断。发生 缺页中断，系统会执行的操作可能是置换页面或分配内存。系统内没有越界的错误，不会进行越界出错处理。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 45 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：页面置换-驻留集扫描回收策略</span>
+</div>
+<div class="exam-stem"><p>某请求分页系统的局部页面置换策略如下：系统从 0 时刻开始扫描，每隔 5 个时间单位扫描一轮驻留集（扫描时间忽略不计），本轮没有被访问过的页框将被系统回收，并放入到空闲页框链尾，其中内容在下一次被分配之前不被清空。当发生缺页时，如果该页曾被使用过且还在空闲页框链表中，则重新放回进程的驻留集中；否则，从空闲页框链表头部取出一个页框。</p>
+<p>假设不考虑其他进程的影响和系统开销，初始时进程驻留集为空。目前系统空闲页框链表中页框号依次为 32、15、21、41。进程 P 依次访问的 &lt;虚拟页号，访问时刻&gt; 是：</p>
+<p>&lt;1, 1&gt;、&lt;3, 2&gt;、&lt;0, 4&gt;、&lt;0, 6&gt;、&lt;1, 11&gt;、&lt;0, 13&gt;、&lt;2, 14&gt;。请回答下列问题。</p>
+<p>(1) 访问&lt;0, 4&gt;时，对应的页框号是什么？</p>
+<p>(2) 访问&lt;1, 11&gt;时，对应的页框号是什么？说明理由。</p>
+<p>(3) 访问&lt;2, 14&gt;时，对应的页框号是什么？说明理由。</p>
+<p>(4) 该策略是否适合于时间局部性好的程序？说明理由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 21。访问 &lt;1,1&gt; 分配空闲链头页框 32，访问 &lt;3,2&gt; 分配页框 15，访问 &lt;0,4&gt; 分配页框 21。</p>
+<p>(2) 32。时刻 5 扫描时 32、15、21 均被访问过，不回收；时刻 10 扫描时只有 21 在上一轮被访问，32、15 被回收并放入空闲链尾（空闲链变为 41→32→15），驻留集只剩 21。访问 &lt;1,11&gt; 时 1 号页曾被访问且页框 32 还在空闲链中（内容未清空），故将页框 32 重新放回驻留集。</p>
+<p>(3) 41。访问 &lt;2,14&gt; 时发生缺页，2 号页不在空闲链中，从空闲链头部取出页框 41。</p>
+<p>(4) 适合。该策略会保留最近访问过的页面，对时间局部性好的程序，刚被回收的页面更可能再次被访问，可从空闲页框链表中重新取回，减少缺页，优势更明显。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2012 统考 · 第 23 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：用户态与内核态-"发生"与"执行"的区别</span>
+</div>
+<div class="exam-stem"><p>下列选项中，不可能在用户态发生的事件是（）。</p>
+<p>A. 系统调用</p>
+<p>B. 外部中断</p>
+<p>C. 进程切换</p>
+<p>D. 缺页</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题关键是对"在用户态发生"（与上题的"执行"区分）的理解。</p>
+<p>对于 A，系统调用是操作系统提供给用户程序的接口，系统调用发生在用户态，被调用程序在核心态下执行。</p>
+<p>对于 B，外部中断是用户态到核心态的"门"，也发生在用户态，在核心态完成中断过程。</p>
+<p>对于 C，进程切换属于系统调用执行过程中的事件，只能发生在核心态。</p>
+<p>对于 D，缺页产生后，在用户态发生缺页中断，然后进入核心态执行缺页中断服务程序。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：内存管理-抖动（thrashing）</span>
+</div>
+<div class="exam-stem"><p>当系统发生抖动 (thrashing) 时，可以采取的有效措施是（）。</p>
+<p>I. 撤销部分进程</p>
+<p>II. 增加磁盘交换区的容量</p>
+<p>III. 提高用户进程的优先级</p>
+<p>A. 仅 I</p>
+<p>B. 仅 II</p>
+<p>C. 仅 III</p>
+<p>D. 仅 I、II</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>在具有对换功能的操作系统中，通常把外存分为文件区和对换区。前者用于存放文件，后者用于存放从内存换出的进程。抖动现象是指刚刚被换出的页很快又要被访问，为此又要换出其他页，而该页又很快被访问，如此频繁地置换页面，以致大部分时间都花在页面置换上，引起系统性能下降。撤销部分进程可以减少所要用到的页面数，防止抖动。对换区大小和进程优先级都与抖动无关。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：内存管理-缺页处理</span>
+</div>
+<div class="exam-stem"><p>在缺页处理过程中，操作系统执行的操作可能是（）。</p>
+<p>I、修改页表</p>
+<p>II、磁盘 I/O</p>
+<p>III、分配页框</p>
+<p>A. 仅 I、II</p>
+<p>B. 仅 II</p>
+<p>C. 仅 III</p>
+<p>D. I、II 和 III</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>缺页中断产生后，需要在内存中找到空闲页框并分配给需要访问的页（可能涉及页面置换），之后缺页中断处理程序调用设备驱动程序做磁盘 I/O，将位于外存上的页面调入内存，调入后需要修改页表，将页表中代表该页是否在内存的标志位（或有效位）置为 1，并将物理页框号填入相应位置，若必要还需修改其他相关表项等。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：用户态与内核态</span>
+</div>
+<div class="exam-stem"><p>下列选项中，在用户态执行的是（）。</p>
+<p>A. 命令解释程序</p>
+<p>B. 缺页处理程序</p>
+<p>C. 进程调度程序</p>
+<p>D. 时钟中断处理程序</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>缺页处理和时钟中断都属于中断，在内核态执行；进程调度是操作系统内核进程，无须用户干预，在核心态执行；命令解释程序属于命令接口，是四个选项中唯一能面对用户的，它在用户态执行。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：页面置换-FIFO、CLOCK、地址翻译</span>
+</div>
+<div class="exam-stem"><p>设某计算机的逻辑地址空间和物理地址空间均为 64KB，按字节编址。若某进程最多需要 6 页（Page）数据存储空间，页的大小为 1KB，操作系统采用固定分配局部置换策略为此进程分配 4 个页框（Page Frame）。在时刻 260 前该进程访问情况见下表（访问位即使用位）（表格补全）：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>页号</th><th>页框号</th><th>装入时刻</th><th>访问位</th>
+</tr></thead><tbody>
+<tr><td>0</td><td>7</td><td>130</td><td>1</td></tr>
+<tr><td>1</td><td>4</td><td>230</td><td>1</td></tr>
+<tr><td>2</td><td>2</td><td>200</td><td>1</td></tr>
+<tr><td>3</td><td>9</td><td>160</td><td>1</td></tr>
+</tbody></table></div>
+<p>当该进程执行到时刻 260 时，要访问逻辑地址为 17CAH 的数据。请回答下列问题：</p>
+<p>(1) 该逻辑地址对应的页号是多少？</p>
+<p>(2) 若采用先进先出 (FIFO) 置换算法，该逻辑地址对应的物理地址？要求给出计算过程。</p>
+<p>(3) 采用时钟 (CLOCK) 置换算法，该逻辑地址对应的物理地址是多少？要求给出计算过程（设搜索下一页的指针按顺时针方向移动，且指向当前 2 号页框，示意图如下：CLOCK 指针环绕 4 个页框，顺时针顺序为 2→4→7→9→2，初始指向 2 号页框）。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 17CAH = (0001 0111 1100 1010)₂。页面大小为 1KB = 2^10 B，页内偏移占 10 位，故高 6 位为页号，页号 = 5。</p>
+<p>(2) FIFO：装入时刻最早的页是 0 号页（时刻 130），淘汰 0 号页，将 5 号页装入页框 7。物理地址 = (0001 1111 1100 1010)₂ = 1FCAH。</p>
+<p>(3) CLOCK：初始指针指向 2 号页框，4 个页框的访问位均为 1。查找顺序为 2→4→7→9，各页框访问位依次清零；第 5 次查找指针回到 2 号页框，其访问位已为 0，故淘汰 2 号页，将 5 号页装入页框 2。物理地址 = (0000 1011 1100 1010)₂ = 0BCAH。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：请求分页-TLB、缺页中断、LRU 置换、地址转换</span>
+</div>
+<div class="exam-stem"><p>请求分页管理系统中，假设某进程的页表内容如下表所示（补全）：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>页号</th><th>页框（Page Frame）号</th><th>有效位（存在位）</th>
+</tr></thead><tbody>
+<tr><td>0</td><td>101H</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>2</td><td>254H</td><td>1</td></tr>
+</tbody></table></div>
+<p>页面大小为 4KB，一次内存的访问时间是 100ns，一次快表（TLB）的访问时间是 10ns，处理一次缺页的平均时间 10^8 ns（已含更新 TLB 和页表的时间），进程的驻留集大小固定为 2，采用最近最少使用置换算法 (LRU) 和局部淘汰策略。假设</p>
+<p>① TLB 初始为空；</p>
+<p>② 地址转换时先访问 TLB，若 TLB 未命中，再访问页表（忽略访问页表之后的 TLB 更新时间）；</p>
+<p>③ 有效位为 0 表示页面不在内存，产生缺页中断，缺页中断处理后，返回到产生缺页中断的指令处重新执行。</p>
+<p>设有虚地址访问序列 2362H、1565H、25A5H，请问：</p>
+<p>(1) 依次访问上述三个虚地址，各需多少时间？给出计算过程。</p>
+<p>(2) 基于上述访问序列，虚地址 1565H 的物理地址是多少？请说明理由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 页面大小为 4KB，即 2^12，页内地址占虚地址低 12 位，页号占高 4 位。</p>
+<p>- 2362H：页号 P=2。访问快表 10ns（初始为空，未命中）→ 访问页表 100ns 得到页框号 254H → 合成物理地址 254362H 后访问主存 100ns，共 10ns+100ns+100ns = 210ns。</p>
+<p>- 1565H：页号 P=1。访问快表 10ns 未命中 → 访问页表 100ns，有效位为 0，页面不在内存 → 缺页中断处理 10^8 ns → 重新访问快表 10ns 命中 → 合成物理地址后访问主存 100ns，共 10ns+100ns+10^8ns+10ns+100ns = 100 000 220ns。</p>
+<p>- 25A5H：页号 P=2。访问快表 10ns，因之前访问过 2362H，快表中已有 2 号页表项，命中 → 合成物理地址 2545A5H → 访问主存 100ns，共 10ns+100ns = 110ns。</p>
+<p>(2) 该进程驻留集大小为 2，访问 2362H 后驻留集中已有 0 号页与 2 号页。访问 1565H 需调入 1 号页，采用 LRU 算法且最近访问的是 2 号页，故淘汰 0 号页，将 1 号页装入页框 101H。合成的物理地址为 101565H。</p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">虚拟内存</h4>
+<p>如果你是电子相关专业的，肯定在大学里捣鼓过单片机。</p>
+<p>单片机是没有操作系统的，所以每次写完代码，都需要借助工具把程序烧录进去，这样程序才能跑起来。</p>
+<p>另外，<strong>单片机的 CPU 是直接操作内存的「物理地址」</strong>。</p>
+<figure>
+<img src="../../media/book/file106.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>在这种情况下，要想在内存中同时运行两个程序是不可能的。如果第一个程序在 2000 的位置写入一个新的值，将会擦掉第二个程序存放在相同位置上的所有内容，所以同时运行两个程序是根本行不通的，这两个程序会立刻崩溃。</p>
+<blockquote>
+<p>操作系统是如何解决这个问题呢？</p>
+</blockquote>
+<p>这里关键的问题是这两个程序都引用了绝对物理地址，而这正是我们最需要避免的。</p>
+<p>我们可以把进程所使用的地址「隔离」开来，即让操作系统为每个进程分配独立的一套「<strong>虚拟地址</strong>」，人人都有，大家自己玩自己的地址就行，互不干涉。但是有个前提每个进程都不能访问物理地址，至于虚拟地址最终怎么落到物理内存里，对进程来说是透明的，操作系统已经把这些都安排的明明白白了。</p>
+<figure>
+<img src="../../media/book/file107.jpg" alt="示意图" loading="lazy">
+</figure>
+<p><strong>操作系统会提供一种机制，将不同进程的虚拟地址和不同内存的物理地址映射起来。</strong></p>
+<p>如果程序要访问虚拟地址的时候，由操作系统转换成不同的物理地址，这样不同的进程运行的时候，写入的是不同的物理地址，这样就不会冲突了。</p>
+<p>于是，这里就引出了两种地址的概念：</p>
+<ul>
+<li><p>我们程序所使用的内存地址叫做<strong>虚拟内存地址</strong>（<em>Virtual Memory Address</em>）</p></li>
+<li><p>实际存在硬件里面的空间地址叫<strong>物理内存地址</strong>（<em>Physical Memory Address</em>）。</p></li>
+</ul>
+<p>操作系统引入了虚拟内存，进程持有的虚拟地址会通过 CPU 芯片中的内存管理单元（MMU）的映射关系，来转换变成物理地址，然后再通过物理地址访问内存，如下图所示：</p>
+<figure>
+<img src="../../media/book/file108.jpg" alt="示意图" loading="lazy">
+</figure>
+<blockquote>
+<p>操作系统是如何管理虚拟地址与物理地址之间的关系？</p>
+</blockquote>
+<p>主要有两种方式，分别是<strong>内存分段和内存分页</strong>，分段是比较早提出的，我们先来看看内存分段。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">Linux 内存管理</h4>
+<p>那么，Linux 操作系统采用了哪种方式来管理内存呢？</p>
+<blockquote>
+<p>在回答这个问题前，我们得先看看 Intel 处理器的发展历史。</p>
+</blockquote>
+<p>早期 Intel 的处理器从 80286 开始使用的是段式内存管理。但是很快发现，光有段式内存管理而没有页式内存管理是不够的，这会使它的 X86 系列会失去市场的竞争力。因此，在不久以后的 80386 中就实现了对页式内存管理。也就是说，80386 除了完成并完善从 80286 开始的段式内存管理的同时还实现了页式内存管理。</p>
+<p>但是这个 80386 的页式内存管理设计时，没有绕开段式内存管理，而是建立在段式内存管理的基础上，这就意味着，<strong>页式内存管理的作用是在由段式内存管理所映射而成的地址上再加上一层地址映射。</strong></p>
+<p>由于此时由段式内存管理映射而成的地址不再是“物理地址”了，Intel 就称之为“线性地址”（也称虚拟地址）。于是，段式内存管理先将逻辑地址映射成线性地址，然后再由页式内存管理将线性地址映射成物理地址。</p>
+<figure>
+<img src="../../media/book/file122.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>这里说明下逻辑地址和线性地址：</p>
+<ul>
+<li><p>程序所使用的地址，通常是没被段式内存管理映射的地址，称为逻辑地址；</p></li>
+<li><p>通过段式内存管理映射的地址，称为线性地址，也叫虚拟地址；</p></li>
+</ul>
+<p>逻辑地址是「段式内存管理」转换前的地址，线性地址则是「页式内存管理」转换前的地址。</p>
+<blockquote>
+<p>了解完 Intel 处理器的发展历史后，我们再来说说 Linux 采用了什么方式管理内存？</p>
+</blockquote>
+<p><strong>Linux 内存主要采用的是页式内存管理，但同时也不可避免地涉及了段机制</strong>。</p>
+<p>这主要是上面 Intel 处理器发展历史导致的，因为 Intel X86 CPU 一律对程序中使用的地址先进行段式映射，然后才能进行页式映射。既然 CPU 的硬件结构是这样，Linux 内核也只好服从 Intel 的选择。</p>
+<p>但是事实上，Linux 内核所采取的办法是使段式映射的过程实际上不起什么作用。也就是说，“上有政策，下有对策”，若惹不起就躲着走。</p>
+<p><strong>Linux 系统中的每个段都是从 0 地址开始的整个 4GB 虚拟空间（32 位环境下），也就是所有的段的起始地址都是一样的。这意味着，Linux 系统中的代码，包括操作系统本身的代码和应用程序代码，所面对的地址空间都是线性地址空间（虚拟地址），这种做法相当于屏蔽了处理器中的逻辑地址概念，段只被用于访问控制和内存保护。</strong></p>
+<blockquote>
+<p>我们再来瞧一瞧，Linux 的虚拟地址空间是如何分布的？</p>
+</blockquote>
+<p>在 Linux 操作系统中，虚拟地址空间的内部又被分为<strong>内核空间和用户空间</strong>两部分，不同位数的系统，地址空间的范围也不同。比如最常见的 32 位和 64 位系统，如下所示：</p>
+<figure>
+<img src="../../media/book/file123.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>通过这里可以看出：</p>
+<ul>
+<li><p><code>32</code> 位系统的内核空间占用 <code>1G</code>，位于最高处，剩下的 <code>3G</code> 是用户空间；</p></li>
+<li><p><code>64</code> 位系统的内核空间和用户空间都是 <code>128T</code>，分别占据整个内存空间的最高和最低处，剩下的中间部分是未定义的。</p></li>
+</ul>
+<p>再来说说，内核空间与用户空间的区别：</p>
+<ul>
+<li><p>进程在用户态时，只能访问用户空间内存；</p></li>
+<li><p>只有进入内核态后，才可以访问内核空间的内存；</p></li>
+</ul>
+<p>虽然每个进程都各自有独立的虚拟内存，但是<strong>每个虚拟内存中的内核地址，其实关联的都是相同的物理内存</strong>。这样，进程切换到内核态后，就可以很方便地访问内核空间内存。</p>
+<figure>
+<img src="../../media/book/file124.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>接下来，进一步了解虚拟空间的划分情况，用户空间和内核空间划分的方式是不同的，内核空间的分布情况就不多说了。</p>
+<p>我们看看用户空间分布的情况，以 32 位系统为例，我画了一张图来表示它们的关系：</p>
+<figure>
+<img src="../../media/book/file125.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>通过这张图你可以看到，用户空间内存，从<strong>低到高</strong>分别是 7 种不同的内存段：</p>
+<ul>
+<li><p>程序文件段，包括二进制可执行代码；</p></li>
+<li><p>已初始化数据段，包括静态常量；</p></li>
+<li><p>未初始化数据段，包括未初始化的静态变量；</p></li>
+<li><p>堆段，包括动态分配的内存，从低地址开始向上增长；</p></li>
+<li><p>文件映射段，包括动态库、共享内存等，从低地址开始向上增长（跟硬件和内核版本有关）；</p></li>
+<li><p>栈段，包括局部变量和函数调用的上下文等。栈的大小是固定的，一般是 <code>8 MB</code>。当然系统也提供了参数，以便我们自定义大小；</p></li>
+</ul>
+<p>在这 7 个内存段中，堆和文件映射段的内存是动态分配的。比如说，使用 C 标准库的 <code>malloc()</code> 或者 <code>mmap()</code> ，就可以分别在堆和文件映射段动态分配内存。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">内存页面置换算法</h4>
+<p>在了解内存页面置换算法前，我们得先谈一下<strong>缺页异常（缺页中断）</strong>。</p>
+<p>当 CPU 访问的页面不在物理内存时，便会产生一个缺页中断，请求操作系统将所缺页调入到物理内存。那它与一般中断的主要区别在于：</p>
+<ul>
+<li><p>缺页中断在指令执行「期间」产生和处理中断信号，而一般中断在一条指令执行「完成」后检查和处理中断信号。</p></li>
+<li><p>缺页中断返回到该指令的开始重新执行「该指令」，而一般中断返回回到该指令的「下一个指令」执行。</p></li>
+</ul>
+<p>我们来看一下缺页中断的处理流程，如下图：</p>
+<figure>
+<img src="../../media/book/file219.png" alt="示意图" loading="lazy">
+</figure>
+<ol type="1">
+<li><p>在 CPU 里访问一条 Load M 指令，然后 CPU 会去找 M 所对应的页表项。</p></li>
+<li><p>如果该页表项的状态位是「有效的」，那 CPU 就可以直接去访问物理内存了，如果状态位是「无效的」，则 CPU 则会发送缺页中断请求。</p></li>
+<li><p>操作系统收到了缺页中断，则会执行缺页中断处理函数，先会查找该页面在磁盘中的页面的位置。</p></li>
+<li><p>找到磁盘中对应的页面后，需要把该页面换入到物理内存中，但是在换入前，需要在物理内存中找空闲页，如果找到空闲页，就把页面换入到物理内存中。</p></li>
+<li><p>页面从磁盘换入到物理内存完成后，则把页表项中的状态位修改为「有效的」。</p></li>
+<li><p>最后，CPU 重新执行导致缺页异常的指令。</p></li>
+</ol>
+<p>上面所说的过程，第 4 步是能在物理内存找到空闲页的情况，那如果找不到呢？</p>
+<p>找不到空闲页的话，就说明此时内存已满了，这时候，就需要「页面置换算法」选择一个物理页，如果该物理页有被修改过（脏页），则把它换出到磁盘，然后把该被置换出去的页表项的状态改成「无效的」，最后把正在访问的页面装入到这个物理页中。</p>
+<p>这里提一下，页表项通常有如下图的字段：</p>
+<figure>
+<img src="../../media/book/file220.png" alt="示意图" loading="lazy">
+</figure>
+<p>那其中：</p>
+<ul>
+<li><p><em>状态位</em>：用于表示该页是否有效，也就是说是否在物理内存中，供程序访问时参考。</p></li>
+<li><p><em>访问字段</em>：用于记录该页在一段时间被访问的次数，供页面置换算法选择出页面时参考。</p></li>
+<li><p><em>修改位</em>：表示该页在调入内存后是否有被修改过，由于内存中的每一页都在磁盘上保留一份副本，因此，如果没有修改，在置换该页时就不需要将该页写回到磁盘上，以减少系统的开销；如果已经被修改，则将该页重写到磁盘上，以保证磁盘中所保留的始终是最新的副本。</p></li>
+<li><p><em>硬盘地址</em>：用于指出该页在硬盘上的地址，通常是物理块号，供调入该页时使用。</p></li>
+</ul>
+<p>这里我整理了虚拟内存的管理整个流程，你可以从下面这张图看到：</p>
+<figure>
+<img src="../../media/book/file221.png" alt="示意图" loading="lazy">
+</figure>
+<p>所以，页面置换算法的功能是，<strong>当出现缺页异常，需调入新页面而内存已满时，选择被置换的物理页面</strong>，也就是说选择一个物理页面换出到磁盘，然后把需要访问的页面换入到物理页。</p>
+<p>那其算法目标则是，尽可能减少页面的换入换出的次数，常见的页面置换算法有如下几种：</p>
+<ul>
+<li><p>最佳页面置换算法（<em>OPT</em>）</p></li>
+<li><p>先进先出置换算法（<em>FIFO</em>）</p></li>
+<li><p>最近最久未使用的置换算法（<em>LRU</em>）</p></li>
+<li><p>时钟页面置换算法（<em>Lock</em>）</p></li>
+<li><p>最不常用置换算法（<em>LFU</em>）</p></li>
+</ul>
+
+<h4 data-number="6.1.2.1">最佳页面置换算法</h4>
+<p>最佳页面置换算法基本思路是，<strong>置换在「未来」最长时间不访问的页面</strong>。</p>
+<p>所以，该算法实现需要计算内存中每个逻辑页面的「下一次」访问时间，然后比较，选择未来最长时间不访问的页面。</p>
+<p>我们举个例子，假设一开始有 3 个空闲的物理页，然后有请求的页面序列，那它的置换过程如下图：</p>
+<figure>
+<img src="../../media/book/file222.png" alt="示意图" loading="lazy">
+</figure>
+<p>在这个请求的页面序列中，缺页共发生了 <code>7</code> 次（空闲页换入 3 次 + 最优页面置换 4 次），页面置换共发生了 <code>4</code> 次。</p>
+<p>这很理想，但是实际系统中无法实现，因为程序访问页面时是动态的，我们是无法预知每个页面在「下一次」访问前的等待时间。</p>
+<p>所以，最佳页面置换算法作用是为了衡量你的算法的效率，你的算法效率越接近该算法的效率，那么说明你的算法是高效的。</p>
+
+
+<h4 data-number="6.1.2.2">先进先出置换算法</h4>
+<p>既然我们无法预知页面在下一次访问前所需的等待时间，那我们可以<strong>选择在内存驻留时间很长的页面进行中置换</strong>，这个就是「先进先出置换」算法的思想。</p>
+<p>还是以前面的请求的页面序列作为例子，假设使用先进先出置换算法，则过程如下图：</p>
+<figure>
+<img src="../../media/book/file223.png" alt="示意图" loading="lazy">
+</figure>
+<p>在这个请求的页面序列中，缺页共发生了 <code>10</code> 次，页面置换共发生了 <code>7</code> 次，跟最佳页面置换算法比较起来，性能明显差了很多。</p>
+
+
+<h4 data-number="6.1.2.3">最近最久未使用的置换算法</h4>
+<p>最近最久未使用（<em>LRU</em>）的置换算法的基本思路是，发生缺页时，<strong>选择最长时间没有被访问的页面进行置换</strong>，也就是说，该算法假设已经很久没有使用的页面很有可能在未来较长的一段时间内仍然不会被使用。</p>
+<p>这种算法近似最优置换算法，最优置换算法是通过「未来」的使用情况来推测要淘汰的页面，而 LRU 则是通过「历史」的使用情况来推测要淘汰的页面。</p>
+<p>还是以前面的请求的页面序列作为例子，假设使用最近最久未使用的置换算法，则过程如下图：</p>
+<figure>
+<img src="../../media/book/file224.png" alt="示意图" loading="lazy">
+</figure>
+<p>在这个请求的页面序列中，缺页共发生了 <code>9</code> 次，页面置换共发生了 <code>6</code> 次，跟先进先出置换算法比较起来，性能提高了一些。</p>
+<p>虽然 LRU 在理论上是可以实现的，但代价很高。为了完全实现 LRU，需要在内存中维护一个所有页面的链表，最近最多使用的页面在表头，最近最少使用的页面在表尾。</p>
+<p>困难的是，在每次访问内存时都必须要更新「整个链表」。在链表中找到一个页面，删除它，然后把它移动到表头是一个非常费时的操作。</p>
+<p>所以，LRU 虽然看上去不错，但是由于开销比较大，实际应用中比较少使用。</p>
+
+
+<h4 data-number="6.1.2.4">时钟页面置换算法</h4>
+<p>那有没有一种即能优化置换的次数，也能方便实现的算法呢？</p>
+<p>时钟页面置换算法就可以两者兼得，它跟 LRU 近似，又是对 FIFO 的一种改进。</p>
+<p>该算法的思路是，把所有的页面都保存在一个类似钟面的「环形链表」中，一个表针指向最老的页面。</p>
+<p>当发生缺页中断时，算法首先检查表针指向的页面：</p>
+<ul>
+<li><p>如果它的访问位位是 0 就淘汰该页面，并把新的页面插入这个位置，然后把表针前移一个位置；</p></li>
+<li><p>如果访问位是 1 就清除访问位，并把表针前移一个位置，重复这个过程直到找到了一个访问位为 0 的页面为止；</p></li>
+</ul>
+<p>我画了一副时钟页面置换算法的工作流程图，你可以在下方看到：</p>
+<figure>
+<img src="../../media/book/file225.png" alt="示意图" loading="lazy">
+</figure>
+<p>了解了这个算法的工作方式，就明白为什么它被称为时钟（<em>Clock</em>）算法了。</p>
+
+
+<h4 data-number="6.1.2.5">最不常用算法</h4>
+<p>最不常用（<em>LFU</em>）算法，这名字听起来很调皮，但是它的意思不是指这个算法不常用，而是<strong>当发生缺页中断时，选择「访问次数」最少的那个页面，并将其淘汰</strong>。</p>
+<p>它的实现方式是，对每个页面设置一个「访问计数器」，每当一个页面被访问时，该页面的访问计数器就累加 1。在发生缺页中断时，淘汰计数器值最小的那个页面。</p>
+<p>看起来很简单，每个页面加一个计数器就可以实现了，但是在操作系统中实现的时候，我们需要考虑效率和硬件成本的。</p>
+<p>要增加一个计数器来实现，这个硬件成本是比较高的，另外如果要对这个计数器查找哪个页面访问次数最小，查找链表本身，如果链表长度很大，是非常耗时的，效率不高。</p>
+<p>但还有个问题，LFU 算法只考虑了频率问题，没考虑时间的问题，比如有些页面在过去时间里访问的频率很高，但是现在已经没有访问了，而当前频繁访问的页面由于没有这些页面访问的次数高，在发生缺页中断时，就会可能会误伤当前刚开始频繁访问，但访问次数还不高的页面。</p>
+<p>那这个问题的解决的办法还是有的，可以定期减少访问的次数，比如当发生时间中断时，把过去时间访问的页面的访问次数除以 2，也就说，随着时间的流失，以前的高访问次数的页面会慢慢减少，相当于加大了被置换的概率。</p>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian">
+<div class="panel">
+<h2 class="sec">虚拟内存管理 · 真实系统实现</h2>
+<nav class="tabbar tabbar-os" role="tablist">
+<button type="button" class="tab on" data-os="linux" role="tab" aria-selected="true">Linux</button>
+<button type="button" class="tab" data-os="windows" role="tab" aria-selected="false">Windows</button>
+<button type="button" class="tab" data-os="harmony" role="tab" aria-selected="false">HarmonyOS</button>
+<button type="button" class="tab" data-os="android" role="tab" aria-selected="false">Android</button>
+<button type="button" class="tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
+</nav>
+<div class="os-board">
+
+
+<div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · 缺页异常、kswapd 与交换</h3>
+<p>访问不在内存的页时，CPU 触发缺页异常，x86 入口 <code>do_page_fault()</code> 转入 <code>handle_mm_fault()</code>，再按页表项情形分派：匿名页首次访问走 <code>do_anonymous_page()</code>，文件映射页走 <code>do_fault()</code>，从交换区换入走 <code>do_swap_page()</code>，写保护触发 COW 走 <code>wp_page_copy()</code>。当内存不足时，后台内核线程 <code>kswapd</code> 依据 active/inactive LRU 链表挑选冷页换出；<code>/proc/sys/vm/swappiness</code> 调节换出匿名页的倾向。交换区由 <code>mkswap</code> 创建、<code>swapon</code> 启用。</p>
+<pre><code><span class="cm"># 查看交换区与换出倾向，启停交换</span>
+cat /proc/swaps
+sysctl vm.swappiness
+swapon /dev/sda2
+swapoff -a
+
+<span class="cm"># 观察换入换出（si/so）与缺页相关的系统活动</span>
+vmstat 1 5
+grep -E "pgfault|pgmajfault|pgpgin|pgpgout" /proc/vmstat</code></pre>
+
+</div><div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · mmap、VMA 与页表观测</h3>
+<p><code>mmap(2)</code> 把文件或匿名区域映射进进程地址空间，内核为其建立 <code>vm_area_struct</code>（VMA）并在首次访问时才分配物理页。通过 <code>/proc/self/maps</code> 可查看进程的虚拟映射，<code>/proc/self/pagemap</code> 可查询虚拟页号到物理页框号的映射，<code>mincore()</code> 可判断某段页是否已驻留内存。</p>
+<pre><code><span class="cm"># 查看进程的虚拟映射区间</span>
+cat /proc/self/maps
+
+<span class="cm"># 查看虚拟页到物理页框的映射（需相应权限）</span>
+cat /proc/self/pagemap
+
+<span class="cm"># 观察进程自身的缺页次数与常驻集</span>
+ps -o pid,minflt,majflt,rss,comm -p $$
+pmap -x $$</code></pre>
+<div class="note"><span class="label">置换算法落地</span><br>内核并非实现教科书式的纯 LRU，而是用 LRU 链表的近似（双链表 + 访问位）配合二次机会思想，兼顾效果与开销——这正是 CLOCK 一类的工程折中。</div>
+
+</div><div class="os-pane" data-os="windows" role="tabpanel"><h3 class="sub">Windows · 工作集修剪与内存映射文件</h3>
+<p>Windows 的需求分页由内存管理器统一负责：进程有效页面集合即工作集，页面被访问时置位，工作集管理器定期修剪并将页面写入备用链表或磁盘。应用通过 <code>VirtualAlloc</code> 的 <code>MEM_RESERVE</code> / <code>MEM_COMMIT</code> 体现"先保留地址、用到时才提交物理页"的按需分配思想。内存映射文件用 <code>CreateFileMapping</code> 建立映射对象，<code>MapViewOfFile</code> 得到视图指针，<code>FlushViewOfFile</code> 将修改写回磁盘。</p>
+<pre><code><span class="cm">:: 观察需求分页：页面读入速率与可用内存</span>
+typeperf "\Memory\Page Reads/sec" "\Memory\Pages Input/sec" -sc 5
+
+<span class="cm">:: PowerShell：查看进程工作集与提交内存</span>
+Get-Process | Sort-Object WS -Descending | Select-Object -First 10 Id, ProcessName, WS, PM
+
+<span class="cm">:: 查看虚拟内存（页面文件）配置</span>
+systeminfo | findstr /C:"Virtual Memory"</code></pre>
+
+</div><div class="os-pane" data-os="harmony" role="tabpanel"><h3 class="sub">HarmonyOS · 轻量系统的按需调页取舍</h3>
+<p>面向资源受限与实时场景，<strong>LiteOS-M</strong> 没有 MMU，地址即物理地址，因此不提供虚拟内存与请求分页，全书中的"按需调页、页面置换"在此层并不存在，内存靠分区池管理以保证延迟可预测。<strong>LiteOS-A</strong> 面向应用处理器，带 MMU 并实现虚拟地址到物理地址的页表映射与按需调页，支撑进程隔离；但实时子系统通常仍限制或禁用交换，因为换页带来的延迟抖动会破坏实时性。</p>
+<div class="trap"><span class="label">对照小结</span><br>Linux 的 <code>kswapd</code> + LRU 近似、Windows 的工作集修剪，本质都是"按需调页 + 页面置换"的落地；而嵌入式 LiteOS-M 舍弃虚拟内存换取确定性。这种差异源于实时性与内存容量取舍，并非原理冲突。</div>
+
+</div><div class="os-pane" data-os="android" role="tabpanel"><h3 class="sub">Android · Zygote 共享与 lmkd 回收</h3>
+<p>Android 应用进程由 <strong>Zygote</strong> fork 而来，通过写时复制共享已预加载的 framework 代码、资源与 ART 映射页，只有真正写入时才复制，显著降低多进程的内存开销与启动时间。应用地址空间的按需调页、文件映射与页缓存沿用 Linux 机制。</p>
+<p>内存紧张时，<strong>lmkd</strong> 守护进程依据内存水位或 PSI（Pressure Stall Information）压力信号，按优先级挑选缓存进程杀掉以回收页面；较新的系统把压力判断从固定水位逐步转向 PSI，能更细腻地反映"缺页导致的停顿"。</p>
+
+</div><div class="os-pane" data-os="macos" role="tabpanel"><h3 class="sub">macOS · Mach VM 抽象与换页策略</h3>
+<p>XNU 的虚拟内存源自 Mach：地址空间由 <code>vm_map</code> 管理，其中每段区域用 <code>vm_map_entry</code> 描述，背后由 <code>vm_object</code> 加 pager（如 vnode pager、swap pager）提供数据来源。<code>fork</code> 与 <code>posix_spawn</code> 通过写时复制共享页，只有写入才为子进程生成私有副本。</p>
+<p>XNU 维护 active、inactive、free 等页面链表，由 <code>pageout</code> 守护线程在系统内存紧张时扫描并换出冷页，采用类似二次机会的策略避免把刚用过的页换走。换出前先经过 VM 压缩器压缩不活跃页，压缩存储仍驻留内存，可显著减少磁盘换页；内存压力由系统统一的压力模型驱动压缩、清理与换出。</p>
+<div class="note"><span class="label">横向对照</span><br>Linux 以 LRU 近似 + kswapd 落地页面置换，Windows 以工作集修剪落地，macOS 以 active/inactive 链表加压缩内存落地；Android 借 Zygote 的 COW 减少重复页，并用 lmkd 做进程级回收。它们都体现"按需调页 + 置换/回收"的思想。</div>
+</div>
+</div>
+</div>
+</div>
+<div class="pager"><a href="../ch3-1/index.html"><span class="d">← 上一知识点</span><span class="t">内存管理基础</span></a><a class="nx" href="../ch4-1/index.html"><span class="d">下一知识点 →</span><span class="t">文件系统基础</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · 虚拟内存管理</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>

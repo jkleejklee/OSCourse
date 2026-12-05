@@ -1,0 +1,170 @@
+# -*- coding: utf-8 -*-
+"""校验合并后的知识点页：标签结构、可视化脚本、参考资料、DOM id 匹配、JS 语法。"""
+import os, re, subprocess
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TIDS = ["ch1-1","ch1-2","ch1-3","ch1-4","ch2-1","ch2-2","ch2-3","ch2-4",
+        "ch3-1","ch3-2","ch4-1","ch4-2","ch4-3","ch5-1","ch5-2","ch5-3"]
+
+MAIN = ["主要内容", "可视化演示", "历年真题", "知识点扩展", "真实系统实现"]
+
+issues = []
+for tid in TIDS:
+    hp = os.path.join(ROOT, "topics", tid, "index.html")
+    jp = os.path.join(ROOT, "assets", "viz_%s.js" % tid)
+    if not os.path.exists(hp):
+        issues.append("%s: index.html 缺失" % tid); continue
+    if not os.path.exists(jp):
+        issues.append("%s: viz_%s.js 缺失" % (tid, tid)); continue
+    h = open(hp, encoding="utf-8").read()
+    j = open(jp, encoding="utf-8").read()
+
+    # 一级标签（唯一一层）；ch1-2 的「真实系统实现」改名为「操作系统发展」
+    labels = ["操作系统发展" if n == "真实系统实现" and tid == "ch1-2" else n for n in MAIN]
+    for name in labels:
+        if ('>%s</button>' % name) not in h:
+            issues.append("%s: 缺一级标签 %s" % (tid, name))
+    if 'tabbar-sub' in h or 'subpane' in h:
+        issues.append("%s: 仍残留二级标签结构" % tid)
+    # 面板
+    for k in ("content", "viz", "zhenti", "extend", "shixian"):
+        if 'data-pane="%s"' % k not in h:
+            issues.append("%s: 缺面板 %s" % (tid, k))
+    # 主要内容内含三段
+    for seg in ("核心知识点", "知识点讲解", "参考资料"):
+        if ('<h2 class="sec">%s' % seg) not in h:
+            issues.append("%s: 主要内容缺少「%s」" % (tid, seg))
+    if 'ref-hint' in h:
+        issues.append("%s: 参考资料提示语未删除" % tid)
+    # 可视化：按需加载的脚本地址
+    if 'data-pane="viz" data-script="../../assets/viz_%s.js"' % tid not in h:
+        issues.append("%s: 可视化面板未指向 viz_%s.js" % (tid, tid))
+    # 参考资料
+    if h.count('class="ref-item"') < 3:
+        issues.append("%s: 参考资料少于 3 条" % tid)
+    # OS 标签（ch1-2 的第五面板已改为演化图，无 OS 子标签条）
+    if tid != "ch1-2" and 'class="tabbar tabbar-os"' not in h:
+        issues.append("%s: 缺操作系统标签条" % tid)
+    # 正文内联视频：按钮需配套弹窗，视频文件必须存在
+    if 'class="inline-vbtn"' in h:
+        if 'id="vidModal"' not in h:
+            issues.append("%s: 内联视频按钮缺少弹窗" % tid)
+        for _src in re.findall(r'class="inline-vbtn"[^>]*?data-video="([^"]+)"', h):
+            _vp = os.path.normpath(os.path.join(ROOT, "topics", tid, _src))
+            if not os.path.exists(_vp):
+                if _src.endswith("哲学家就餐.mp4"):
+                    # 286 MB，超过 GitHub 单文件上限，未入库；见 README.md
+                    print("  提示: %s 未入库（见 README.md），不计为错误" % _src)
+                else:
+                    issues.append("%s: 内联视频文件缺失 %s" % (tid, _src))
+    # 文字悬停图片：需有浮层容器，图片文件必须存在
+    if 'class="hover-img"' in h:
+        if 'id="imgPeek"' not in h:
+            issues.append("%s: 悬停图片缺少浮层容器" % tid)
+        for _ip in re.findall(r'class="hover-img"[^>]*?data-img="([^"]+)"', h):
+            _fp = os.path.normpath(os.path.join(ROOT, "topics", tid, _ip))
+            if not os.path.exists(_fp):
+                issues.append("%s: 悬停图片文件缺失 %s" % (tid, _ip))
+    # JS 用到的 id 是否都在页面里
+    ids = set(re.findall(r'id="([^"]+)"', h))
+    used = set(re.findall(r"getElementById\(['\"]([^'\"]+)['\"]\)", j))
+    miss = used - ids
+    if miss:
+        issues.append("%s: JS 引用了不存在的 id: %s" % (tid, sorted(miss)))
+    # 语法
+    r = subprocess.run(["node", "--check", jp], capture_output=True, text=True)
+    if r.returncode != 0:
+        issues.append("%s: JS 语法错误 %s" % (tid, r.stderr.strip()[:160]))
+
+# ch1-2 的发展史图片浏览页
+hp = os.path.join(ROOT, "topics", "ch1-2", "history.html")
+idx = os.path.join(ROOT, "topics", "ch1-2", "index.html")
+if not os.path.exists(hp):
+    issues.append("ch1-2: history.html 缺失")
+else:
+    h = open(hp, encoding="utf-8").read()
+    stages = re.findall(r'class="panel hist-stage[^"]*" data-stage="([^"]+)"', h)
+    if len(stages) != 6:
+        issues.append("ch1-2: 发展史阶段数 %d ≠ 6" % len(stages))
+    imgs = re.findall(r'<img src="([^"]+)"', h)
+    for img in imgs:
+        if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(hp), img))):
+            issues.append("ch1-2: 图片缺失 %s" % img)
+    if h.count("index.html#content") < 2:
+        issues.append("ch1-2: 发展史页缺少返回链接")
+if os.path.exists(idx):
+    h = open(idx, encoding="utf-8").read()
+    n = h.count('class="hist-a"')
+    if n < 6:
+        issues.append("ch1-2: 时间轴可点击阶段 %d < 6" % n)
+dhp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data_history.py")
+if os.path.exists(dhp):
+    import sys as _sys
+    _sys.path.insert(0, os.path.dirname(dhp))
+    import data_history
+    for s in data_history.STAGES:
+        years = [im["year"] for im in s["images"]]
+        if years != sorted(years):
+            issues.append("ch1-2: %s 图片未按年代排序" % s["id"])
+        if not years:
+            issues.append("ch1-2: %s 阶段无图片" % s["id"])
+
+# ch1-2 的操作系统发展演化图（纵向谱系）
+import sys as _sys
+_EVO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data_evo2.py")
+if os.path.exists(_EVO):
+    _sys.path.insert(0, os.path.dirname(_EVO))
+    import data_evo2
+    idx12 = os.path.join(ROOT, "topics", "ch1-2", "index.html")
+    if os.path.exists(idx12):
+        page = open(idx12, encoding="utf-8").read()
+        if 'id="evoPop"' not in page or 'class="evo-svg"' not in page:
+            issues.append("ch1-2: 演化图结构缺失")
+        if 'id="evoVideoModal"' not in page or 'id="evoVideo"' not in page:
+            issues.append("ch1-2: 视频弹窗结构缺失")
+        import re as _re_v
+        if 'class="evo-vbtns"' not in page or 'class="evo-vbtn"' not in page:
+            issues.append("ch1-2: 播放图标组缺失")
+        # 图标必须独立于节点组，否则悬停图标会弹出节点详情窗
+        for _m in _re_v.finditer(r'<g class="evo-node[^"]*".*?</g>', page, _re_v.S):
+            if 'evo-vbtn' in _m.group(0):
+                issues.append("ch1-2: 播放图标嵌在节点组内（悬停会弹窗）")
+                break
+        if '>操作系统发展</button>' not in page:
+            issues.append("ch1-2: 第五标签未改名")
+        for n in data_evo2.NODES:
+            if 'data-id="%s"' % n["id"] not in page:
+                issues.append("ch1-2: 演化图缺节点 %s" % n["id"])
+        for a, b, _, _ in data_evo2.LINKS:
+            if 'data-a="%s" data-b="%s"' % (a, b) not in page:
+                issues.append("ch1-2: 演化图缺连线 %s→%s" % (a, b))
+    evodir = os.path.join(ROOT, "media", "evo")
+    for n in data_evo2.NODES:
+        if not os.path.exists(os.path.join(evodir, n["img"])):
+            issues.append("ch1-2: 演化图配图缺失 %s" % n["img"])
+        if not os.path.exists(os.path.join(evodir, n["logo"])):
+            issues.append("ch1-2: 演化图 logo 缺失 %s" % n["logo"])
+        if n.get("video"):
+            if 'data-video="../../media/video/%s"' % n["video"] not in page:
+                issues.append("ch1-2: 演化图视频按钮缺失 %s" % n["video"])
+            if not os.path.exists(os.path.join(ROOT, "media", "video", n["video"])):
+                issues.append("ch1-2: 演化图视频文件缺失 %s" % n["video"])
+    # 内联脚本语法
+    import re as _re, subprocess as _sp
+    page = open(os.path.join(ROOT, "topics", "ch1-2", "index.html"), encoding="utf-8").read()
+    blocks = _re.findall(r"<script>(.*?)</script>", page, _re.S)
+    for b in blocks:
+        if "var DATA =" in b:
+            tmp = os.path.join(os.path.dirname(_EVO), "_evo_inline.js")
+            open(tmp, "w", encoding="utf-8").write(b)
+            r = _sp.run(["node", "--check", tmp], capture_output=True, text=True)
+            if r.returncode != 0:
+                issues.append("ch1-2: 演化图 JS 语法错误 %s" % r.stderr.strip()[:160])
+            break
+
+print("检查知识点数:", len(TIDS))
+print("问题数:", len(issues))
+for x in issues:
+    print("  ✗", x)
+if not issues:
+    print("  ✓ 全部通过")

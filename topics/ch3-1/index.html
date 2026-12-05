@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内存管理基础 · 408 操作系统</title>
+<link rel="stylesheet" href="../../assets/common.css">
+<link rel="stylesheet" href="../../assets/sidebar.css">
+<link rel="stylesheet" href="../../assets/viz.css">
+
+</head>
+<body>
+<div class="shell">
+<aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item on" href="../ch3-1/index.html" aria-current="true"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
+<div class="main-col">
+<header class="hero"><div class="hero-inner">
+<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第3章 内存管理</span><span class="sep">/</span><span class="cur">内存管理基础</span></div>
+<span class="eyebrow">第3章 · 内存管理</span>
+<h1>内存管理基础</h1>
+<p class="lead">地址重定位、连续分配、分页、分段与段页式</p>
+</div></header>
+<div class="wrap">
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <h4 class="sub-title">地址与重定位</h4>
+  <ul>
+    <li><strong>逻辑地址</strong>：程序编译后形成的相对地址（虚拟地址）；<strong>物理地址</strong>：内存中真实单元地址。</li>
+    <li><strong>重定位</strong>：逻辑地址到物理地址的转换。静态重定位在装入时一次完成；动态重定位在运行时由重定位寄存器（基址寄存器）完成，程序可在内存中移动。</li>
+    <li><strong>内存保护</strong>：通过界限/基址与限长寄存器检查地址越界，防止进程越权访问。</li>
+  </ul>
+
+  <h4 class="sub-title">连续分配方式</h4>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>方式</th><th>说明</th><th>碎片类型</th></tr></thead>
+      <tbody>
+        <tr><td><strong>单一连续分配</strong></td><td>内存只放一道用户作业</td><td>内部碎片</td></tr>
+        <tr><td><strong>固定分区</strong></td><td>内存预先划分为若干固定大小分区，每区放一道作业</td><td>内部碎片为主</td></tr>
+        <tr><td><strong>动态分区</strong></td><td>按作业需要动态划分分区</td><td>外部碎片；可通过紧凑（拼接）移动作业消除</td></tr>
+        <tr><td><strong>伙伴系统</strong></td><td>分区大小取 2 的幂，按对半拆分与合并管理</td><td>内部碎片</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>动态分区分配算法：首次适应、最佳适应（容量最接近）、最坏适应（最大分区）、邻近适应（循环首次适应）。</p>
+
+  <h4 class="sub-title">分页管理</h4>
+  <ul>
+    <li>逻辑地址空间划分为大小相等的<strong>页</strong>，物理内存划分为同样大小的<strong>页框（物理块）</strong>。</li>
+    <li>通过<strong>页表</strong>实现页号到页框号的映射；地址结构 = 页号 + 页内偏移。</li>
+    <li>缺点：最后一页可能有内部碎片；不便于按逻辑模块共享。</li>
+  </ul>
+
+  <h4 class="sub-title">分段管理</h4>
+  <ul>
+    <li>按程序的逻辑模块（主程序、子程序、数据段等）划分为长度不等的<strong>段</strong>，段表记录段的基址与段长。</li>
+    <li>优点：便于共享与保护、便于动态增长；缺点：产生外部碎片。</li>
+  </ul>
+
+  <h4 class="sub-title">段页式管理</h4>
+  <p>先把作业分段，每段再分页；地址空间由段号、段内页号、页内偏移组成。需要段表与页表两级映射，兼具分段便于共享、分页减少碎片的特点。</p></div>
+<div class="panel">
+<h2 class="sec">知识点讲解 · 一图解构</h2>
+
+<figure>
+<svg viewBox="0 0 860 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="动态重定位地址转换过程">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+  </defs>
+  <rect width="860" height="260" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">动态重定位：运行时由重定位寄存器完成地址转换</text>
+  <!-- 逻辑地址空间 -->
+  <rect x="30" y="48" width="230" height="172" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="145" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#16467A">进程逻辑地址空间</text>
+  <text x="50" y="100" font-size="12" fill="#4A5568">0x0000　程序代码</text>
+  <text x="50" y="126" font-size="12" fill="#4A5568">0x0100　数据区</text>
+  <rect x="44" y="138" width="200" height="28" rx="5" fill="#C25450"/>
+  <text x="145" y="157" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">LOAD 1, 300（逻辑地址）</text>
+  <text x="50" y="194" font-size="12" fill="#4A5568">…</text>
+  <text x="145" y="212" text-anchor="middle" font-size="11" fill="#7A8699">程序中的地址都从 0 开始</text>
+  <!-- 重定位寄存器 -->
+  <rect x="305" y="58" width="240" height="152" rx="10" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/>
+  <text x="425" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#A96A17">重定位（基址）寄存器 BR = 10000</text>
+  <text x="425" y="108" text-anchor="middle" font-size="12" fill="#4A5568">界限寄存器 LR = 5000</text>
+  <line x1="330" y1="120" x2="520" y2="120" stroke="#E2E7EE"/>
+  <text x="425" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="#16467A">300 + 10000 = 10300</text>
+  <text x="425" y="172" text-anchor="middle" font-size="12" fill="#4A5568">逻辑地址 + 基址 → 物理地址</text>
+  <text x="425" y="194" text-anchor="middle" font-size="11" fill="#C25450">若逻辑地址 &gt; 界限 → 越界中断</text>
+  <!-- 物理内存 -->
+  <rect x="590" y="48" width="240" height="172" rx="10" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="2"/>
+  <text x="710" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#2E6E43">物理内存</text>
+  <rect x="610" y="86" width="200" height="96" rx="6" fill="#fff" stroke="#3E8E5A"/>
+  <text x="710" y="106" text-anchor="middle" font-size="11" fill="#7A8699">基址 10000</text>
+  <rect x="650" y="116" width="120" height="30" rx="5" fill="#3E8E5A"/>
+  <text x="710" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">LOAD 1, 10300</text>
+  <text x="710" y="168" text-anchor="middle" font-size="11" fill="#7A8699">上限 15000</text>
+  <text x="710" y="206" text-anchor="middle" font-size="11" fill="#7A8699">程序可在内存中移动</text>
+  <path d="M260 152 L300 152" stroke="#1F5C99" stroke-width="2" marker-end="url(#ar)" fill="none"/>
+  <path d="M545 152 L585 152" stroke="#1F5C99" stroke-width="2" marker-end="url(#ar)" fill="none"/>
+</svg>
+<figcaption>动态重定位：装入时不修改地址，运行时每次访问才做"基址＋逻辑地址"的转换并做越界检查</figcaption>
+</figure>
+
+<div class="def">
+  <div class="label">地址与重定位</div>
+  <strong>逻辑地址</strong>（虚拟地址）是程序编译链接后形成的相对地址，从 0 开始；<strong>物理地址</strong>是内存实际存储单元的地址；把逻辑地址转换为物理地址的过程称为<strong>重定位</strong>。
+</div>
+
+<div class="grid">
+  <div class="card"><h5>静态重定位 <span class="tag r">装入时</span></h5><p>在程序装入内存时一次性完成地址变换，之后地址固定。优点无需硬件支持；缺点程序不能在内存中移动。</p></div>
+  <div class="card"><h5>动态重定位 <span class="tag g">运行时</span></h5><p>程序装入时保持逻辑地址，每次访问内存时由重定位寄存器（基址寄存器）实时转换。支持程序移动与共享。</p></div>
+  <div class="card"><h5>内存保护 <span class="tag">越界检查</span></h5><p>基址寄存器与限长（界限）寄存器配合，检查每个地址是否越界，防止进程越权访问其他进程或系统区。</p></div>
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">分页、分段与地址转换</h2>
+
+<figure>
+<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="分页地址转换与页表 TLB 快表">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1F5C99"/></marker>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C25450"/></marker>
+  </defs>
+  <rect width="860" height="300" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">分页地址转换：页号查表得页框号，拼接偏移得物理地址</text>
+  <!-- 逻辑地址 -->
+  <rect x="40" y="48" width="300" height="52" rx="8" fill="#fff" stroke="#1F5C99" stroke-width="2"/>
+  <rect x="42" y="50" width="120" height="48" rx="6" fill="#1F5C99"/>
+  <text x="102" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">页号 p = 2</text>
+  <rect x="164" y="50" width="174" height="48" rx="6" fill="#3E8E5A"/>
+  <text x="251" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">页内偏移 d = 300</text>
+  <text x="190" y="122" text-anchor="middle" font-size="12" fill="#7A8699">逻辑地址（页号 | 页内偏移）</text>
+  <!-- TLB -->
+  <rect x="380" y="44" width="180" height="116" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="470" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#16467A">TLB 快表</text>
+  <text x="470" y="90" text-anchor="middle" font-size="11" fill="#7A8699">相联存储器，并行查找</text>
+  <rect x="400" y="100" width="140" height="28" rx="5" fill="#fff" stroke="#1F5C99"/>
+  <text x="470" y="119" text-anchor="middle" font-size="12" font-weight="700" fill="#C25450">页 2 → 页框 7（命中）</text>
+  <text x="470" y="148" text-anchor="middle" font-size="11" fill="#3E8E5A">命中则无需访存查页表</text>
+  <!-- 页表 -->
+  <rect x="600" y="44" width="220" height="150" rx="10" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/>
+  <text x="710" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#A96A17">页表（内存中）</text>
+  <g font-size="12" fill="#4A5568">
+    <text x="640" y="94">页 0 → 页框 5</text>
+    <text x="640" y="116">页 1 → 页框 3</text>
+    <text x="640" y="138" fill="#C25450" font-weight="700">页 2 → 页框 7</text>
+    <text x="640" y="160">页 3 → 页框 1</text>
+  </g>
+  <text x="710" y="182" text-anchor="middle" font-size="11" fill="#7A8699">未命中 TLB 才查页表</text>
+  <!-- 箭头 -->
+  <path d="M340 74 L375 92" stroke="#1F5C99" stroke-width="2" marker-end="url(#ar)" fill="none"/>
+  <path d="M560 92 L595 110" stroke="#C25450" stroke-width="2" marker-end="url(#arr)" fill="none"/>
+  <text x="574" y="98" font-size="10" fill="#C25450">未命中</text>
+  <!-- 物理地址 -->
+  <rect x="250" y="228" width="360" height="52" rx="8" fill="#fff" stroke="#3E8E5A" stroke-width="2"/>
+  <rect x="252" y="230" width="150" height="48" rx="6" fill="#1F5C99"/>
+  <text x="327" y="260" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">页框号 7</text>
+  <rect x="404" y="230" width="204" height="48" rx="6" fill="#3E8E5A"/>
+  <text x="506" y="260" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">页内偏移 300</text>
+  <text x="430" y="298" text-anchor="middle" font-size="12" fill="#4A5568">物理地址 = 页框号 × 页长 + 页内偏移；TLB 大幅减少查页表的访存次数</text>
+</svg>
+<figcaption>分页地址转换与 TLB：快表命中直接用页框号，未命中才访问内存中的页表</figcaption>
+</figure>
+
+<figure>
+<svg viewBox="0 0 860 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="分页分段段页式对比">
+  <rect width="860" height="290" fill="#fff"/>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">分页 / 分段 / 段页式 三种地址结构对比</text>
+  <!-- 分页 -->
+  <rect x="20" y="44" width="260" height="220" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
+  <text x="150" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#16467A">分页管理</text>
+  <rect x="40" y="86" width="100" height="34" rx="5" fill="#1F5C99"/><text x="90" y="108" text-anchor="middle" font-size="12" fill="#fff">页号 p</text>
+  <rect x="142" y="86" width="118" height="34" rx="5" fill="#3E8E5A"/><text x="201" y="108" text-anchor="middle" font-size="12" fill="#fff">页内偏移 d</text>
+  <text x="40" y="150" font-size="12" fill="#4A5568">• 页大小固定，由系统决定</text>
+  <text x="40" y="176" font-size="12" fill="#4A5568">• 对用户透明</text>
+  <text x="40" y="202" font-size="12" fill="#4A5568">• 内部碎片（最后一页）</text>
+  <text x="40" y="228" font-size="12" fill="#4A5568">• 目的：提高内存利用率</text>
+  <!-- 分段 -->
+  <rect x="300" y="44" width="260" height="220" rx="10" fill="#ECF5EE" stroke="#3E8E5A" stroke-width="2"/>
+  <text x="430" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#2E6E43">分段管理</text>
+  <rect x="320" y="86" width="100" height="34" rx="5" fill="#3E8E5A"/><text x="370" y="108" text-anchor="middle" font-size="12" fill="#fff">段号 s</text>
+  <rect x="422" y="86" width="118" height="34" rx="5" fill="#E8A33D"/><text x="481" y="108" text-anchor="middle" font-size="12" fill="#fff">段内偏移 d</text>
+  <text x="320" y="150" font-size="12" fill="#4A5568">• 段长不等，按逻辑模块划分</text>
+  <text x="320" y="176" font-size="12" fill="#4A5568">• 对用户可见（编程需分段）</text>
+  <text x="320" y="202" font-size="12" fill="#4A5568">• 外部碎片</text>
+  <text x="320" y="228" font-size="12" fill="#4A5568">• 目的：便于共享、保护、动态增长</text>
+  <!-- 段页式 -->
+  <rect x="580" y="44" width="260" height="220" rx="10" fill="#FFF6E9" stroke="#E8A33D" stroke-width="2"/>
+  <text x="710" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#A96A17">段页式管理</text>
+  <rect x="594" y="86" width="74" height="34" rx="5" fill="#3E8E5A"/><text x="631" y="108" text-anchor="middle" font-size="11" fill="#fff">段号 s</text>
+  <rect x="670" y="86" width="78" height="34" rx="5" fill="#1F5C99"/><text x="709" y="108" text-anchor="middle" font-size="11" fill="#fff">段内页号</text>
+  <rect x="750" y="86" width="76" height="34" rx="5" fill="#E8A33D"/><text x="788" y="108" text-anchor="middle" font-size="11" fill="#fff">页内偏移</text>
+  <text x="600" y="150" font-size="12" fill="#4A5568">• 先分段，每段再分页</text>
+  <text x="600" y="176" font-size="12" fill="#4A5568">• 段表 → 页表 两级映射</text>
+  <text x="600" y="202" font-size="12" fill="#4A5568">• 兼具共享便利与低碎片</text>
+  <text x="600" y="228" font-size="12" fill="#4A5568">• 地址变换需查两次表</text>
+</svg>
+<figcaption>分页页大小固定、分段按逻辑模块、段页式两级映射；三者地址结构与碎片特性各异</figcaption>
+</figure>
+
+<div class="note">
+  <span class="label">关键区别</span><br>
+  分页的目的是<strong>提高内存利用率</strong>，由系统划分、对程序员透明，会产生内部碎片；分段的目的是<strong>便于共享与保护</strong>，按程序逻辑模块划分、对用户可见，会产生外部碎片。段页式把两者结合：先分段以便共享，再分页以消除外部碎片。
+</div>
+</div>
+
+<div class="panel">
+<h2 class="sec">连续分配与碎片</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>分配方式</th><th>说明</th><th>主要碎片</th></tr></thead>
+<tbody>
+<tr><td><strong>单一连续分配</strong></td><td>内存用户区只放一道作业</td><td>内部碎片</td></tr>
+<tr><td><strong>固定分区</strong></td><td>预先把内存划分为若干固定大小分区，每区放一道作业</td><td>内部碎片为主</td></tr>
+<tr><td><strong>动态分区</strong></td><td>按作业实际需要动态划分分区</td><td>外部碎片，可用紧凑（拼接）消除</td></tr>
+<tr><td><strong>伙伴系统</strong></td><td>分区大小取 2 的幂，按对半拆分与相邻合并管理</td><td>内部碎片</td></tr>
+</tbody>
+</table>
+</div>
+<div class="note">
+  <span class="label">动态分区分配算法</span><br>
+  <strong>首次适应</strong>（从头找第一个够用的空闲区）、<strong>最佳适应</strong>（找容量最接近的空闲区）、<strong>最坏适应</strong>（总是选最大的空闲区）、<strong>邻近适应</strong>（循环首次适应，从上次查找处继续）。
+</div>
+<div class="trap">
+  <span class="label">易错点</span><br>
+  <strong>内部碎片</strong>是分配给作业的区域内未被利用的部分（如固定分区、分页最后一页）；<strong>外部碎片</strong>是分区之间太小而无法利用的空闲间隙（如动态分区、分段）。"紧凑"只能消除外部碎片，不能消除内部碎片。
+</div>
+<div class="ok">
+  <span class="label">要点</span><br>
+  地址转换的三种方式：静态重定位（装入时一次完成）、动态重定位（运行时基址寄存器完成）、分页/分段（查表映射）。分页、分段、段页式是离散分配的核心，TLB 是加速地址转换的关键硬件。
+</div>
+</div>
+<div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27823" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》5.5 分页存储管理方式</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27823" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27823</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/8_MainMemory.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 8 章 主存</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/8_MainMemory.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/8_MainMemory.html</a><p class="ref-d">地址绑定、逻辑/物理地址、连续分配的首次适应与最佳适应、分页与页表、分段与段页式的完整讲解。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf" target="_blank" rel="noopener">OSTEP · 第 13 章 The Abstraction: Address Spaces</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf</a><p class="ref-d">解释为什么需要地址空间抽象，以及地址转换的基本思路（基址+界限寄存器）。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf" target="_blank" rel="noopener">OSTEP · 第 17 章 Free Space Management</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf</a><p class="ref-d">空闲空间管理的分割与合并策略、常见分配算法（首次适应、最佳适应、最差适应）的实现取舍。</p></li><li class="ref-item"><a class="ref-t" href="https://os.aimersociety.com/memory-allocation.html" target="_blank" rel="noopener">OS Algorithms · 内存分配与分页模拟</a><a class="ref-u" href="https://os.aimersociety.com/memory-allocation.html" target="_blank" rel="noopener">https://os.aimersociety.com/memory-allocation.html</a><p class="ref-d">交互演示首次适应/最佳适应/最差适应在内存块上的分配与回收过程，以及分页地址转换。</p></li></ul></div></div>
+<div class="tabpane" data-pane="viz" data-script="../../assets/viz_ch3-1.js">
+<style>
+.pg-viz .pg-input-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.pg-viz .pg-field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink-soft)}
+.pg-viz .pg-field input{width:110px;font-family:var(--mono);font-size:13px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink)}
+.pg-viz .pg-field input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.pg-viz .pg-btn{font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 14px;border:1px solid var(--accent);border-radius:7px;background:var(--accent);color:#fff;cursor:pointer}
+.pg-viz .pg-btn.ghost{background:var(--paper);color:var(--accent-deep)}
+.pg-viz .pg-flow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.pg-viz .pg-node{font-size:12px;color:var(--ink-faint);border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:6px 11px;transition:.2s;white-space:nowrap}
+.pg-viz .pg-node.done{background:#E6F5EC;border-color:#B9DEC7;color:#2F7A4B}
+.pg-viz .pg-node.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(91,143,249,.35)}
+.pg-viz .pg-fa{color:var(--ink-faint);font-size:13px}
+.pg-viz .pg-addrbar{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pg-viz .pg-seg{border:1px solid var(--line);border-radius:8px;padding:7px 12px;background:var(--paper);min-width:120px;transition:.2s}
+.pg-viz .pg-seg .pg-sl{font-size:11px;color:var(--ink-faint)}
+.pg-viz .pg-seg .pg-sv{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink)}
+.pg-viz .pg-seg .pg-sb{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint)}
+.pg-viz .pg-seg.hot{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.pg-viz .pg-grid{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:0}
+.pg-viz .pg-col{padding:14px 16px;border-right:1px solid var(--line)}
+.pg-viz .pg-col:last-child{border-right:none}
+.pg-viz .pg-mini{min-width:0}
+.pg-viz .pg-mini table{width:100%;border-collapse:collapse;font-size:12px}
+.pg-viz .pg-mini th,.pg-viz .pg-mini td{border:1px solid var(--line);padding:5px 6px;text-align:center;font-family:var(--mono);color:var(--ink-soft)}
+.pg-viz .pg-mini th{background:var(--bg);color:var(--ink-faint);font-family:inherit}
+.pg-viz .pg-mini tr.hot td{background:#EAF1FB;color:var(--accent-deep);font-weight:700}
+.pg-viz .pg-mini tr.bad td{background:#F9E4E3;color:#A83C38}
+.pg-viz .pg-tlb{display:flex;flex-direction:column;gap:7px}
+.pg-viz .pg-tlb-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:7px;padding:6px 9px;background:var(--paper);font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+.pg-viz .pg-tlb-item.hit{border-color:#3E8E5A;background:#E6F5EC;color:#2F7A4B;font-weight:700}
+.pg-viz .pg-tlb-item.fresh{border-color:var(--accent);background:#EAF1FB;color:var(--accent-deep);font-weight:700}
+.pg-viz .pg-mut{font-size:12px;color:var(--ink-faint);line-height:1.7}
+.pg-viz .pg-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.pg-viz .pg-frame{border:1px solid var(--line);border-radius:7px;background:var(--paper);padding:7px 5px;text-align:center;transition:.2s}
+.pg-viz .pg-frame .pg-fid{font-size:10.5px;color:var(--ink-faint)}
+.pg-viz .pg-frame .pg-fv{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink-soft);margin:2px 0}
+.pg-viz .pg-frame.target{border:2px solid var(--accent);background:#EAF1FB;box-shadow:0 2px 10px rgba(91,143,249,.25)}
+.pg-viz .pg-frame.target .pg-fv{color:var(--accent-deep)}
+.pg-viz .pg-frame.err{border:2px solid #C25450;background:#FBE9E8}
+.pg-viz .pg-pa{padding:12px 16px;background:var(--accent-soft);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:var(--ink-soft)}
+.pg-viz .pg-pa b{font-family:var(--mono);font-size:17px;color:var(--accent-deep)}
+.pg-viz .pg-pa span{font-family:var(--mono);font-size:12px;color:var(--ink-faint)}
+.pg-viz .pg-pa.err{background:#FBE9E8;color:#A83C38}
+.pg-viz .pg-pa.err b{color:#A83C38}
+.pg-viz .pg-chk td:last-child{font-family:var(--mono)}
+@media(max-width:820px){.pg-viz .pg-grid{grid-template-columns:1fr}.pg-viz .pg-col{border-right:none;border-bottom:1px solid var(--line)}}
+</style>
+<div class="panel viz-panel pg-viz">
+  <h2 class="sec">内存管理基础 · 交互式动画演示</h2>
+  <p class="viz-intro">把程序"看到的"逻辑地址变成内存"认识的"物理地址，是存储管理的核心。这里用页大小 1 KB 的简化模型，逐步演示<strong>分页</strong>地址转换：拆分地址 → 查快表 TLB →（未命中时）查页表 → 拼接物理地址 → 访问内存；并可切换到<strong>分段</strong>与<strong>段页式</strong>，观察地址结构、越界检查和转换路径的差异。输入不同页号/段号与偏移，就能对比 TLB 命中与未命中的访存开销。</p>
+
+  <div class="viz-toolbar">
+    <div class="algo-tabs" role="tablist">
+      <button type="button" class="algo-tab on" data-mode="paging">分页 · 页号 + 页内偏移</button>
+      <button type="button" class="algo-tab" data-mode="segment">分段 · 段号 + 段内偏移</button>
+      <button type="button" class="algo-tab" data-mode="segpage">段页式 · 段号 + 页号 + 偏移</button>
+    </div>
+  </div>
+
+  <div class="viz-inputs">
+    <div class="viz-inputs-head"><span class="ic">⚙</span> 逻辑地址输入</div>
+    <div class="pg-input-row" id="pgInputs"></div>
+    <div class="viz-note" id="pgNote">页大小 = 1 KB = 1024 B，偏移占 10 位。页表：页 0→框 5，1→2，2→7，3→0，4→3，5→6，6→1，7→4。TLB 初始缓存页 1、3、5；输入其它页号可观察未命中后的查表与回填过程。</div>
+  </div>
+
+  <div class="viz-stage">
+    <div class="stage-head">
+      <span class="policy-name" id="pgModeName">分页地址转换</span>
+      <span class="clock">逻辑地址 <b id="pgLogic">—</b></span>
+    </div>
+    <div class="pg-flow" id="pgFlow"></div>
+    <div class="pg-addrbar" id="pgAddrFlow"></div>
+    <div class="pg-grid">
+      <div class="pg-col">
+        <div class="col-title" id="pgTableName">页表 Page Table</div>
+        <div class="pg-mini" id="pgTable"></div>
+      </div>
+      <div class="pg-col">
+        <div class="col-title">快表 TLB</div>
+        <div id="pgTlb"></div>
+      </div>
+      <div class="pg-col">
+        <div class="col-title">内存 · 8 个页框，每框 1 KB</div>
+        <div class="pg-mem" id="pgMem"></div>
+      </div>
+    </div>
+    <div class="pg-pa" id="pgPaBox">物理地址 <b id="pgPhys">—</b> <span id="pgExpr"></span></div>
+  </div>
+
+  <div class="viz-controls">
+    <span class="step-info">步骤 <b id="pgCur">1</b> / <b id="pgTotal">1</b></span>
+    <button type="button" class="ctrl-btn" id="pgReset" title="重置">⟲</button>
+    <button type="button" class="ctrl-btn" id="pgPrev" title="上一步">◀</button>
+    <button type="button" class="ctrl-btn play" id="pgPlay" title="播放/暂停">▶</button>
+    <button type="button" class="ctrl-btn" id="pgNext" title="下一步">▶|</button>
+    <div class="speed-ctrl">
+      <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+      <button type="button" class="speed-btn on" data-speed="1">1×</button>
+      <button type="button" class="speed-btn" data-speed="2">2×</button>
+    </div>
+    <span class="time-info">页大小 <b>1 KB</b></span>
+  </div>
+
+  <div class="viz-stats">
+    <div class="stats-title">本步状态说明</div>
+    <div class="step-desc" id="pgDesc">点击播放或下一步开始演示。</div>
+    <div class="table-wrap" style="margin-top:12px">
+      <table class="viz-table pg-chk">
+        <thead><tr><th>检查项</th><th>当前值 / 判定</th></tr></thead>
+        <tbody id="pgCheckBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="compare-area">
+    <div class="stats-title">三种地址结构对比</div>
+    <div class="table-wrap">
+      <table class="viz-table">
+        <thead><tr><th>方式</th><th>逻辑地址结构</th><th>转换关键</th><th>主要访存</th></tr></thead>
+        <tbody>
+          <tr><td><strong>分页</strong></td><td><code>页号 p | 页内偏移 d</code></td><td>页表按页号索引得页框号 b，PA = b×1KB + d；页框由系统分配，用户不可见</td><td>TLB 命中 1 次；未命中 2 次</td></tr>
+          <tr><td><strong>分段</strong></td><td><code>段号 s | 段内偏移 d</code></td><td>段表给出该段基址与段长，先查 d 是否小于段长，再算 PA = 基址 + d；段是用户可见的逻辑单位</td><td>段表命中 1 次 + 越界检查</td></tr>
+          <tr><td><strong>段页式</strong></td><td><code>段号 s | 段内页号 p | 页内偏移 d</code></td><td>先查段表得到该段的页表，再按段内页号查页表得页框号，最后拼接 PA = b×1KB + d</td><td>段表 + 页表 + 内存，共 3 次</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="compare-note">
+      <div class="cn ok"><b>TLB 的作用</b>：把最近用过的"页号 → 页框号"映射存在高速缓存中。命中时不必访问内存里的页表，因此分页地址转换的实际访存次数从 2 次降为 1 次。</div>
+      <div class="cn"><b>越界检查</b>：分页由页号是否超过页表长度即可判定；分段必须检查段内偏移是否小于段长，段长不固定，越界会触发地址越界中断。</div>
+      <div class="cn"><b>碎片差异</b>：分页以固定大小页框分配，只有页内碎片；分段按段长分配，会产生段间碎片；段页式兼有分段的逻辑清晰与分页的离散分配优点。</div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="tabpane" data-pane="zhenti"><div class="panel">
+<h2 class="sec">真题 · 知识点对应（共 25 题）</h2>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：虚拟页式管理、地址翻译</span>
+</div>
+<div class="exam-stem"><p>某 32 位系统采用基于二级页表的请求分页存储管理方式，按字节编址，页目录项和页表项长度均为 4 字节，虚拟地址结构如下所示。</p>
+<p>页目录号（10 位）  页号（10 位）  页内偏移量（12 位）</p>
+<p>某 C 程序中数组 a[1024][1024]的起始虚拟地址为 1080 0000H，数组元素占 4 字节，该程序运行时，其进程的页目录起始物理地址为 0020 1000H，请回答下列问题。</p>
+<p>(1) 数组元素 a[1][2]的虚拟地址是什么？对应的页目录号和页号分别是什么？对应的页目录项的物理地址是什么？若该目录项中存放的页框号为 00301H，则 a[1][2]所在页对应的页表项的物理地址是什么？</p>
+<p>(2) 数组 a 在虚拟地址空间中所占区域是否必须连续？在物理地址空间中所占区域是否必须连续？</p>
+<p>(3) 已知数组 a 按行优先方式存放，若对数组 a 分别按行遍历和按列遍历，则哪一种遍历方式的局部性更好？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1） ①页面大小= 2^12 B = 4096B = 4KB。每个数组元素 4B，每个页面可以存放 4KB/4B= 1024 个数组元素，正好是数组的一行，数组 a 按行优先方式存放。10800000H 的虚 页号为 10800H，因此 a[0] 行存放在虚页号为 10800H 的页面中，a[1] 行存放在页号 为 10801H 的页面中。a[1][2] 的虚拟地址为 10801000H+4×2=10801008H。</p>
+<p>②转换为二进制 0001 0000 1000 0000 0001 0000 0000 1000，根据虚拟地址结构可知，对 应的页目录号为 042H，页号为 001H。</p>
+<p>③进程的页目录表起始地址为 00201000H，每个页目录项长 4B，因此 042H 号页目录 项的物理地址是 00201000H+4×42H=00201108H。</p>
+<p>④页目录项存放的页框号为 00301H，二级页表的起始地址为 00301000H，因此 a[1][2] 所在页的页号为 001H，每个页表项 4B，因此对应的页表项物理地址是 00301000H + 001H×4 = 00301004H。</p>
+<p>2）根据数组的随机存取特点，数组 a 在虚拟地址空间中所占的区域必须连续，由于数组 a 不止占用一页，相邻逻辑页在物理上不一定相邻，因此数组 a 在物理地址空间中所占的 区域可以不连续。</p>
+<p>3）由 1）可知每个页面正好可以存放一整行的数组元素，“按行优先方式存放”意味着数 组的同一行的所有元素都存放在同一个页面中，同一列的各个元素都存放在不同的页面 中，因此数组 a 按行遍历的局部性较好。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：访存过程</span>
+</div>
+<div class="exam-stem"><p>下列因素中，影响请求分页系统有效（平均）访存时间的是（ ）。</p>
+<p>Ⅰ. 缺页率</p>
+<p>Ⅱ. 磁盘读写时间</p>
+<p>Ⅲ. 内存访问时间</p>
+<p>Ⅳ. 执行缺页处理程序的 CPU 时间</p>
+<p>A. 仅Ⅱ、Ⅲ</p>
+<p>B. 仅Ⅰ、Ⅳ</p>
+<p>C. 仅Ⅰ、Ⅲ、Ⅳ</p>
+<p>D. Ⅰ、Ⅱ、Ⅲ和Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>I 影响缺页中断的频率，缺页率越高，平均访存时间越长；Ⅱ 和 Ⅳ 影响缺页中断的处理时 间，中断处理时间越长，平均访存时间越长；皿影响访问页表和访问目标物理地址的时间， 故Ⅰ、Ⅱ、Ⅲ 和Ⅳ 均正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2020 统考 · 第 24 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：文件物理结构</span>
+</div>
+<div class="exam-stem"><p>下列选项中，支持文件长度可变、随机访问的磁盘存储空间分配方式是（ ）。</p>
+<p>A. 索引分配</p>
+<p>B. 链接分配</p>
+<p>C. 连续分配</p>
+<p>D. 动态分区分配</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>索引分配 支持变长的文件，同时可以随机访问文件的指定数据块，选项 A 正确。链接分配 不支持随机访问，需要依靠指针依次访问，选项 B 错误。连续分配的文件长度固定，不支持 可变文件长度（连续分配的文件长度虽然也可变，但是需大量移动数据，代价较大，相比之 下不太合适），选项 C 错误。动态分区分配是内存管理方式，不是磁盘空间的管理方式，选 项 D 错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：动态分区分配</span>
+</div>
+<div class="exam-stem"><p>在下列动态分区分配算法中，最容易产生内存碎片的是（ ）。</p>
+<p>A. 首次适应算法</p>
+<p>B. 最坏适应算法</p>
+<p>C. 最佳适应算法</p>
+<p>D. 循环首次适应算法</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>最佳适应算法总是匹配与当前大小要求最接近的空闲分区，但是大多数情况下空闲分区的大小不可能完全和当前要求的大小相等，几乎每次分配内存都会产生很小的难以利用的内存块，所以最佳适应算法最容易产生最多的内存碎片，选项 C 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：地址翻译、页表</span>
+</div>
+<div class="exam-stem"><p>某计算机主存按字节编址，采用二级分页存储管理，地址结构如下所示：</p>
+<p>虚拟地址 20501225H 对应的页目录号、页号分别是（ ）。</p>
+<p>A. 081H、101H</p>
+<p>B. 081H、401H</p>
+<p>C. 201H、101H</p>
+<p>D. 201H、401H</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>题中给出的是十六进制地址，首先将它转化为二进制地址，然后用二进制地址去匹配题中对应的地址结构。转换为进制地址和地址结构的对应关系如下所示。</p>
+<p>2050 1225H = 0010 0000 01010000 00010010 00100101</p>
+<p>前 10 位、1120 位、2132 位分别对应页目录号、页号和页内偏移。把页目录号、页号单独拿出，转换为十六进制时缺少的位数在高位补零，0000 1000 0001、0001 0000 0001 分别对应 081H、101H，选项 A 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：段式内存管理</span>
+</div>
+<div class="exam-stem"><p>在分段存储管理系统中，用共享段表描述所有共享的段。若进程 P1 和 P2 共享段 S，下列叙述中，错误的是（ ）。</p>
+<p>A. 在物理内存中仅保存一份段 S 的内容</p>
+<p>B. 段 S 在 P1 和 P2 中应该具有相同的段号</p>
+<p>C. P1 和 P2 共享段 S 在共享段表中的段表项</p>
+<p>D. P1 和 P2 都不再使用段 S 时才回收段 S 所占的内存空间</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>本题考察 段式管理。段的共享是通过两个作业的段表中相应表项指向被共享的段的同一个物理副本来实现的，因此在内存中仅保存一份段 s 的内容。选项 A 正确。段 S 对于进程 P1，P2 来说，使用位置可能不同，所以在不同进程中的逻辑段号可能不同，选项 B 错误。段表项存放的是段的物理地址，对于共享段 S 来说物理地址唯一，选项 C 正确。为了保证进程可以顺利使用段 S，段 S 必须确保在没有任何进程使用它后才能被删除，选项 D 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2019 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：外存空间管理</span>
+</div>
+<div class="exam-stem"><p>下列选项中，可用于文件系统管理空闲磁盘块的数据结构是（ ）。</p>
+<p>Ⅰ. 位图</p>
+<p>Ⅱ. 索引结点</p>
+<p>Ⅲ. 空闲磁盘块链</p>
+<p>Ⅳ. 文件分配表 (FAT)</p>
+<p>A. 仅Ⅰ、Ⅱ</p>
+<p>B. 仅Ⅰ、Ⅲ、Ⅳ</p>
+<p>C. 仅Ⅰ、Ⅲ</p>
+<p>D. 仅Ⅱ、Ⅲ、Ⅳ</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>传统的文件系统 管理空间磁盘的方法 包括空闲表法、空闲链表法、位示图和成组链接法，Ⅰ、Ⅲ 正确。文件分配表（FAT）的表项与物理磁盘块一一对应，并且可以用一个特殊的数字 -1 表示文件的最后一块，用 -2 表示这个磁盘块是空闲的（当然，规定用 -3、-4 来表示也是可行的）。因此文件分配表（FAT）不仅记录了文件中各个块的先后链接关系，同时还标记了空闲的磁盘块，操作系统可以通过 FAT 对文件存储空间进行管理，Ⅳ正确。索引结点是操作系统为了实现文件名与文件信息分开而设计的数据结构，存储了文件描述信息，索引结点属于文件目录管理部分的内容，Ⅱ错误。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2018 统考 · 第 45 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：地址翻译、clock算法</span>
+</div>
+<div class="exam-stem"><p>请根据题 44 图给出的虚拟存储管理方式，回答下列问题。</p>
+<p>(1) 某虚拟地址对应的页目录号为 6，在相应的页表中对应的页号为 6，页内偏移量为 8，该虚拟地址的十六进制表示是什么？</p>
+<p>(2) 寄存器 PDBR 用于保存当前进程的页目录起始地址，该地址是物理地址还是虚拟地址？进程切换时，PDBR 的内容是否会变化？说明理由。同一进程的线程切换时，PDBR 的内容是否会变化？说明理由。</p>
+<p>(3) 为了支持改进型 CLOCK 置换算法，需要在页表项中设置哪些字段？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）由图可知，地址总长度为 32 位，高 20 位为虚页号，低 12 位为页内地址，且虚页号高 10 位为页目录号，低 10 位为页号。十六进制表示为 01806008H。</p>
+<p>2）PDBR 为页目录基址地址寄存器（Page-Directory Base Register），其存储页目录表物理内存基地址。进程切换时，PDBR 的内容会变化；同一进程的线程切换时，PDBR 的内容不会变化。每个进程的地址空间、页目录和 PDBR 的内容存在一一对应的关系。进程切换时，地址空间发生了变化，对应的页目录及其起始地址也相应变化，因此需要用进程切换后当前进程的页目录起始地址刷新 PDBR。同一进程中的线程共享该进程的地址空间，其线程发生切换时，地址空间不变，线程使用的页目录不变，因此 PDBR 的内容也不变。</p>
+<p>3）改进型 Clock 置换算法需要用到使用位和修改位，故需要设置访问字段（使用位）和修改字段（脏位）。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 45 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：页表、地址翻译、中断IO</span>
+</div>
+<div class="exam-stem"><p>假定题 44 给出的计算机 M 采用二级分页虚拟存储管理方式，虚拟地址格式如下：</p>
+<p>| 页目录号（10 位） | 页表索引（10 位） | 页内偏移量（12 位） |</p>
+<p>请针对题 43 的函数 f1 和题 44 中的机器指令代码，回答下列问题。</p>
+<p>(1) 函数 f1 的机器指令代码占多少页？</p>
+<p>(2) 取第 1 条指令（push ebp）时，若在进行地址变换的过程中需要访问内存中的页目录和页表，则会分别访问它们各自的第几个表项（编号从 0 开始）？</p>
+<p>(3) M 的 I/O 采用中断控制方式。若进程 P 在调用 f1 之前通过 scanf() 获取 n 的值，则在执行 scanf() 的过程中，进程 P 的状态会如何变化？CPU 是否会进入内核态？</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）函数 1 的代码段中所有指令的虚拟地址的高 20 位相同，因此 1 的机器指令代码在同 一页中，仅占用 1 页。（1 分）页目录号用于寻找页目录的表项，该表项包含页表的位置。页表 索引用于寻找页表的表项，该表项包含页的位置。</p>
+<p>2）push ebp 指令的虚拟地址的最高 10 位（页目录号）为 0000000001，中间 10 位（页 表索引）为 0000000001，所以，取该指令时访问了页目录的第 1 个表项，（1 分）在对应的页 表中访问了第 1 个表项。（1 分）</p>
+<p>3）在执行 scanf0 的过程中，进程 P 因等待输入而从执行态变为阻塞态。（1 分）输入结束 时，P 被中断处理程序唤醒，变为就绪态。（1 分）P 被调度程序调度，变为运行态。（1 分）CPU 状态会从用户态变为内核态。（1 分）</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2017 统考 · 第 25 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：动态分区分配</span>
+</div>
+<div class="exam-stem"><p>某计算机按字节编址，其动态分区内存管理采用最佳适应算法，每次分配和回收内存后都对空闲分区链重新排序。当前空闲分区信息如下表所示。</p>
+<div class="table-wrap"><table><thead><tr>
+<th>分区起始地址</th><th>20K</th><th>500K</th><th>1000K</th><th>200K</th>
+</tr></thead><tbody>
+<tr><td>分区大小</td><td>40KB</td><td>80KB</td><td>100KB</td><td>200KB</td></tr>
+</tbody></table></div>
+<p>回收起始地址为 60K、大小为 140KB 的分区后，系统中空闲分区的数量、空闲分区链第一个分区的起始地址和大小分别是（ ）。</p>
+<p>A. 3、20K、380KB</p>
+<p>B. 3、500K、80KB</p>
+<p>C. 4、20K、180KB</p>
+<p>D. 4、500K、80KB</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>参考 动态内存内存回收过程，回收起始地址为 60K、大小为 140KB 的分区时，它与表中第一个分区和第四个分区合并，成为起始地址为 20K、大小为 380KB 的分区，剩余 3 个空闲分区。在回收内存后，算法会对空闲分区链按分区大小由小到大进行排序，表中的第二个分区排第一。所以选择 B。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：地址翻译、段式内存管理</span>
+</div>
+<div class="exam-stem"><p>某进程的段表内容如下所示。</p>
+<p>[图表] 段长 内存起始地址 权限 状态 100 6000 只读 在内存 200 · · · 读写 不在内存 300 4000 读写 在内存 段号 0 1 2</p>
+<p>当访问段号为 2、段内地址为 400 的逻辑地址时，进行地址转换的结果是（ ）。</p>
+<p>A. 段缺失异常</p>
+<p>B. 得到内存地址 4400</p>
+<p>C. 越权异常</p>
+<p>D. 越界异常</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>分段系统的逻辑地址 A 到物理地址 E 之间的地址变换过程参考 该节。</p>
+<p>题目中段号为 2 的段长为 300，小于段内地址为 400，故发生越界异常，D 正确。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2016 统考 · 第 26 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：页面置换算法、clock算法</span>
+</div>
+<div class="exam-stem"><p>某系统采用改进型 CLOCK 置换算法，页表项中字段 A 为访问位，M 为修改位。A=0 表示页最近没有被访问，A=1 表示页最近被访问过。M=0 表示页没有被修改过，M=1 表示页被修改过。按 (A, M) 所有可能的取值，将页分为四类：(0, 0)、(1, 0)、(0, 1) 和 (1, 1)，则该算法淘汰页的次序为（ ）。</p>
+<p>A. (0, 0), (0, 1), (1,0), (1, 1)</p>
+<p>B. (0, 0), (1, 0), (0, 1), (1, 1)</p>
+<p>C. (0, 0), (0, 1), (1, 1), (1, 0)</p>
+<p>D. (0, 0), (1, 1), (0, 1), (1, 0)</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>改进型 Clock 也称为 “二次机会（Second-Chance）算法的增强版”，依据页的访问位 A 和修改位 M 将页分成四类：</p>
+<p>- (0, 0)：最近未被访问，未被修改 —— 优先淘汰</p>
+<p>- (0, 1)：最近未被访问，但被修改 —— 淘汰代价较大（需写回磁盘），次优先</p>
+<p>- (1, 0)：最近被访问，未被修改 —— 说明该页仍有用，再次保留</p>
+<p>- (1, 1)：最近被访问，已被修改 —— 最不愿意淘汰</p>
+<p>因此，淘汰顺序是按照代价和“是否有用”排序的：</p>
+<p>👉 (0, 0) &lt; (0, 1) &lt; (1, 0) &lt; (1, 1)</p>
+<p>✅ 正确答案是：A. (0, 0), (0, 1), (1, 0), (1, 1)</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：页表、虚拟页式管理</span>
+</div>
+<div class="exam-stem"><p>某计算机系统按字节编址，采用二级页表的分页存储管理方式，虚拟地址格式如下所示：</p>
+<p>页目录号（10 位）页表索引（10 位）页内偏移量（12 位）</p>
+<p>请回答下列问题。</p>
+<p>(1) 页和页框的大小各为多少字节？进程的虚拟地址空间大小为多少页？</p>
+<p>(2) 假定页目录项和页表项均占 4 个字节，则进程的页目录和页表共占多少页？要求写出计算过程。</p>
+<p>(3) 若某指令周期内访问的虚拟地址为 0100 0000H 和 0111 2048H，则进行地址转换时共访问多少个二级页表？要求说明坪由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）在分页存储管理方式 中，将用户程序的地址空间分为若干固定大小的区域，称为“页”或“页面”。相应地，将内存空间分为若干物理块或页框（frame），页和页框大小相同。因此，页和页框大小均为 212 B = 4 KB。进程的虚拟地址空间大小为 232/212=220 页。</p>
+<p>2） (210×4)/212 （页目录所占页数）+ (220×4)/212 （页表所占页数）= 1025 页。</p>
+<p>3）需要访问一个二级页表。因为虚拟地址 01000000H 和 01112048H 的最高 10 位的值都是 4，页目录号相同，访问的是同一个二级页表。</p>
+<p>【评分说明】用其他方法计算，思路和结果正确同样给分。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2015 统考 · 第 31 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：位图法</span>
+</div>
+<div class="exam-stem"><p>文件系统用 位图法 表示磁盘空间的分配情况，位图存于磁盘的 32～127 号块中，每个盘块占 1024 个字节，盘块和块内字节均从 0 开始编号。假设要释放的盘块号为 409612，则位图中要修改的位所在的盘块号和块内字节序号分别是（ ）。</p>
+<p>A. 81、1</p>
+<p>B. 81、2</p>
+<p>C. 82、1</p>
+<p>D. 82、2</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>盘块号＝起始块号 + ⌊盘块号/(1024x8)」= 32 + ⌊409612/(1024x8)」= 32 + 50 = 82，这里问的是块内字节号而不是位号，因此还需要除以 8（1 字节=8 位），块内字节号= ⌊（盘块号%(1024x8))/8」= 1。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 32 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：页表</span>
+</div>
+<div class="exam-stem"><p>下列选项中，属于多级页表优点的是（ ）。</p>
+<p>A. 加快地址变换速度</p>
+<p>B. 减少缺页中断次数</p>
+<p>C. 减少页表项所占字节数</p>
+<p>D. 减少页表所占的连续内存空间</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>多级页表 不仅不会加快地址的变换速度，而且会因为增加更多的查表过程，使地址转换速度减慢；也不会减少缺页中断的次数，反而如果访问过程中多级的页表都不在内存中，会大大增加缺页的次数，也并不会减少页表项所占的字节数，而多级页表能够减少页表所占的连续内存空间，即当页表太大时，将页表再分级，可以把每张页表控制在一页之内，减少页表所占的连续内存空间，因此选 D。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：地址翻译、TLB、页表</span>
+</div>
+<div class="exam-stem"><p>下列措施中，能加快虚实地址转换的是（ ）。</p>
+<p>I. 增大快表 (TLB) 容量</p>
+<p>II. 让页表常驻内存</p>
+<p>III. 增大交换区 (swap)</p>
+<p>A. 仅 I</p>
+<p>B. 仅 II</p>
+<p>C. 仅 I、II</p>
+<p>D. 仅 II、IIII</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>虚实地址转换 是指逻辑地址和物理地址的转换。增大快表容量能把更多的表项装入快表中，会加快虚实地址转换的平均速率；让页表常驻内存可以省去一 些不在内存中的页表从磁盘上调入的过程，也能加快虚实地址转换；增大交换区对虚实地址转换速度无影响，因此 I、II 正确，选 C。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2014 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：外存空间管理、位图法</span>
+</div>
+<div class="exam-stem"><p>现有一个容量为 10GB 的磁盘分区，磁盘空间以簇 (Cluster) 为单位进行分配，簇的大小为 4KB，若采用位图法管理该分区的空闲空间，即用一位 (bit) 标识一个簇是否被分配，则存放该位图所需簇的个数为（ ）。</p>
+<p>A. 80</p>
+<p>B. 320</p>
+<p>C. 80K</p>
+<p>D. 320K</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>A</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>簇 的总数为 10GB/4KB = 2.5M, 用一位标识一簇是否被分配，则整个磁盘共需要 2.5M 位，即需要 2.5M/8 =320KB, 因此共需要 320KB/4KB = 80 个簇，选 A。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2013 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：页表、虚拟页式管理</span>
+</div>
+<div class="exam-stem"><p>某计算机主存按字节编址，逻辑地址和物理地址都是 32 位，页表项大小为 4 字节。请回答下列问题。</p>
+<p>(1) 若使用一级页表的分页存储管理方式，逻辑地址结构为：</p>
+<p>[图表] 页号（20 位） 页内偏移量（12 位）</p>
+<p>则页的大小是多少字节？页表最大占用多少字节？</p>
+<p>(2) 若使用二级页表的分页存储管理方式，逻辑地址结构为：</p>
+<p>[图表] 页目录号（10 位） 页表索引（10 位） 页内偏移量（12 位）</p>
+<p>设逻辑地址为 LA，请分别给出其对应的页目录号和页表索引的表达式。</p>
+<p>(3) 采用 (1) 中的分页存储管理方式，一个代码段起始逻辑地址为 0000 8000H，其长度为 8KB，被装载到从物理地址 0090 0000H 开始的连续主存空间中。页表从主存 0020 0000H 开始的物理地址处连续存放，如下图所示（地址大小自下向上递增）。请计算出该代码段对应的两个页表项的物理地址、这两个页表项中的页框号以及代码页面 2 的起始物理地址。</p>
+<p>[图表] 页框号 2 物理地址 2 页框号 1 物理地址 1 0020 0000H 页表 代码页面 1 代码页面 2 物理地址 3 0090 0000H</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>原页面未单独给出（参考答案见解析原文）</p></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>1）因为主存按字节编址，页内偏移量是 12 位，所以页大小为 212 B= 4 KB。（1 分）</p>
+<p>页表项数为 220 ，故该一级页表最大为 220×4 B = 4 MB。（2 分）</p>
+<p>2）页目录号可表示为：(((unsigned int)(LA)) &gt;&gt; 22) &amp; 0x3FF。（1 分）</p>
+<p>页表索引可表示为：(((unsigned int)(LA)) &gt;&gt; 12) &amp; 0x3FF。（1 分）</p>
+<p>【评分说明】</p>
+<p>①页目录号也可以写成 (unsigned int)(LA) &gt; 22；如果两个表达式没有对 LA 进行类型转换，同样给分。</p>
+<p>②如果用除法和其他开销很大的运算方法，但对基本原理是理解的，同样给分。</p>
+<p>③参考答案给出的是 C 语言的描述，用其他语言（包括自然语言）正确地表述了，同样给分。</p>
+<p>3）代码页面 1 的逻辑地址为 00008000H，表明其位于第 8 个页的位置，对应页表中的第 8 个页表项，所以第 8 个页表项的物理地址 = 页表起始地址 + 8×页表项的字节数 = 00200000H + 8×4 = 00200020H。由此可得如下图所示的答案。（3 分）</p>
+<p>[图表] 00901H 00900H 0020 0024H 0020 0020H 代码页面2 代码页面1 0090 1000H 0090 0000H 页表</p>
+<p>【评分说明】共 5 个答数。物理地址 1 和物理地址 2 共 1 分；页框号 1 和页框号 2 共 1 分；物理地址 3 给 1 分。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 30 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：内存管理-地址变换、链接阶段</span>
+</div>
+<div class="exam-stem"><p>在虚拟内存管理中，地址变换机构将逻辑地址变换为物理地址，形成该逻辑地址的阶段是（）。</p>
+<p>A. 编辑</p>
+<p>B. 编译</p>
+<p>C. 链接</p>
+<p>D. 装载</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>编译后的模块需要经过链接才能装载，而链接后形成的地址才是整个程序的完整逻辑地址空间。以 C 语言为例：C 语言经过预处理 (cpp)→编译 (ccl)→汇编 (as)→链接 (ld) 产生可执行文件。其中链接的前一步，产生了可重定位的二进制的目标文件。C 语言采用源文件独立编译的方法，如程序 main.c，file1.c, file2.c, file1.h, file2.h，在链接的前一步生成了 main.o, file1.o, file2.o，这些目标模块采用的逻辑地址都从 0 开始，但只是相对于该模块的逻辑地址。链接器将这三个文件，libc 和其他的库文件链接成一个可执行文件。链接阶段主要完成了重定位，形成整个程序的完整逻辑地址空间。</p>
+<p>例如，file1.o 的逻辑地址为 01023，main.o 的逻辑地址为 01023，假设链接时将 file1.o 链接在 main.o 之后，则重定位之后 file1.o 对应的逻辑地址就应为 1024~2047。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2011 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：内存管理-缺页处理</span>
+</div>
+<div class="exam-stem"><p>在缺页处理过程中，操作系统执行的操作可能是（）。</p>
+<p>I、修改页表</p>
+<p>II、磁盘 I/O</p>
+<p>III、分配页框</p>
+<p>A. 仅 I、II</p>
+<p>B. 仅 II</p>
+<p>C. 仅 III</p>
+<p>D. I、II 和 III</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>D</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>缺页中断产生后，需要在内存中找到空闲页框并分配给需要访问的页（可能涉及页面置换），之后缺页中断处理程序调用设备驱动程序做磁盘 I/O，将位于外存上的页面调入内存，调入后需要修改页表，将页表中代表该页是否在内存的标志位（或有效位）置为 1，并将物理页框号填入相应位置，若必要还需修改其他相关表项等。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：页面置换-FIFO、CLOCK、地址翻译</span>
+</div>
+<div class="exam-stem"><p>设某计算机的逻辑地址空间和物理地址空间均为 64KB，按字节编址。若某进程最多需要 6 页（Page）数据存储空间，页的大小为 1KB，操作系统采用固定分配局部置换策略为此进程分配 4 个页框（Page Frame）。在时刻 260 前该进程访问情况见下表（访问位即使用位）（表格补全）：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>页号</th><th>页框号</th><th>装入时刻</th><th>访问位</th>
+</tr></thead><tbody>
+<tr><td>0</td><td>7</td><td>130</td><td>1</td></tr>
+<tr><td>1</td><td>4</td><td>230</td><td>1</td></tr>
+<tr><td>2</td><td>2</td><td>200</td><td>1</td></tr>
+<tr><td>3</td><td>9</td><td>160</td><td>1</td></tr>
+</tbody></table></div>
+<p>当该进程执行到时刻 260 时，要访问逻辑地址为 17CAH 的数据。请回答下列问题：</p>
+<p>(1) 该逻辑地址对应的页号是多少？</p>
+<p>(2) 若采用先进先出 (FIFO) 置换算法，该逻辑地址对应的物理地址？要求给出计算过程。</p>
+<p>(3) 采用时钟 (CLOCK) 置换算法，该逻辑地址对应的物理地址是多少？要求给出计算过程（设搜索下一页的指针按顺时针方向移动，且指向当前 2 号页框，示意图如下：CLOCK 指针环绕 4 个页框，顺时针顺序为 2→4→7→9→2，初始指向 2 号页框）。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 17CAH = (0001 0111 1100 1010)₂。页面大小为 1KB = 2^10 B，页内偏移占 10 位，故高 6 位为页号，页号 = 5。</p>
+<p>(2) FIFO：装入时刻最早的页是 0 号页（时刻 130），淘汰 0 号页，将 5 号页装入页框 7。物理地址 = (0001 1111 1100 1010)₂ = 1FCAH。</p>
+<p>(3) CLOCK：初始指针指向 2 号页框，4 个页框的访问位均为 1。查找顺序为 2→4→7→9，各页框访问位依次清零；第 5 次查找指针回到 2 号页框，其访问位已为 0，故淘汰 2 号页，将 5 号页装入页框 2。物理地址 = (0000 1011 1100 1010)₂ = 0BCAH。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 29 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：内存管理-二级页表与页目录表</span>
+</div>
+<div class="exam-stem"><p>某计算机采用二级页表的分页存储管理方式，按字节编址，页大小为 2^10 B（补全），页表项大小为 2B，逻辑地址结构为 <code>| 页目录号 | 页号 | 页内偏移量 |</code>。逻辑地址空间大小为 2^16 页（补全），则表示整个逻辑地址空间的页目录表中包含表项的个数至少是（）。</p>
+<p>A. 64</p>
+<p>B. 128</p>
+<p>C. 256</p>
+<p>D. 512</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>页大小为 2^10 B，页表项大小为 2B，故一页可以存放 2^9 个页表项；逻辑地址空间大小为 2^16 页，即共需 2^16 个页表项，则需要 2^7 个页面保存页表项，即页目录表中包含表项的个数至少是 128（补全）。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2010 统考 · 第 28 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：内存管理-动态分区最佳适配</span>
+</div>
+<div class="exam-stem"><p>某基于动态分区存储管理的计算机，其主存容量为 55MB（初始为空闲），采用最佳适配 (Best Fit) 算法，分配和释放的顺序为：分配 15MB、分配 30MB、释放 15MB、分配 8MB、分配 6MB（补全），此时主存中最大空闲分区的大小是（）。</p>
+<p>A. 7MB</p>
+<p>B. 9MB</p>
+<p>C. 10MB</p>
+<p>D. 15MB</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>B</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>最佳适应算法是指每次为作业分配内存空间时，总是找到能满足空间大小需要的最小的空闲分区给作业，可以产生最小的内存空闲分区，如下图所示。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 46 题</span>
+<span class="chip">综合应用题</span>
+<span class="chip pt">考查点：请求分页-TLB、缺页中断、LRU 置换、地址转换</span>
+</div>
+<div class="exam-stem"><p>请求分页管理系统中，假设某进程的页表内容如下表所示（补全）：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>页号</th><th>页框（Page Frame）号</th><th>有效位（存在位）</th>
+</tr></thead><tbody>
+<tr><td>0</td><td>101H</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>2</td><td>254H</td><td>1</td></tr>
+</tbody></table></div>
+<p>页面大小为 4KB，一次内存的访问时间是 100ns，一次快表（TLB）的访问时间是 10ns，处理一次缺页的平均时间 10^8 ns（已含更新 TLB 和页表的时间），进程的驻留集大小固定为 2，采用最近最少使用置换算法 (LRU) 和局部淘汰策略。假设</p>
+<p>① TLB 初始为空；</p>
+<p>② 地址转换时先访问 TLB，若 TLB 未命中，再访问页表（忽略访问页表之后的 TLB 更新时间）；</p>
+<p>③ 有效位为 0 表示页面不在内存，产生缺页中断，缺页中断处理后，返回到产生缺页中断的指令处重新执行。</p>
+<p>设有虚地址访问序列 2362H、1565H、25A5H，请问：</p>
+<p>(1) 依次访问上述三个虚地址，各需多少时间？给出计算过程。</p>
+<p>(2) 基于上述访问序列，虚地址 1565H 的物理地址是多少？请说明理由。</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>参考答案</b><br><p>标准答案（原页面未提供，取自公开真题答案）：</p>
+<p>(1) 页面大小为 4KB，即 2^12，页内地址占虚地址低 12 位，页号占高 4 位。</p>
+<p>- 2362H：页号 P=2。访问快表 10ns（初始为空，未命中）→ 访问页表 100ns 得到页框号 254H → 合成物理地址 254362H 后访问主存 100ns，共 10ns+100ns+100ns = 210ns。</p>
+<p>- 1565H：页号 P=1。访问快表 10ns 未命中 → 访问页表 100ns，有效位为 0，页面不在内存 → 缺页中断处理 10^8 ns → 重新访问快表 10ns 命中 → 合成物理地址后访问主存 100ns，共 10ns+100ns+10^8ns+10ns+100ns = 100 000 220ns。</p>
+<p>- 25A5H：页号 P=2。访问快表 10ns，因之前访问过 2362H，快表中已有 2 号页表项，命中 → 合成物理地址 2545A5H → 访问主存 100ns，共 10ns+100ns = 110ns。</p>
+<p>(2) 该进程驻留集大小为 2，访问 2362H 后驻留集中已有 0 号页与 2 号页。访问 1565H 需调入 1 号页，采用 LRU 算法且最近访问的是 2 号页，故淘汰 0 号页，将 1 号页装入页框 101H。合成的物理地址为 101565H。</p></div></div></details>
+</div>
+<div class="exam">
+<div class="exam-head">
+<span class="exam-year">2009 统考 · 第 27 题</span>
+<span class="chip sc">2 分</span>
+<span class="chip">单项选择题</span>
+<span class="chip pt">考查点：内存管理-分段存储（最大段长）</span>
+</div>
+<div class="exam-stem"><p>一个分段存储管理系统中，地址长度为 32 位，其中段号占 8 位，则最大段长是（）。</p>
+<p>A. 2^8 字节（补全）</p>
+<p>B. 2^16 字节（补全）</p>
+<p>C. 2^24 字节（补全）</p>
+<p>D. 2^32 字节（补全）</p></div>
+<details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans"><b>正确答案</b>　<span style='font-size:17px;color:#2E6E43;font-weight:800'>C</span></div></div></details>
+<details class="fold"><summary>试题解析</summary><div class="fold-body"><div class="explain"><p>段式管理的逻辑地址分为段号和位移量两部分，段内位移的最大值就是最大段长。地址长度为 32 位，段号占 8 位，则位移量占 32-8=24 位，故最大段长为 2^24 B（补全）。</p></div></div></details>
+</div>
+</div></div>
+<div class="tabpane" data-pane="extend"><h2 class="sec">知识点扩展</h2>
+<div class="panel ext-panel">
+<h4 class="sub-title">内存分段</h4>
+<p>程序是由若干个逻辑分段组成的，如可由代码分段、数据分段、栈段、堆段组成。<strong>不同的段是有不同的属性的，所以就用分段（<em>Segmentation</em>）的形式把这些段分离出来。</strong></p>
+<blockquote>
+<p>分段机制下，虚拟地址和物理地址是如何映射的？</p>
+</blockquote>
+<p>分段机制下的虚拟地址由两部分组成，<strong>段选择子</strong>和<strong>段内偏移量</strong>。</p>
+<figure>
+<img src="../../media/book/file109.jpg" alt="示意图" loading="lazy">
+</figure>
+<ul>
+<li><p><strong>段选择子</strong>就保存在段寄存器里面。段选择子里面最重要的是<strong>段号</strong>，用作段表的索引。<strong>段表</strong>里面保存的是这个<strong>段的基地址、段的界限和特权等级</strong>等。</p></li>
+<li><p>虚拟地址中的<strong>段内偏移量</strong>应该位于 0 和段界限之间，如果段内偏移量是合法的，就将段基地址加上段内偏移量得到物理内存地址。</p></li>
+</ul>
+<p>在上面，知道了虚拟地址是通过<strong>段表</strong>与物理地址进行映射的，分段机制会把程序的虚拟地址分成 4 个段，每个段在段表中有一个项，在这一项找到段的基地址，再加上偏移量，于是就能找到物理内存中的地址，如下图：</p>
+<figure>
+<img src="../../media/book/file110.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>如果要访问段 3 中偏移量 500 的虚拟地址，我们可以计算出物理地址为，段 3 基地址 7000 + 偏移量 500 = 7500。</p>
+<p>分段的办法很好，解决了程序本身不需要关心具体的物理内存地址的问题，但它也有一些不足之处：</p>
+<ul>
+<li><p>第一个就是<strong>内存碎片</strong>的问题。</p></li>
+<li><p>第二个就是<strong>内存交换的效率低</strong>的问题。</p></li>
+</ul>
+<p>接下来，说说为什么会有这两个问题。</p>
+<blockquote>
+<p>我们先来看看，分段为什么会产生内存碎片的问题？</p>
+</blockquote>
+<p>我们来看看这样一个例子。假设有 1G 的物理内存，用户执行了多个程序，其中：</p>
+<ul>
+<li><p>游戏占用了 512MB 内存</p></li>
+<li><p>浏览器占用了 128MB 内存</p></li>
+<li><p>音乐占用了 256 MB 内存。</p></li>
+</ul>
+<p>这个时候，如果我们关闭了浏览器，则空闲内存还有 1024 - 512 - 256 = 256MB。</p>
+<p>如果这个 256MB 不是连续的，被分成了两段 128 MB 内存，这就会导致没有空间再打开一个 200MB 的程序。</p>
+<figure>
+<img src="../../media/book/file111.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>这里的内存碎片的问题共有两处地方：</p>
+<ul>
+<li><p>外部内存碎片，也就是产生了多个不连续的小物理内存，导致新的程序无法被装载；</p></li>
+<li><p>内部内存碎片，程序所有的内存都被装载到了物理内存，但是这个程序有部分的内存可能并不是很常使用，这也会导致内存的浪费；</p></li>
+</ul>
+<p>针对上面两种内存碎片的问题，解决的方式会有所不同。</p>
+<p>解决外部内存碎片的问题就是<strong>内存交换</strong>。</p>
+<p>可以把音乐程序占用的那 256MB 内存写到硬盘上，然后再从硬盘上读回来到内存里。不过再读回的时候，我们不能装载回原来的位置，而是紧紧跟着那已经被占用了的 512MB 内存后面。这样就能空缺出连续的 256MB 空间，于是新的 200MB 程序就可以装载进来。</p>
+<p>这个内存交换空间，在 Linux 系统里，也就是我们常看到的 Swap 空间，这块空间是从硬盘划分出来的，用于内存与硬盘的空间交换。</p>
+<blockquote>
+<p>再来看看，分段为什么会导致内存交换效率低的问题？</p>
+</blockquote>
+<p>对于多进程的系统来说，用分段的方式，内存碎片是很容易产生的，产生了内存碎片，那不得不重新 <code>Swap</code> 内存区域，这个过程会产生性能瓶颈。</p>
+<p>因为硬盘的访问速度要比内存慢太多了，每一次内存交换，我们都需要把一大段连续的内存数据写到硬盘上。</p>
+<p>所以，<strong>如果内存交换的时候，交换的是一个占内存空间很大的程序，这样整个机器都会显得卡顿。</strong></p>
+<p>为了解决内存分段的内存碎片和内存交换效率低的问题，就出现了内存分页。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">内存分页</h4>
+<p>分段的好处就是能产生连续的内存空间，但是会出现内存碎片和内存交换的空间太大的问题。</p>
+<p>要解决这些问题，那么就要想出能少出现一些内存碎片的办法。另外，当需要进行内存交换的时候，让需要交换写入或者从磁盘装载的数据更少一点，这样就可以解决问题了。这个办法，也就是<strong>内存分页</strong>（<em>Paging</em>）。</p>
+<p><strong>分页是把整个虚拟和物理内存空间切成一段段固定尺寸的大小</strong>。这样一个连续并且尺寸固定的内存空间，我们叫<strong>页</strong>（<em>Page</em>）。在 Linux 下，每一页的大小为 <code>4KB</code>。</p>
+<p>虚拟地址与物理地址之间通过<strong>页表</strong>来映射，如下图：</p>
+<figure>
+<img src="../../media/book/file112.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>页表是存储在内存里的，<strong>内存管理单元</strong> （<em>MMU</em>）就做将虚拟内存地址转换成物理地址的工作。</p>
+<p>而当进程访问的虚拟地址在页表中查不到时，系统会产生一个<strong>缺页异常</strong>，进入系统内核空间分配物理内存、更新进程页表，最后再返回用户空间，恢复进程的运行。</p>
+<blockquote>
+<p>分页是怎么解决分段的内存碎片、内存交换效率低的问题？</p>
+</blockquote>
+<p>由于内存空间都是预先划分好的，也就不会像分段会产生间隙非常小的内存，这正是分段会产生内存碎片的原因。而<strong>采用了分页，那么释放的内存都是以页为单位释放的，也就不会产生无法给进程使用的小内存。</strong></p>
+<p>如果内存空间不够，操作系统会把其他正在运行的进程中的「最近没被使用」的内存页面给释放掉，也就是暂时写在硬盘上，称为<strong>换出</strong>（<em>Swap Out</em>）。一旦需要的时候，再加载进来，称为<strong>换入</strong>（<em>Swap In</em>）。所以，一次性写入磁盘的也只有少数的一个页或者几个页，不会花太多时间，<strong>内存交换的效率就相对比较高。</strong></p>
+<figure>
+<img src="../../media/book/file113.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>更进一步地，分页的方式使得我们在加载程序的时候，不再需要一次性都把程序加载到物理内存中。我们完全可以在进行虚拟内存和物理内存的页之间的映射之后，并不真的把页加载到物理内存里，而是<strong>只有在程序运行中，需要用到对应虚拟内存页里面的指令和数据时，再加载到物理内存里面去。</strong></p>
+<blockquote>
+<p>分页机制下，虚拟地址和物理地址是如何映射的？</p>
+</blockquote>
+<p>在分页机制下，虚拟地址分为两部分，<strong>页号</strong>和<strong>页内偏移</strong>。页号作为页表的索引，<strong>页表</strong>包含物理页每页所在<strong>物理内存的基地址</strong>，这个基地址与页内偏移的组合就形成了物理内存地址，见下图。</p>
+<figure>
+<img src="../../media/book/file114.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>总结一下，对于一个内存地址转换，其实就是这样三个步骤：</p>
+<ul>
+<li><p>把虚拟内存地址，切分成页号和偏移量；</p></li>
+<li><p>根据页号，从页表里面，查询对应的物理页号；</p></li>
+<li><p>直接拿物理页号，加上前面的偏移量，就得到了物理内存地址。</p></li>
+</ul>
+<p>下面举个例子，虚拟内存中的页通过页表映射为了物理内存中的页，如下图：</p>
+<figure>
+<img src="../../media/book/file115.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>这看起来似乎没什么毛病，但是放到实际中操作系统，这种简单的分页是肯定是会有问题的。</p>
+<blockquote>
+<p>简单的分页有什么缺陷吗？</p>
+</blockquote>
+<p>有空间上的缺陷。</p>
+<p>因为操作系统是可以同时运行非常多的进程的，那这不就意味着页表会非常的庞大。</p>
+<p>在 32 位的环境下，虚拟地址空间共有 4GB，假设一个页的大小是 4KB（2^12），那么就需要大约 100 万 （2^20） 个页，每个「页表项」需要 4 个字节大小来存储，那么整个 4GB 空间的映射就需要有 <code>4MB</code> 的内存来存储页表。</p>
+<p>这 4MB 大小的页表，看起来也不是很大。但是要知道每个进程都是有自己的虚拟地址空间的，也就说都有自己的页表。</p>
+<p>那么，<code>100</code> 个进程的话，就需要 <code>400MB</code> 的内存来存储页表，这是非常大的内存了，更别说 64 位的环境了。</p>
+
+<h4 data-number="4.1.3.1">多级页表</h4>
+<p>要解决上面的问题，就需要采用一种叫作<strong>多级页表</strong>（<em>Multi-Level Page Table</em>）的解决方案。</p>
+<p>在前面我们知道了，对于单页表的实现方式，在 32 位和页大小 <code>4KB</code> 的环境下，一个进程的页表需要装下 100 多万个「页表项」，并且每个页表项是占用 4 字节大小的，于是相当于每个页表需占用 4MB 大小的空间。</p>
+<p>我们把这个 100 多万个「页表项」的单级页表再分页，将页表（一级页表）分为 <code>1024</code> 个页表（二级页表），每个表（二级页表）中包含 <code>1024</code> 个「页表项」，形成<strong>二级分页</strong>。如下图所示：</p>
+<figure>
+<img src="../../media/book/file116.jpg" alt="示意图" loading="lazy">
+</figure>
+<blockquote>
+<p>你可能会问，分了二级表，映射 4GB 地址空间就需要 4KB（一级页表）+ 4MB（二级页表）的内存，这样占用空间不是更大了吗？</p>
+</blockquote>
+<p>当然如果 4GB 的虚拟地址全部都映射到了物理内存上的话，二级分页占用空间确实是更大了，但是，我们往往不会为一个进程分配那么多内存。</p>
+<p>其实我们应该换个角度来看问题，还记得计算机组成原理里面无处不在的<strong>局部性原理</strong>么？</p>
+<p>每个进程都有 4GB 的虚拟地址空间，而显然对于大多数程序来说，其使用到的空间远未达到 4GB，因为会存在部分对应的页表项都是空的，根本没有分配，对于已分配的页表项，如果存在最近一定时间未访问的页表，在物理内存紧张的情况下，操作系统会将页面换出到硬盘，也就是说不会占用物理内存。</p>
+<p>如果使用了二级分页，一级页表就可以覆盖整个 4GB 虚拟地址空间，但<strong>如果某个一级页表的页表项没有被用到，也就不需要创建这个页表项对应的二级页表了，即可以在需要时才创建二级页表</strong>。做个简单的计算，假设只有 20% 的一级页表项被用到了，那么页表占用的内存空间就只有 4KB（一级页表） + 20% * 4MB（二级页表）= <code>0.804MB</code>，这对比单级页表的 <code>4MB</code> 是不是一个巨大的节约？</p>
+<p>那么为什么不分级的页表就做不到这样节约内存呢？我们从页表的性质来看，保存在内存中的页表承担的职责是将虚拟地址翻译成物理地址。假如虚拟地址在页表中找不到对应的页表项，计算机系统就不能工作了。所以<strong>页表一定要覆盖全部虚拟地址空间，不分级的页表就需要有 100 多万个页表项来映射，而二级分页则只需要 1024 个页表项</strong>（此时一级页表覆盖到了全部虚拟地址空间，二级页表在需要时创建）。</p>
+<p>我们把二级分页再推广到多级页表，就会发现页表占用的内存空间更少了，这一切都要归功于对局部性原理的充分应用。</p>
+<p>对于 64 位的系统，两级分页肯定不够了，就变成了四级目录，分别是：</p>
+<ul>
+<li><p>全局页目录项 PGD（<em>Page Global Directory</em>）；</p></li>
+<li><p>上层页目录项 PUD（<em>Page Upper Directory</em>）；</p></li>
+<li><p>中间页目录项 PMD（<em>Page Middle Directory</em>）；</p></li>
+<li><p>页表项 PTE（<em>Page Table Entry</em>）；</p></li>
+</ul>
+<figure>
+<img src="../../media/book/file117.jpg" alt="示意图" loading="lazy">
+</figure>
+
+
+<h4 data-number="4.1.3.2">TLB</h4>
+<p>多级页表虽然解决了空间上的问题，但是虚拟地址到物理地址的转换就多了几道转换的工序，这显然就降低了这俩地址转换的速度，也就是带来了时间上的开销。</p>
+<p>程序是有局部性的，即在一段时间内，整个程序的执行仅限于程序中的某一部分。相应地，执行所访问的存储空间也局限于某个内存区域。</p>
+<figure>
+<img src="../../media/book/file118.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>我们就可以利用这一特性，把最常访问的几个页表项存储到访问速度更快的硬件，于是计算机科学家们，就在 CPU 芯片中，加入了一个专门存放程序最常访问的页表项的 Cache，这个 Cache 就是 TLB（<em>Translation Lookaside Buffer</em>） ，通常称为页表缓存、转址旁路缓存、快表等。</p>
+<figure>
+<img src="../../media/book/file119.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>在 CPU 芯片里面，封装了内存管理单元（<em>Memory Management Unit</em>）芯片，它用来完成地址转换和 TLB 的访问与交互。</p>
+<p>有了 TLB 后，那么 CPU 在寻址时，会先查 TLB，如果没找到，才会继续查常规的页表。</p>
+<p>TLB 的命中率其实是很高的，因为程序最常访问的页就那么几个。</p>
+</div>
+<div class="panel ext-panel">
+<h4 class="sub-title">段页式内存管理</h4>
+<p>内存分段和内存分页并不是对立的，它们是可以组合起来在同一个系统中使用的，那么组合起来后，通常称为<strong>段页式内存管理</strong>。</p>
+<figure>
+<img src="../../media/book/file120.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>段页式内存管理实现的方式：</p>
+<ul>
+<li><p>先将程序划分为多个有逻辑意义的段，也就是前面提到的分段机制；</p></li>
+<li><p>接着再把每个段划分为多个页，也就是对分段划分出来的连续空间，再划分固定大小的页；</p></li>
+</ul>
+<p>这样，地址结构就由<strong>段号、段内页号和页内位移</strong>三部分组成。</p>
+<p>用于段页式地址变换的数据结构是每一个程序一张段表，每个段又建立一张页表，段表中的地址是页表的起始地址，而页表中的地址则为某页的物理页号，如图所示：</p>
+<figure>
+<img src="../../media/book/file121.jpg" alt="示意图" loading="lazy">
+</figure>
+<p>段页式地址变换中要得到物理地址须经过三次内存访问：</p>
+<ul>
+<li><p>第一次访问段表，得到页表起始地址；</p></li>
+<li><p>第二次访问页表，得到物理页号；</p></li>
+<li><p>第三次将物理页号与页内位移组合，得到物理地址。</p></li>
+</ul>
+<p>可用软、硬件相结合的方法实现段页式地址变换，这样虽然增加了硬件成本和系统开销，但提高了内存的利用率。</p>
+</div>
+<div class="ext-source">图文内容来自小林coding《图解系统》</div></div>
+<div class="tabpane" data-pane="shixian">
+<div class="panel">
+<h2 class="sec">内存管理基础 · 真实系统实现</h2>
+<nav class="tabbar tabbar-os" role="tablist">
+<button type="button" class="tab on" data-os="linux" role="tab" aria-selected="true">Linux</button>
+<button type="button" class="tab" data-os="windows" role="tab" aria-selected="false">Windows</button>
+<button type="button" class="tab" data-os="harmony" role="tab" aria-selected="false">HarmonyOS</button>
+<button type="button" class="tab" data-os="android" role="tab" aria-selected="false">Android</button>
+<button type="button" class="tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
+</nav>
+<div class="os-board">
+
+
+<div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · 伙伴系统与 slab 分配器</h3>
+<p>Linux 的物理内存分配以<strong>伙伴系统</strong>（buddy allocator）为核心：把空闲页框按 2 的幂（order = 0…10，每块含 1、2、4…1024 页）链入 <code>free_area</code> 数组；分配时从合适链表取块，不足则把大块对半拆分，释放时与"伙伴"合并，从而减少外部碎片。上层再叠加 <strong>slab 分配器</strong>，把整页切成同尺寸小对象缓存，服务 <code>kmalloc</code> 这类小块频繁申请，减少内部碎片与初始化开销。</p>
+<pre><code><span class="cm"># 查看伙伴系统各 order 的空闲块数</span>
+cat /proc/buddyinfo
+
+<span class="cm"># 查看 slab 缓存（slabtop 为交互式实时视图）</span>
+cat /proc/slabinfo
+slabtop -o
+
+<span class="cm"># 页大小与按页统计的内存信息</span>
+getconf PAGESIZE
+cat /proc/self/statm</code></pre>
+
+</div><div class="os-pane on" data-os="linux" role="tabpanel"><h3 class="sub">Linux · fork 写时复制与多级页表</h3>
+<p><code>fork()</code> 经 <code>copy_process()</code> 创建子进程，<code>dup_mmap()</code> 复制父进程的页表项，但把父子页表项都标记为<strong>只读</strong>，并让它们指向同一批物理页——这就是<strong>写时复制</strong>（COW）。任一方真正写入时触发写保护缺页异常，由 <code>handle_mm_fault()</code> → <code>wp_page_copy()</code> 为写入方复制出独立页框，避免 fork 时的大规模数据拷贝。</p>
+<p>地址转换采用多级页表：x86-64 常见四级 <code>PGD → PUD → PMD → PTE</code>（五级增加 <code>P4D</code>），<code>CR3</code> 寄存器指向顶级页表基址。多级结构只为实际使用的虚拟区间建立下级页表，节省内存；<strong>TLB</strong> 缓存近期页表项，并用 PCID/ASID 标记地址空间，减少进程切换时的 TLB 冲刷。</p>
+<pre><code><span class="cm"># 查看进程的虚拟/常驻内存与页错误统计</span>
+cat /proc/self/status
+cat /proc/self/statm
+ps -o pid,minflt,majflt,rss,comm -p $$
+
+<span class="cm"># 查看进程映射及每段的常驻页（pmap 来自 procps）</span>
+pmap -x $$</code></pre>
+<div class="note"><span class="label">分段在哪里</span><br>x86-64 弱化了分段，把段基址大多置 0，实际靠分页做地址转换；但保留 <code>fs</code>/<code>gs</code> 段用于线程本地存储（TLS），这体现了分段"便于按逻辑用途组织地址空间"的思想。</div>
+
+</div><div class="os-pane" data-os="windows" role="tabpanel"><h3 class="sub">Windows · 工作集与按需提交</h3>
+<p>Windows 的<strong>工作集</strong>（Working Set）是进程当前驻留物理内存的页面集合。工作集管理器在内存紧张时修剪工作集，把页面移到备用/修改链表。应用可通过 <code>GetProcessWorkingSetSizeEx</code>、<code>SetProcessWorkingSetSizeEx</code> 查询或设定工作集上下限，<code>EmptyWorkingSet</code> 主动清空工作集。虚拟地址则通过 <code>VirtualAlloc</code>（保留 <code>MEM_RESERVE</code> / 提交 <code>MEM_COMMIT</code>）与 <code>VirtualFree</code> 管理，体现"先保留地址、用到时才分配物理页"。</p>
+<pre><code><span class="cm">:: 查看系统内存概况（含页面文件信息）</span>
+systeminfo
+
+<span class="cm">:: 查看进程列表及其内存占用</span>
+tasklist
+
+<span class="cm">:: PowerShell：按工作集和提交内存排序</span>
+Get-Process | Sort-Object WS -Descending | Select-Object -First 10 Id, ProcessName, WS, PM, VM
+
+<span class="cm">:: 关注提交字节与可用内存计数器</span>
+Get-Counter '\Memory\Committed Bytes','\Memory\Available MBytes'</code></pre>
+
+</div><div class="os-pane" data-os="harmony" role="tabpanel"><h3 class="sub">HarmonyOS · LiteOS 动态内存管理</h3>
+<p>面向无 MMU 的单片机场景，<strong>LiteOS-M</strong> 用 <code>LOS_MemInit</code> 在一段内存上初始化动态内存池，再由 <code>LOS_MemAlloc</code> / <code>LOS_MemFree</code> / <code>LOS_MemRealloc</code> 按首次适应等策略从空闲链表切分与回收；固定小块可用 <code>LOS_MemboxAlloc</code> 避免碎片。带 MMU 的 <strong>LiteOS-A</strong> 则引入虚拟内存，物理页框采用伙伴算法按 2 的幂管理，支撑更完整的进程隔离。</p>
+
+</div><div class="os-pane" data-os="android" role="tabpanel"><h3 class="sub">Android · ashmem、ART 分配器与低内存回收</h3>
+<p>Android 的 Native 层沿用 Linux 伙伴系统与 slab；进程间共享大块内存（如图形缓冲）使用 <strong>ashmem</strong>（匿名共享内存，设备节点 <code>/dev/ashmem</code>），它支持 pin/unpin 语义，未 pin 的页在内存紧张时可由内核直接回收，配合 Binder 传递文件描述符实现零拷贝共享。</p>
+<p>ART 虚拟机管理 Java 堆对象，小对象按 size class 由 <strong>rosalloc</strong>（runs-of-slots 分配器）分槽分配，减少碎片并支持并发回收。内存不足时由 <strong>lmkd</strong> 守护进程依据进程优先级（<code>oom_score_adj</code>）与内存压力杀掉低优先级进程，这是 Linux OOM killer 的 Android 化增强。</p>
+
+</div><div class="os-pane" data-os="macos" role="tabpanel"><h3 class="sub">macOS · XNU 的 zone 分配与压缩内存</h3>
+<p>XNU 内核用 <strong>zone</strong> 机制按对象类型缓存固定大小的内核对象，作用类似 slab；物理页由 <code>vm_page</code> 结构描述，空闲页按链表维护。Apple Silicon 的统一内存架构让 CPU 与 GPU 共享同一物理内存，减少了拷贝。</p>
+<p>自 OS X Mavericks 起引入的 <strong>VM 压缩</strong>（Compressor）在换出到磁盘之前，先把不活跃页压缩后留在内存的压缩存储区，避免抖动式磁盘 I/O；Activity Monitor 的 <strong>Memory Pressure</strong> 图反映系统内存压力，压力升高时系统会依次触发压缩、缓存回收与换出。</p>
+<div class="trap"><span class="label">易错点</span><br>伙伴系统主要减少<strong>外部碎片</strong>，内部碎片仍存在（分配 2 的幂可能大于实际需要）；slab/zone 针对小对象缓存减少内部碎片与构造开销。LiteOS-M 无 MMU，没有虚拟地址到物理地址的转换，这与 Linux/Windows 的分页机制有本质区别。</div>
+</div>
+</div>
+</div>
+</div>
+<div class="pager"><a href="../ch2-4/index.html"><span class="d">← 上一知识点</span><span class="t">死锁</span></a><a class="nx" href="../ch3-2/index.html"><span class="d">下一知识点 →</span><span class="t">虚拟内存管理</span></a></div>
+</div>
+<footer>408 统考 · 操作系统 · 内存管理基础</footer>
+</div>
+</div>
+<div class="side-mask" id="sideMask"></div>
+<button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
+<script src="../../assets/sidebar.js" defer></script>
+<script src="../../assets/tabs.js" defer></script>
+<div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
+  <div class="vid-modal-box">
+    <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
+    <video id="vidPlayer" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+<script>
+(function(){
+  var modal = document.getElementById('vidModal');
+  if (!modal) return;
+  var player = document.getElementById('vidPlayer');
+  function close(){
+    modal.hidden = true; player.pause();
+    player.removeAttribute('src'); player.load();
+  }
+  function open(src){
+    player.src = src; modal.hidden = false; player.play().catch(function(){});
+  }
+  document.querySelectorAll('.inline-vbtn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation(); open(btn.getAttribute('data-video'));
+    });
+  });
+  document.getElementById('vidClose').addEventListener('click', close);
+  modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) close();
+  });
+})();
+</script>
+<div class="img-peek" id="imgPeek" aria-hidden="true"><img alt=""></div>
+<script>
+(function(){
+  var peek = document.getElementById('imgPeek');
+  if (!peek) return;
+  var img = peek.querySelector('img');
+  var targets = document.querySelectorAll('.hover-img');
+  if (!targets.length) return;
+  var cur = null, lx = 0, ly = 0, raf = 0;
+
+  function place(x, y){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = peek.offsetWidth, h = peek.offsetHeight;
+    var pad = 12;
+    var left = x + 16;
+    if (left + w + pad > vw) left = x - w - 16;
+    if (left < pad) left = pad;
+    var top = y + 18;
+    if (top + h + pad > vh) top = y - h - 14;
+    // 上下都放不下时收进视口，保证整张图可见
+    if (top + h > vh - pad) top = Math.max(pad, vh - h - pad);
+    if (top < pad) top = pad;
+    peek.style.left = Math.round(left) + 'px';
+    peek.style.top = Math.round(top) + 'px';
+  }
+  function schedule(){ if (raf) return; raf = requestAnimationFrame(function(){ raf = 0; place(lx, ly); }); }
+  function show(el, x, y){
+    var src = el.getAttribute('data-img');
+    if (!src) return;
+    lx = x; ly = y;
+    if (cur !== el){
+      cur = el;
+      img.alt = el.getAttribute('data-img-alt') || el.textContent.trim();
+      img.src = src;
+    }
+    peek.classList.add('on');
+    place(x, y);
+    requestAnimationFrame(function(){ if (cur === el) place(lx, ly); });
+  }
+  function hide(){ peek.classList.remove('on'); }
+
+  targets.forEach(function(el){
+    el.addEventListener('mouseenter', function(e){ show(el, e.clientX, e.clientY); });
+    el.addEventListener('mousemove', function(e){
+      if (cur !== el) return;
+      lx = e.clientX; ly = e.clientY; schedule();
+    });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function(){
+      var r = el.getBoundingClientRect(); show(el, r.left, r.bottom);
+    });
+    el.addEventListener('blur', hide);
+  });
+  // 触摸设备没有 hover：点一下显示，再点收起
+  if (window.matchMedia && window.matchMedia('(hover: none)').matches){
+    targets.forEach(function(el){
+      el.addEventListener('click', function(){
+        if (cur === el && peek.classList.contains('on')) { hide(); return; }
+        var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.bottom);
+      });
+    });
+  }
+  // 图片解码完成前浮层高度未知，加载后按鼠标位置立即重算一次
+  img.addEventListener('load', function(){
+    if (!cur) return;
+    place(lx, ly);
+    requestAnimationFrame(function(){ if (cur) place(lx, ly); });
+  });
+  window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
+})();
+</script>
+</body>
+</html>
