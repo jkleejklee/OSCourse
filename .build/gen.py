@@ -262,6 +262,7 @@ def build_page(tid, chap_no, title, lead, bodies):
 <link rel="stylesheet" href="../../assets/common.css">
 <link rel="stylesheet" href="../../assets/sidebar.css">
 <link rel="stylesheet" href="../../assets/viz.css">
+<link rel="stylesheet" href="../../assets/annotate.css">
 %s
 </head>
 <body>
@@ -387,6 +388,7 @@ def build_page(tid, chap_no, title, lead, bodies):
   window.addEventListener('scroll', function(){ if (peek.classList.contains('on')) hide(); }, true);
 })();
 </script>
+<script src="../../assets/annotate.js"></script>
 </body>
 </html>
 """ % (title,
@@ -512,6 +514,7 @@ def history_html():
 <link rel="stylesheet" href="../../assets/common.css">
 <link rel="stylesheet" href="../../assets/sidebar.css">
 <link rel="stylesheet" href="../../assets/history.css">
+<link rel="stylesheet" href="../../assets/annotate.css">
 </head>
 <body>
 <div class="shell">
@@ -545,6 +548,7 @@ def history_html():
   </div>
 </div>
 %s
+<script src="../../assets/annotate.js"></script>
 </body>
 </html>
 """ % (side_html("ch1-2"), chips, "\n".join(sections), script)

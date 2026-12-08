@@ -1,0 +1,110 @@
+/* ============================================================
+   408 操作系统 · PowerPoint 放映风格批注工具（严格按参考图）
+   底部居中浅色工具条 + 向上弹出菜单 + 矩形放大镜
+   ============================================================ */
+
+/* 底部工具条：浅色半透明胶囊，居中 */
+.ann-bar{
+  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+  z-index:1800;display:flex;align-items:center;gap:3px;padding:5px 8px;
+  border:1px solid rgba(0,0,0,.10);border-radius:999px;
+  background:rgba(255,255,255,.88);box-shadow:0 6px 24px rgba(0,0,0,.18);
+  backdrop-filter:blur(10px);font-family:inherit;user-select:none;-webkit-user-select:none;
+}
+.ann-btn{
+  width:42px;height:42px;flex:none;padding:0;margin:0;
+  display:flex;align-items:center;justify-content:center;
+  border:0;border-radius:50%;background:transparent;color:#3b4654;cursor:pointer;
+  font-family:inherit;transition:background .14s,box-shadow .14s,color .14s;
+}
+.ann-btn svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ann-btn:hover{background:rgba(0,0,0,.06)}
+.ann-btn:focus-visible{outline:2px solid #79b8ff;outline-offset:1px}
+.ann-btn.on{
+  background:#fff;color:#1f2933;
+  box-shadow:0 2px 8px rgba(0,0,0,.18),inset 0 0 0 1px rgba(0,0,0,.06);
+}
+.ann-split{position:relative;display:flex;align-items:center}
+.ann-pen-ico{display:flex;width:22px;height:22px;align-items:center;justify-content:center}
+.ann-pen-ico svg{width:22px;height:22px}
+
+/* 笔菜单：浅灰面板，带指向笔按钮的小尖角 */
+.ann-menu{
+  position:absolute;left:50%;bottom:calc(100% + 12px);
+  transform:translate(-50%,6px);width:max-content;max-width:calc(100vw - 24px);
+  padding:9px 10px 10px;border:1px solid rgba(0,0,0,.10);border-radius:8px;
+  background:rgba(248,249,251,.97);box-shadow:0 12px 30px rgba(0,0,0,.22);
+  color:#2b3440;opacity:0;pointer-events:none;
+  transition:opacity .14s,transform .14s;
+}
+.ann-menu.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.ann-menu::after{
+  content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;
+  background:inherit;border-right:1px solid rgba(0,0,0,.10);
+  border-bottom:1px solid rgba(0,0,0,.10);transform:translateX(-50%) rotate(45deg);
+}
+.ann-menu-row{
+  display:flex;align-items:center;gap:11px;width:100%;padding:7px 8px;
+  border:0;border-radius:5px;background:transparent;color:#2b3440;
+  font-size:14px;text-align:left;cursor:pointer;font-family:inherit;
+}
+.ann-menu-row:hover:not(:disabled){background:rgba(0,0,0,.055)}
+.ann-menu-row:disabled{cursor:default}
+.ann-menu-row:focus-visible{outline:2px solid #79b8ff;outline-offset:-2px}
+.ann-menu-row svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ann-menu-row .ann-dot{flex:none;width:21px;height:21px;display:flex;align-items:center;justify-content:center}
+.ann-menu-row .ann-dot::before{content:"";width:9px;height:9px;border-radius:50%;
+  background:#e1251b;box-shadow:0 0 0 2px rgba(225,37,27,.18)}
+.ann-menu-row.muted{color:#9ba3ad;pointer-events:none}
+.ann-menu-row[data-item="eraser"] svg,
+.ann-menu-row[data-item="clear"] svg{color:#9ba3ad}
+.ann-menu-row[data-item="eraser"]:not(.muted) svg,
+.ann-menu-row[data-item="clear"]:not(.muted) svg{color:#2b3440}
+.ann-menu-sep{height:1px;margin:7px 6px;background:rgba(0,0,0,.12)}
+.ann-swatches{display:flex;gap:6px;padding:2px 6px 0;flex-wrap:wrap}
+.ann-sw{
+  width:26px;height:26px;padding:0;border:1px solid rgba(0,0,0,.42);
+  border-radius:1px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);
+}
+.ann-sw.on{outline:2px solid #4a90e2;outline-offset:2px}
+
+/* 批注画布：默认穿透，书写/擦除时接管指针 */
+.ann-ink{position:fixed;inset:0;z-index:1750;pointer-events:none;touch-action:none}
+.ann-ink.live{pointer-events:auto;cursor:crosshair}
+.ann-ink.eraser-live{cursor:cell}
+
+/* 激光笔：红色光点 */
+.ann-laser-dot{
+  position:fixed;left:0;top:0;z-index:1765;width:13px;height:13px;border-radius:50%;
+  background:#e1251b;box-shadow:0 0 0 3px rgba(225,37,27,.28),0 0 12px 5px rgba(225,37,27,.42);
+  pointer-events:none;display:none;transform:translate(-50%,-50%);
+}
+.ann-laser-dot.on{display:block}
+body.ann-laser-active,body.ann-laser-active *{cursor:none !important}
+
+/* 放大镜：矩形窗口，默认覆盖约 1/4 屏幕，初始 1:1 */
+body.ann-zoom-active,body.ann-zoom-active *{cursor:zoom-in !important}
+.ann-lens{
+  position:fixed;left:0;top:0;z-index:1760;
+  width:50vw;height:50vh;min-width:320px;min-height:220px;
+  max-width:760px;max-height:520px;border-radius:4px;
+  border:1px solid rgba(0,0,0,.24);background:#fff;
+  box-shadow:0 10px 34px rgba(0,0,0,.28);
+  overflow:hidden;pointer-events:none;display:none;
+}
+.ann-lens.on{display:block}
+.ann-lens-view{position:absolute;left:0;top:0;transform-origin:0 0;
+  user-select:none;-webkit-user-select:none;will-change:transform}
+.ann-lens-view *{user-select:none;-webkit-user-select:none}
+
+@media (max-width:700px){
+  .ann-bar{bottom:10px;padding:4px 5px;gap:1px}
+  .ann-btn{width:36px;height:36px}
+  .ann-btn svg{width:19px;height:19px}
+  .ann-menu{max-width:calc(100vw - 20px)}
+  .ann-swatches{gap:5px;padding:2px 4px 0}
+  .ann-sw{width:22px;height:22px}
+  .ann-lens{width:76vw;height:56vh;min-width:0;min-height:0}
+}

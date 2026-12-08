@@ -162,6 +162,33 @@ if os.path.exists(_EVO):
                 issues.append("ch1-2: 演化图 JS 语法错误 %s" % r.stderr.strip()[:160])
             break
 
+# 全站批注工具栏：资源、引用与四项功能
+_ann_css = os.path.join(ROOT, "assets", "annotate.css")
+_ann_js = os.path.join(ROOT, "assets", "annotate.js")
+for _p in (_ann_css, _ann_js):
+    if not os.path.exists(_p):
+        issues.append("批注工具栏资源缺失 %s" % os.path.basename(_p))
+for tid in TIDS:
+    _p = os.path.join(ROOT, "topics", tid, "index.html")
+    if not os.path.exists(_p):
+        continue
+    _h = open(_p, encoding="utf-8").read()
+    if "assets/annotate.css" not in _h or "assets/annotate.js" not in _h:
+        issues.append("%s: 未引入批注工具栏" % tid)
+_hp = os.path.join(ROOT, "topics", "ch1-2", "history.html")
+if os.path.exists(_hp):
+    _h = open(_hp, encoding="utf-8").read()
+    if "assets/annotate.css" not in _h or "assets/annotate.js" not in _h:
+        issues.append("ch1-2: 发展史页未引入批注工具栏")
+if os.path.exists(_ann_js):
+    _r = subprocess.run(["node", "--check", _ann_js], capture_output=True, text=True)
+    if _r.returncode != 0:
+        issues.append("批注工具栏 JS 语法错误 %s" % _r.stderr.strip()[:160])
+    _s = open(_ann_js, encoding="utf-8").read()
+    for _need in ("激光笔", "荧光笔", "橡皮擦", "擦除所有墨迹", "放大镜"):
+        if _need not in _s:
+            issues.append("批注工具栏缺少功能：%s" % _need)
+
 print("检查知识点数:", len(TIDS))
 print("问题数:", len(issues))
 for x in issues:
