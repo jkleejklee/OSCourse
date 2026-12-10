@@ -14,18 +14,18 @@
 <div class="shell">
 <aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item on" href="../ch2-1/index.html" aria-current="true"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
 <div class="main-col">
-<header class="hero"><div class="hero-inner">
+<header class="hero"><div class="hero-bg" id="heroBg" style="background-image:url('../../media/campus/campus-01.jpg')"></div><div class="hero-inner">
 <div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第2章 进程管理</span><span class="sep">/</span><span class="cur">进程与线程</span></div>
 <span class="eyebrow">第2章 · 进程管理</span>
 <h1>进程与线程</h1>
 <p class="lead">进程概念、状态转换、线程实现与进程间通信</p>
 </div></header>
 <div class="wrap">
-<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="exercise" role="tab" aria-selected="false">书后习题</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
 <div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <h4 class="sub-title">进程的概念</h4>
   <div class="def">
     <div class="label">定义</div>
-    进程是程序在一个数据集合上的一次运行过程，是系统进行资源分配和调度的基本单位。PCB（进程控制块）是进程存在的唯一标志。
+    进程是进程实体的运行过程，是系统进行资源分配和调度的一个独立单位；PCB（进程控制块）是与进程一一对应的专门数据结构，是进程存在的唯一标志。
   </div>
   <ul>
     <li>程序是静态的指令集合；进程是动态的执行实体，有生命周期。</li>
@@ -61,13 +61,13 @@
   <h4 class="sub-title">线程</h4>
   <div class="def">
     <div class="label">定义</div>
-    线程是 CPU 调度和执行的基本单位；同一进程内的多个线程共享进程的地址空间与资源，每个线程拥有私有的线程 ID、寄存器现场、栈和调度信息。
+    线程是调度和分派的基本单位（轻型进程），本身不拥有系统资源，仅有一点保证独立运行的资源；同一进程内的多个线程共享进程的地址空间与资源，每个线程拥有私有的线程 ID、寄存器现场、栈和调度信息。
   </div>
   <div class="table-wrap">
     <table>
       <thead><tr><th>对比项</th><th>进程</th><th>线程</th></tr></thead>
       <tbody>
-        <tr><td>身份</td><td>资源分配的基本单位</td><td>调度与执行的基本单位</td></tr>
+        <tr><td>身份</td><td>资源分配的基本单位</td><td>调度和分派的基本单位</td></tr>
         <tr><td>地址空间</td><td>各自独立</td><td>同进程内共享</td></tr>
         <tr><td>开销</td><td>创建/切换/通信开销大</td><td>开销小，通信相对方便（需同步）</td></tr>
         <tr><td>私有资源</td><td>代码、数据、堆、文件、栈</td><td>栈、寄存器、线程私有存储</td></tr>
@@ -86,10 +86,11 @@
     <table>
       <thead><tr><th>方式</th><th>原理</th><th>要点</th></tr></thead>
       <tbody>
-        <tr><td><strong>共享存储</strong></td><td>多个进程映射同一块共享内存</td><td>速度最快；需配合同步互斥手段保护临界区</td></tr>
+        <tr><td><strong>共享存储器系统</strong></td><td>多个进程映射同一块共享内存</td><td>速度最快；需配合同步互斥手段保护临界区</td></tr>
         <tr><td><strong>消息传递</strong></td><td>以消息为单位收发，分直接通信与间接（信箱/消息队列）通信</td><td>无需共享内存，封装性好</td></tr>
-        <tr><td><strong>管道</strong></td><td>连接读写进程的共享文件；无名管道半双工，有名管道(FIFO)可长期存在</td><td>按流式字节传输，单向</td></tr>
-        <tr><td>其他</td><td>信号、信号量等</td><td>信号用于异步通知；信号量用于同步互斥</td></tr>
+        <tr><td><strong>管道通信</strong></td><td>连接读写进程的共享文件；无名管道半双工，有名管道(FIFO)可长期存在</td><td>按流式字节传输，单向</td></tr>
+        <tr><td><strong>客户机—服务器系统</strong></td><td>Socket、RPC / RMI 等</td><td>网络环境下请求—应答式通信</td></tr>
+        <tr><td>其他</td><td>信号、信号量等</td><td>低级通信用于同步互斥；信号用于异步通知</td></tr>
       </tbody>
     </table>
   </div></div>
@@ -98,7 +99,7 @@
 
 <div class="def">
   <div class="label">定义</div>
-  进程是程序在一个数据集合上的一次运行过程，是系统进行<strong>资源分配</strong>的基本单位；<strong>PCB（进程控制块）是进程存在的唯一标志</strong>，其中保存进程标识、状态、程序计数器、寄存器现场、调度信息、地址空间和打开文件等全部信息。
+  进程是进程实体的运行过程，是系统进行资源分配和调度的<strong>一个独立单位</strong>；<strong>PCB（进程控制块）是与进程一一对应的专门数据结构、进程存在的唯一标志</strong>，其中保存进程标识、状态、程序计数器、寄存器现场、调度信息、地址空间和打开文件等全部信息。
 </div>
 
 <figure>
@@ -256,10 +257,11 @@
 <table>
 <thead><tr><th>方式</th><th>原理</th><th>关键特点</th></tr></thead>
 <tbody>
-<tr><td><strong>共享存储</strong></td><td>多个进程映射同一块物理内存</td><td>速度最快；必须配合同步互斥保护共享区</td></tr>
+<tr><td><strong>共享存储器系统</strong></td><td>多个进程映射同一块物理内存</td><td>速度最快；必须配合同步互斥保护共享区</td></tr>
 <tr><td><strong>消息传递</strong></td><td>直接发给对方，或经信箱/消息队列间接传递</td><td>不需共享内存，封装性好，由内核介入</td></tr>
-<tr><td><strong>管道</strong></td><td>连接读写进程的共享文件；无名管道、有名 FIFO</td><td>流式字节、单向传输，父子进程常用</td></tr>
-<tr><td><strong>信号 / 信号量</strong></td><td>信号异步通知；信号量用于同步互斥</td><td>信号携带信息量小，不适合大量数据</td></tr>
+<tr><td><strong>管道通信</strong></td><td>连接读写进程的共享文件；无名管道、有名 FIFO</td><td>流式字节、单向传输，父子进程常用</td></tr>
+<tr><td><strong>客户机—服务器系统</strong></td><td>Socket、RPC / RMI 请求—应答通信</td><td>适合网络环境下的进程通信</td></tr>
+<tr><td><strong>信号 / 信号量</strong></td><td>信号异步通知；信号量用于同步互斥</td><td>属于低级通信，信号携带信息量小</td></tr>
 </tbody>
 </table>
 </div>
@@ -271,7 +273,7 @@
 </div>
 <div class="ok">
   <span class="label">要点</span><br>
-  区分进程与线程只需抓两条：<strong>进程是资源分配单位、地址空间独立</strong>；<strong>线程是 CPU 调度单位、同进程内共享地址空间</strong>。
+  区分进程与线程只需抓两条：<strong>进程是资源分配单位、地址空间独立</strong>；<strong>线程是调度和分派的基本单位、同进程内共享地址空间</strong>。
 </div>
 </div>
 <div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27797" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》2.2 进程的描述</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27797" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27797</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/3_Processes.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 3 章 进程</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/3_Processes.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/3_Processes.html</a><p class="ref-d">进程的概念、进程控制块 PCB、五状态转换图与进程调度队列，与本节的状态机完全对应。</p></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/4_Threads.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 4 章 线程</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/4_Threads.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/4_Threads.html</a><p class="ref-d">用户级线程与内核级线程、多线程模型（多对一、一对一、多对多）的对比讲解。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf" target="_blank" rel="noopener">OSTEP · 第 4 章 The Abstraction: The Process</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf</a><p class="ref-d">从「进程就是正在运行的程序」这个抽象出发，讲进程的地址空间、状态与上下文切换。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf" target="_blank" rel="noopener">OSTEP · 第 26 章 Concurrency: An Introduction（线程）</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf</a><p class="ref-d">用一个多线程计数器例子说明线程共享地址空间带来的问题，解释线程与进程的本质区别。</p></li><li class="ref-item"><a class="ref-t" href="https://man7.org/linux/man-pages/man7/pthreads.7.html" target="_blank" rel="noopener">Linux man-pages · pthreads(7)</a><a class="ref-u" href="https://man7.org/linux/man-pages/man7/pthreads.7.html" target="_blank" rel="noopener">https://man7.org/linux/man-pages/man7/pthreads.7.html</a><p class="ref-d">Linux 线程（pthreads）的官方手册，看线程在真实系统里如何创建、有哪些共享与私有资源。</p></li></ul></div></div>
@@ -364,6 +366,37 @@
     <div class="cn"><b>进程 vs 线程</b>：进程是资源分配单位、地址空间独立；线程是 CPU 调度单位，同进程内共享代码、数据、堆，各自私有栈与寄存器。</div>
   </div>
 </div>
+</div>
+</div>
+<div class="tabpane" data-pane="exercise">
+<div class="panel">
+<h2 class="sec">习题2</h2>
+<h3 class="sub-title">一、简答题</h3>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">1.</span>什么是前趋图？请画出下列 4 条语句的前趋图。<br>S1：a=x+y； S2：b=z+1； S3：c=a-b； S4：w=c+1；</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">本题分步解答如下。<br>（1）前趋图是一个有向无循环图，用于描述进程间执行的前后关系。<br>（2）题中4 条语句的前趋图如图1-2-1 所示。<br><figure class="ex-fig"><img src="../../media/exercise/fig_p10_f1_2_1.png" alt="图 1-2-1 前趋图" loading="lazy"><figcaption>图 1-2-1 前趋图</figcaption></figure></div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">2.</span>（考研真题）OS 中为什么要引入进程？它会产生什么样的影响？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">在OS 中引入进程主要为了实现多程序并发执行、资源管理和执行隔离。<br>每个进程拥有独立地址空间和运行状态，保障程序间隔离，防止相互干扰。<br>产生的影响主要有如下几点：<br>（1）提高系统效率：通过进程调度最大化CPU 利用率。<br>（2）增强功能支持：为多用户、多任务环境奠定基础。<br>（3）增加上下文切换开销：进程切换需保存/恢复寄存器、内存映射等数据，消耗CPU<br>时间。<br>（4）资源竞争：多个进程可能引发死锁、饥饿等问题，需额外机制解决。<br>（5）增加管理复杂度：进程创建、终止及状态维护增加OS 内核设计复杂性。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">3.</span>（考研真题）如何理解进程的顺序性与并发性？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">进程的顺序性是指进程在处理机上的执行要严格按照规定的顺序运行。进<br>程的并发性是指多个进程在内存中能在一段时间内同时运行。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">4.</span>进程最基本的状态有哪些？哪些事件可能会引起不同状态之间的转换？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">进程最基本的状态有3 种。①运行态：进程占有处理器，正在运行。②就<br>绪态：进程具备运行条件，等待系统分配处理器以便运行。③等待态（又称为阻塞态或睡眠<br>态）：进程不具备运行条件，正在等待某个事件的完成。<br>进程不同状态间的转换及引发原因介绍如下。①运行态→等待态：等待使用资源或某事<br>件发生；②等待态→就绪态：资源得到满足或某事件已经发生；③运行态→就绪态：运行时<br>间片到或出现有更高优先权进程；④就绪态→运行态：CPU 空闲时调度程序选中一个就绪<br>进程使其执行。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">5.</span>为什么要引入进程的挂起状态？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">所谓挂起状态，实际上就是一种静止的状态。一个进程被挂起后，不管它<br>是否在就绪状态，系统都不分配给它处理机。因此，引入挂起状态是基于系统和用户的如下<br>需要。①终端用户的需要：当终端用户在自己的程序运行期间发现问题时，希望暂停进程的<br>运行。②父进程请求；父进程挂起自己的某个子进程，检查并修改该子进程，或者协调各子<br>进程之间的活动。③负荷调节的需要：当实时系统中的工作负荷较重、实时任务受到影响时，<br>挂起一些不重要的进程。④OS 的需要：OS 挂起某些进程，检查或统计运行中的资源使用<br>情况。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">6.</span>叙述组成进程的基本要素，并说明它们的作用。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">每个进程均由PCB、程序块、数据块和堆栈这4 个要素组成。它们的作<br>用分别描述如下。<br>（1）PCB：用来存储进程的标志信息、现场信息和控制信息。进程创建时建立PCB，<br>进程撤销时回收PCB，它与进程一一对应。<br>（2）程序块：即被执行的程序。它规定了进程一次运行应实现的功能，通常是纯代码，<br>其作为一种系统资源可被多个进程共享。<br>（3）数据块：即程序运行时须加工处理的对象。包括全局变量、局部变量和常量等的<br>存放区以及开辟的工作区，常常为一个进程专用。<br>（4）堆栈：每个进程都将捆绑一个堆栈，用来存储进程的标志信息、现场信息和控制<br>信息。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">7.</span>（考研真题）请给出 PCB 的主要内容。描述当进程状态发生转换（就绪→运行、运<br>行→阻塞）时，OS 需要使用/修改 PCB 的哪些内容？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">本题分步解答如下。<br>（1）PCB 主要用于描述进程的基本情况以及进程的运行变化过程，是进程存在的唯一<br>标志。PCB 内容可以分成调度信息和现场信息两部分。①调度信息供进程调度时使用，描<br>述了进程当前所处的状况，包括进程名、进程号、存储信息、优先级、当前状态、资源清单、<br>家族关系、消息队列指针、进程队列指针和当前打开文件等。②现场信息用于保留运行进程<br>发生状态时所要保存的CPU 现场信息，以保证当该进程重新恢复运行时能恢复CPU 现场，<br>从断点处继续运行。常用的现场信息包括通用寄存器、控制寄存器的内容、用户堆栈指针、<br>系统堆栈指针等。<br>（2）OS 需要使用/修改的内容包括“就绪→运行”和“运行→就绪”。①就绪→运行<br>是将PCB 当前的就绪态改为运行态，修改PCB 的队列指针，将PCB 从就绪队列中移出等；<br>利用PCB 中的CPU 现场信息，布置CPU 的现场并投入运行。②运行→就绪是将CPU 的当<br>前状态（各寄存器的内容）保存到PCB 中。将进程状态由“运行”改为“就绪”，并修改<br>PCB 中相应的队列指针信息，然后将其放入PCB 就绪队列中。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">8.</span>试说明引起进程创建的主要事件。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">为使程序之间能并发运行，应先为它们分别创建进程。导致一个进程去创<br>建另一个进程的典型事件有4 类：用户登录、作业调度、提供服务、应用请求。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">9.</span>（考研真题）在创建一个进程时，OS 需要完成的主要工作是什么？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">OS 发现请求创建新进程事件后，首先调用进程创建原语；其次，申请一<br>个空白PCB，并向该PCB 中填写用于控制和管理进程的信息；再次，为该进程分配运行时<br>所需的资源；最后，把该进程的PCB 转入就绪状态并插入就绪队列中。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">10.</span>试说明引起进程终止的主要事件。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">引起进程终止的主要事件介绍如下。①正常结束：表示进程的任务已经完<br>成，准备退出运行。②异常结束：指进程在运行时发生了某种异常事件，使程序无法继续运<br>行。常见的异常事件包括越界错误、保护错、指令非法、特权指令错、运行超时、I/O 故障<br>等。③外界干预：指进程应外界的请求而终止运行，这些干预有操作员干预、OS 干预、父<br>进程请求、因父进程终止等。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">11.</span>在终止一个进程时所要完成的主要工作是什么？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">如果系统中发生了要求终止进程的事件，OS 便会调用进程终止原语，按<br>下述过程终止指定的进程：<br>（1）根据被终止进程标识符，从PCB 集中检索出进程PCB，读出该进程状态；<br>（2）若被终止进程处于执行状态，则立即终止该进程的执行，置调度标志为真，用于<br>指示该进程被终止后应重新进行调度；<br>（3）若该进程还有子孙进程，则应将其所有子孙进程也都予以终止，以防它们成为不<br>可控的进程；<br>（4）将被终止进程拥有的全部资源或者归还给其父进程，或者归还给系统；<br>（5）将被终止进程的PCB 从所在队列中移出，等待其他程序来搜集信息。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">12.</span>试说明引起进程阻塞或被唤醒的主要事件。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">引起进程阻塞或被唤醒的主要事件介绍如下。①向系统请求共享资源失败。<br>进程在向系统请求共享资源时，由于系统已无足够的资源分配给它，此时进程会因不能继续<br>运行而转变为阻塞状态。②等待完成某种操作。当进程启动某种操作后，如果该进程必须在<br>操作完成之后才能继续执行，则应先阻塞该进程。③尚未到达新数据。对于相互合作的进程，<br>如果一个进程需要先获得另一进程提供的数据后才能处理该数据，但所需数据尚未到达，则<br>进程阻塞。④等待到达新任务。在某些系统中，特别是在网络环境下的OS 中，往往会设置<br>一定量的系统进程，这种进程每当完成任务后便会把自己阻塞起来，等待新任务的到来。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">13.</span>试比较进程间的低级与高级通信工具。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">用户使用低级通信工具实现进程通信效率低，通信对用户不透明，所有操<br>作都必须由程序员来实现；高级通信工具弥补了这些缺陷，用户直接利用OS 提供的一组通<br>信命令高效地传送大量的数据。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">14.</span>当前有哪几种高级通信机制？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">高级通信机制可以归结为4 类。①共享存储器系统通信机制：在共享存储<br>器系统中，相互通信的进程共享某些数据结构或存储区，进程之间通过这些“空间”进行通<br>信。②管道系统通信机制：发送进程和接收进程利用管道进行通信。③消息传递系统通信机<br>制：进程不必借助任何共享存储区或数据结构，而是以格式化的消息为单位，将通信的数据<br>封装在消息中，并利用OS 提供的一组通信命令在进程间进行消息传递，完成进程间的数据<br>交换。④客户机-服务器系统通信机制；在网络环境的各种应用领域，客户机-服务器系统通<br>信机制已成为当前主流的通信实现机制。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">15.</span>什么是信号机制？它的作用是什么？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">信号机制是OS 内核向进程发送的一种异步事件的通知机制。其核心目的<br>是通知目标进程发生了某种预定义或自定义的事件，主要用于进程控制和简单事件通知。通<br>过内核向进程传递简单的整数事件标识符，使进程能够响应外部事件或内部异常，是实现进<br>程控制、错误处理和简单协调的重要手段。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">16.</span>说明使用管道文件（Pipe 文件）进行通信的优缺点。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">在Linux、UNIX 和OS/2 等系统中都可以使用管道文件实现进程间的相互<br>通信。其优点是可以在进程间不断地传递大量信息，且无须占用内存空间。缺点是进程之间<br>的信息传递要启动读/写磁盘，相对于消息缓冲队列而言通信速度较慢。另外，接收进程和<br>发送进程间的同步也比较复杂，需要一定的时间开销。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">17.</span>试比较直接通信方式和间接通信方式。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">可以从以下几个方面来比较直接通信方式和间接通信方式。<br>（1）发送和接收原语。直接通信原语通常为send（receiver，message）、receive（sender，<br>message）；间接通信原语通常为send（mailbox，message）、receive（mailbox，message），<br>而且它还需要提供有关信箱创建与撤消的原语。<br>（2）提供对方的标识符。直接通信要求发送双方显式地提供对方的标识符，对于接收<br>进程，如果允许它同时接收多个进程发来的消息，则接收原语中的发送进程标识符可以是通<br>信完成后返回的值；间接通信则不要求它们显式地提供对方的标识符，而只须提供信箱标识<br>符。<br>（3）通信链路。直接通信时，进程只须提供对方的标识符便可进行通信，在收发双方<br>之间建立通信链路的任务由系统自动完成，此外，在收发双方之间有且仅有一条通信链路；<br>间接通信时，仅当一对进程共享某个信箱时，它们之间才有通信链路，每对进程间可以有多<br>条链路。<br>（4）实时性。直接通信通常只能提供实时的通信；间接通信既可实现实时通信，也可<br>实现非实时通信。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">18.</span>（考研真题）在多线程 OS 中，进程有哪些属性？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">在多线程OS 中，进程主要包含如下属性。<br>（1）资源拥有者。进程是系统进行资源分配的基本单位，拥有独立的内存地址空间、<br>I/O 设备、文件等资源。进程可创建多个线程，线程使用进程拥有的资源。<br>（2）独立调度单位。每个进程拥有唯一的PCB，系统通过PCB 实现进程的创建、撤销<br>及上下文切换。从一个进程中的线程切换到另一进程中的线程会引起进程切换。<br>（3）并发执行基础。进程通过PCB 实现独立运行，同时支持多线程并发执行，但自身<br>不直接参与线程调度，仅作为资源分配主体。并发性由于引入线程会增强。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">19.</span>试说明线程的属性。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">线程是一个轻型实体；是可独立调度和分派的基本单位；线程可并发执行；<br>可共享所属进程的资源。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">20.</span>何为用户级线程和内核支持线程？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">①用户级线程是仅存在于用户空间中的线程，无须内核支持。这种线程的<br>创建与撤销，线程间的同步与通信等功能，都无须利用系统调用实现。用户级线程的切换通<br>常发生在一个应用进程的诸多线程之间，同样无须内核支持。②内核支持线程是在内核支持<br>下运行的线程。无论是用户进程中的线程，还是系统中的线程，其创建、撤销和切换等操作<br>都是依靠内核，在内核空间中实现。在内核空间中为每个内核支持线程设置了TCB（线程<br>控制块），内核根据该TCB 感知某线程的存在并对其实施控制。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">21.</span>（考研真题）用户级线程和内核支持线程有何区别？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">内核支持线程是在内核支持下实现的，即每个线程的TCB 均设置在内核<br>中，所有对线程的操作（如创建、撤消和切换等）都是通过系统调用由内核中的相应处理程<br>序完成。而用户级线程则仅存在于用户空间中，即每个线程的TCB 均设置在用户空间中，<br>所有对线程的操作也在用户空间中完成，无须内核帮助。具体可从以下几个方面比较内核支<br>持线程和用户级线程。①内核支持。用户级线程可在一个不支持线程的OS 中实现，而内核<br>支持线程需要得到OS 内核的支持。②处理器的分配。在多处理机环境下，对纯粹的用户级<br>线程来说，内核只为一个进程分配一个处理器，即进程无法享用多处理机带来的好处；而当<br>设置有内核支持线程时，内核可调度一个应用中的多个线程同时在多个处理器上并行运行，<br>从而提高程序的执行速度和效率。③调度和线程执行时间。对设置有内核支持线程的系统，<br>内核的调度方式和算法与进程十分相似，但调度的单位是线程；而对仅设置了用户级线程的<br>系统，内核调度的单位为进程，当进程获得CPU 时，隶属于该进程的多个线程可通过用户<br>态下的线程调度分享由内核分配给进程的CPU 时间。因此，在相同条件下，内核支持线程<br>通常会得到比用户级线程更多的CPU 执行时间。④切换速度。用户级线程的切换通常发生<br>在一个应用程序的各线程之间，由于无须陷入内核，而且切换的规则也相当简单，因此切换<br>速度比内核支持线程至少快一个数量级。⑤系统调用。在典型的OS 中，许多系统调用都会<br>引起阻塞。当一个用户级线程执行这些系统调用时，被阻塞是整个进程；而当一个内核支持<br>线程执行这些系统调用时，只阻塞这一线程，但仍可调度所属进程的其他线程执行。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">22.</span>试说明用户级线程和内核支持线程的实现方法。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">本题分步解答如下。<br>（1）用户级线程在用户空间中实现，运行在“运行时系统”与“内核控制线程”的中<br>间系统上。“运行时系统”用于管理和控制线程的函数的集合。“内核控制线程”可通过系<br>统调用获得内核提供服务，利用轻型进程作为中间系统。<br>（2）在设置了内核支持线程的OS 中，系统在创建新进程时，分配一个任务数据区，<br>其中包括若干个TCB 空间。创建一个线程分配一个TCB，将线程的有关信息写入TCB，并<br>为线程分配必要的资源。当任务数据区中的TCB 用完而进程又有新线程时，只要所创建的<br>线程数目未超过系统允许值，系统即可再为之分配新的 TCB。在撤销一个线程时，也应回<br>收该线程的所有资源和TCB。</div></div></details></div>
+<h3 class="sub-title">二、综合应用题</h3>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">23.</span>试从调度、并发性、拥有资源和系统开销这 4 个方面对传统进程和线程进行比较。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">进程与线程的对比如表1-2-1 所示。<br><figure class="ex-fig"><img src="../../media/exercise/fig_p14_t2_1_1.png" alt="表 2-1-1 进程与线程的比较" loading="lazy"><figcaption>表 2-1-1 进程与线程的比较</figcaption></figure></div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">24.</span>（考研真题）现代 OS 一般都提供多进程（或称多任务）运行环境，回答以下问题。<br>（1）为支持多进程的并发执行，系统必须建立哪些关于进程的数据结构？<br>（2）为支持进程状态的变迁，系统至少应提供哪些进程控制原语？<br>（3）在执行每一个进程控制原语时，进程状态会发生什么变化？相应的数据结构会发<br>生什么变化？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">（1）为支持多进程的并发执行，系统必须建立关于进程的相关数据结构，<br>包括PCB 和队列结构（就绪队列、等待队列、运行指针等）。<br>（2）为支持进程状态的变迁，系统应提供的进程控制原语包括：创建原语、阻塞原语、<br>唤醒原语、撤销原语。<br>（3）执行每一个进程控制原语时，进程状态及相应的数据结构有4 种变化情况。①创<br>建原语：系统为进程创建PCB，并对它进行初始化。进程状态从无变为就绪状态，新创建<br>的进程加入到就绪队列中。②阻塞原语：进程状态从运行状态变为阻塞状态，并将阻塞进程<br>的PCB 插入到相应的阻塞队列中。③唤醒原语：进程状态从阻塞状态变为就绪状态，从阻<br>塞队列中删除该进程，并将其插入到就绪队列中。④撤销原语：进程状态从运行到消亡，系<br>统撤销该进程的PCB。</div></div></details></div>
 </div>
 </div>
 <div class="tabpane" data-pane="zhenti"><div class="panel">
@@ -1046,13 +1079,15 @@ Get-Process -Name notepad | Select-Object -ExpandProperty Threads</code></pre>
 </div>
 <div class="pager"><a href="../ch1-4/index.html"><span class="d">← 上一知识点</span><span class="t">操作系统结构、引导与虚拟机</span></a><a class="nx" href="../ch2-2/index.html"><span class="d">下一知识点 →</span><span class="t">CPU 调度与上下文切换</span></a></div>
 </div>
-<footer>408 统考 · 操作系统 · 进程与线程</footer>
+<footer>408 统考 · 操作系统 · <script>window.CAMPUS_IMAGES=["media/campus/campus-01.jpg", "media/campus/campus-02.jpg", "media/campus/campus-03.jpg", "media/campus/campus-04.jpg", "media/campus/campus-05.jpg", "media/campus/campus-06.jpg", "media/campus/campus-07.jpg", "media/campus/campus-08.jpg", "media/campus/campus-09.jpg", "media/campus/campus-10.jpg", "media/campus/campus-11.jpg", "media/campus/campus-12.jpg", "media/campus/campus-13.jpg", "media/campus/campus-14.jpg", "media/campus/campus-15.jpg", "media/campus/campus-16.jpg", "media/campus/campus-17.jpg", "media/campus/campus-18.jpg", "media/campus/campus-19.jpg", "media/campus/campus-20.jpg", "media/campus/campus-21.jpg", "media/campus/campus-22.jpg", "media/campus/campus-23.jpg", "media/campus/campus-24.jpg", "media/campus/campus-25.jpg", "media/campus/campus-26.jpg", "media/campus/campus-27.jpg", "media/campus/campus-28.jpg", "media/campus/campus-29.jpg", "media/campus/campus-30.jpg", "media/campus/campus-31.jpg", "media/campus/campus-32.jpg", "media/campus/campus-33.jpg", "media/campus/campus-34.jpg", "media/campus/campus-35.jpg", "media/campus/campus-36.jpg", "media/campus/campus-37.jpg", "media/campus/campus-38.jpg", "media/campus/campus-39.jpg", "media/campus/campus-40.jpg"];</script>
+<script src="../../assets/hero-bg.js" defer></script></footer>
 </div>
 </div>
 <div class="side-mask" id="sideMask"></div>
 <button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
 <script src="../../assets/sidebar.js" defer></script>
 <script src="../../assets/tabs.js" defer></script>
+进程与线程
 <div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
   <div class="vid-modal-box">
     <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>

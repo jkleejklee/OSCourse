@@ -57,7 +57,7 @@ BODIES["ch4-1"] = r"""
 
 <div class="def">
   <div class="label">文件与 inode</div>
-  <strong>文件</strong>是具有名字的一组相关信息的集合，是系统对外存数据的基本抽象。<strong>inode（索引结点，又称文件控制块 FCB）</strong>保存文件的元数据：类型、权限、长度、时间、数据块地址、链接计数等。Unix 类系统把"文件名"与"元数据"分开：文件名放在目录项里，元数据放在 inode 里。
+  <strong>文件</strong>是具有文件名的一组相关元素的集合，在文件系统中是最大的数据单位，描述了一个对象集。<strong>FCB（文件控制块）</strong>与文件一一对应；把文件名与文件描述信息分开后，描述信息用<strong>索引结点 inode</strong>保存。inode 保存文件的元数据：类型、权限、长度、时间、数据块地址、链接计数等。Unix 类系统把"文件名"与"元数据"分开：文件名放在目录项里，元数据放在 inode 里。
 </div>
 
 <div class="grid">
@@ -297,7 +297,7 @@ BODIES["ch4-2"] = r"""
 
 <div class="def">
   <div class="label">目录</div>
-  目录是文件控制块（或 inode 指针）的有序集合，本质是<strong>一种特殊文件</strong>，其内容是若干目录项（文件名 → inode 号）。目录把"名字"翻译成"文件的物理位置"，实现按名存取。
+  文件目录是文件控制块（FCB）的集合，一个 FCB 就是一个文件目录项；目录本质是<strong>一种特殊文件</strong>，其内容是若干目录项（文件名 → inode 号）。目录把"名字"翻译成"文件的物理位置"，实现按名存取。
 </div>
 
 <figure>
@@ -440,7 +440,7 @@ BODIES["ch4-2"] = r"""
     <marker id="e3b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#C25450"/></marker>
   </defs>
   <rect width="860" height="255" fill="#fff"/>
-  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">无环图目录：在树的基础上允许共享（链接）</text>
+  <text x="430" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#1B2430">无环图目录：允许一个文件有多个父目录（链接共享）</text>
 
   <g font-size="12" text-anchor="middle" fill="#fff">
     <rect x="385" y="46" width="78" height="28" rx="5" fill="#1F5C99"/><text x="424" y="65" font-weight="700">/ 根</text>
@@ -475,7 +475,7 @@ BODIES["ch4-2"] = r"""
 
 <div class="trap">
   <span class="label">易错点</span><br>
-  无环图目录通过<strong>链接共享</strong>让同一文件出现在多处，但必须保证图中<strong>无环</strong>：删除共享结点时要正确维护链接计数，计数为 0 才真正删除文件；否则会留下"悬空指针"或造成查找死循环。
+  无环图目录通过<strong>链接共享</strong>让同一文件出现在多处，但必须保证图中<strong>无环</strong>：利用索引结点实现共享并设置链接计数 count，删除共享结点时要正确维护 count，计数为 0 才真正删除文件；否则会留下"悬空指针"或造成查找死循环。
 </div>
 </div>
 """
@@ -697,7 +697,7 @@ BODIES["ch4-3"] = r"""
   </div>
   <div class="card">
     <h5>统一视图 <span class="tag g">屏蔽差异</span></h5>
-    <p>上层只调用统一接口，VFS 通过函数指针分派到具体文件系统；新增文件系统只要实现规定的操作集并注册即可。</p>
+    <p>VFS 隐藏本地存储设备与远程网络存储设备等硬件细节，把文件系统操作与具体细节分离；上层只调用统一接口，VFS 通过函数指针分派到具体文件系统；新增文件系统只要实现规定的操作集并注册即可。</p>
   </div>
   <div class="card">
     <h5>挂载 <span class="tag r">mount</span></h5>

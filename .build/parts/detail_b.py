@@ -49,18 +49,18 @@ BODIES["ch1-4"] = r"""
   <text x="642" y="316" text-anchor="middle" font-size="12" fill="#3E8E5A">优点：可靠、易扩展　缺点：IPC 与上下文切换开销大</text>
   <text x="430" y="344" text-anchor="middle" font-size="11.5" fill="#7A8699">用户服务之间不能直接调用，必须经过内核的消息传递</text>
 </svg>
-<figcaption>宏内核把所有主要服务放进内核态，微内核只保留最小功能、其余服务放在用户态</figcaption>
+<figcaption>宏内核把所有主要服务放进内核态，微内核以足够小的内核基于客户/服务器模式保留进程管理、低级存储管理与中断处理，其余服务放在用户态</figcaption>
 </figure>
 
 <div class="def">
   <div class="label">结构定义</div>
-  <strong>宏内核</strong>把进程管理、内存管理、文件系统、驱动等大部分功能组织成一个运行在内核态的整体；<strong>微内核</strong>只保留调度、中断处理和进程间通信等最小机制，把文件系统、驱动等作为用户态服务器实现。
+  <strong>宏内核</strong>把进程管理、内存管理、文件系统、驱动等大部分功能组织成一个运行在内核态的整体；<strong>微内核</strong>应用机制与策略分离原理、采用面向对象技术，以足够小的内核基于客户/服务器模式，保留进程管理、低级存储器管理、中断和陷入处理等基本功能，把文件系统、驱动等作为用户态服务器实现。
 </div>
 
 <div class="grid">
   <div class="card"><h5>分层结构 <span class="tag">按层调用</span></h5><p>系统分为若干层，每层只使用下层提供的功能。结构清晰、便于调试验证；层数过多会降低效率。</p></div>
   <div class="card"><h5>模块化结构 <span class="tag g">动态组合</span></h5><p>按功能划分模块，模块间通过接口调用；现代宏内核多用可加载模块兼顾效率与灵活性。</p></div>
-  <div class="card"><h5>外核 <span class="tag r">研究方向</span></h5><p>内核只负责资源划分与复用，把硬件资源直接交给应用库管理，隔离性强但实现复杂。</p></div>
+  <div class="card"><h5>外核 <span class="tag r">研究方向</span></h5><p>内核不提供传统 OS 中的进程、虚拟存储器等抽象，专注于物理资源的隔离（保护）与复用，由应用程序管理硬件资源；隔离性强但实现复杂。</p></div>
 </div>
 </div>
 
@@ -199,7 +199,7 @@ BODIES["ch2-1"] = r"""
 
 <div class="def">
   <div class="label">定义</div>
-  进程是程序在一个数据集合上的一次运行过程，是系统进行<strong>资源分配</strong>的基本单位；<strong>PCB（进程控制块）是进程存在的唯一标志</strong>，其中保存进程标识、状态、程序计数器、寄存器现场、调度信息、地址空间和打开文件等全部信息。
+  进程是进程实体的运行过程，是系统进行资源分配和调度的<strong>一个独立单位</strong>；<strong>PCB（进程控制块）是与进程一一对应的专门数据结构、进程存在的唯一标志</strong>，其中保存进程标识、状态、程序计数器、寄存器现场、调度信息、地址空间和打开文件等全部信息。
 </div>
 
 <figure>
@@ -357,10 +357,11 @@ BODIES["ch2-1"] = r"""
 <table>
 <thead><tr><th>方式</th><th>原理</th><th>关键特点</th></tr></thead>
 <tbody>
-<tr><td><strong>共享存储</strong></td><td>多个进程映射同一块物理内存</td><td>速度最快；必须配合同步互斥保护共享区</td></tr>
+<tr><td><strong>共享存储器系统</strong></td><td>多个进程映射同一块物理内存</td><td>速度最快；必须配合同步互斥保护共享区</td></tr>
 <tr><td><strong>消息传递</strong></td><td>直接发给对方，或经信箱/消息队列间接传递</td><td>不需共享内存，封装性好，由内核介入</td></tr>
-<tr><td><strong>管道</strong></td><td>连接读写进程的共享文件；无名管道、有名 FIFO</td><td>流式字节、单向传输，父子进程常用</td></tr>
-<tr><td><strong>信号 / 信号量</strong></td><td>信号异步通知；信号量用于同步互斥</td><td>信号携带信息量小，不适合大量数据</td></tr>
+<tr><td><strong>管道通信</strong></td><td>连接读写进程的共享文件；无名管道、有名 FIFO</td><td>流式字节、单向传输，父子进程常用</td></tr>
+<tr><td><strong>客户机—服务器系统</strong></td><td>Socket、RPC / RMI 请求—应答通信</td><td>适合网络环境下的进程通信</td></tr>
+<tr><td><strong>信号 / 信号量</strong></td><td>信号异步通知；信号量用于同步互斥</td><td>属于低级通信，信号携带信息量小</td></tr>
 </tbody>
 </table>
 </div>
@@ -372,7 +373,7 @@ BODIES["ch2-1"] = r"""
 </div>
 <div class="ok">
   <span class="label">要点</span><br>
-  区分进程与线程只需抓两条：<strong>进程是资源分配单位、地址空间独立</strong>；<strong>线程是 CPU 调度单位、同进程内共享地址空间</strong>。
+  区分进程与线程只需抓两条：<strong>进程是资源分配单位、地址空间独立</strong>；<strong>线程是调度和分派的基本单位、同进程内共享地址空间</strong>。
 </div>
 </div>
 """
@@ -418,11 +419,12 @@ BODIES["ch2-2"] = r"""
   <text x="430" y="292" text-anchor="middle" font-size="12" fill="#7A8699">频率：高级调度最低，中级调度居中，低级调度最高（毫秒级）</text>
 </svg>
 <figcaption>高级调度决定谁进内存，低级调度决定谁上 CPU，中级调度负责挂起与激活</figcaption>
+ <p>高级调度主要用于多道批处理系统；低级调度适用于多道批处理、分时与实时 OS。</p>
 </figure>
 
 <div class="def">
   <div class="label">四个评价指标</div>
-  <strong>周转时间</strong> = 完成时刻 − 提交时刻；<strong>带权周转时间</strong> = 周转时间 ÷ 服务时间；<strong>等待时间</strong> = 在就绪队列中等待的总时长；<strong>响应时间</strong> = 从提交到首次产生响应。此外还关心 CPU 利用率与吞吐量。
+  <strong>周转时间</strong> = 完成时刻 − 提交时刻；<strong>带权周转时间</strong> = 周转时间 ÷ 服务时间；<strong>等待时间</strong> = 在就绪队列中等待的总时长；<strong>响应时间</strong> = 从用户通过键盘提交请求到系统首次显示出处理结果。此外还关心 CPU 利用率与吞吐量。
 </div>
 <div class="note">
   <span class="label">提示</span><br>

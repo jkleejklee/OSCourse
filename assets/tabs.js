@@ -1,7 +1,7 @@
-/* 一级标签切换：主要内容 / 可视化演示 / 历年真题 / 知识点扩展 / 真实系统实现
+/* 一级标签切换：主要内容 / 可视化演示 / 书后习题 / 历年真题 / 知识点扩展 / 真实系统实现
    可视化脚本首次打开才注入，避免容器隐藏时取到的尺寸为 0。 */
 (function () {
-  var KEYS = ['content', 'viz', 'zhenti', 'extend', 'shixian'];
+  var KEYS = ['content', 'viz', 'exercise', 'zhenti', 'extend', 'shixian'];
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }

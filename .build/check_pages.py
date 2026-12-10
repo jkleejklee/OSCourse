@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """校验合并后的知识点页：标签结构、可视化脚本、参考资料、DOM id 匹配、JS 语法。"""
-import os, re, subprocess
+import os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TIDS = ["ch1-1","ch1-2","ch1-3","ch1-4","ch2-1","ch2-2","ch2-3","ch2-4",
         "ch3-1","ch3-2","ch4-1","ch4-2","ch4-3","ch5-1","ch5-2","ch5-3"]
 
-MAIN = ["主要内容", "可视化演示", "历年真题", "知识点扩展", "真实系统实现"]
+MAIN = ["主要内容", "可视化演示", "书后习题", "历年真题", "知识点扩展", "真实系统实现"]
 
 issues = []
 for tid in TIDS:
@@ -27,9 +27,29 @@ for tid in TIDS:
     if 'tabbar-sub' in h or 'subpane' in h:
         issues.append("%s: 仍残留二级标签结构" % tid)
     # 面板
-    for k in ("content", "viz", "zhenti", "extend", "shixian"):
+    for k in ("content", "viz", "exercise", "zhenti", "extend", "shixian"):
         if 'data-pane="%s"' % k not in h:
             issues.append("%s: 缺面板 %s" % (tid, k))
+    # 书后习题：有内容的页面必须有折叠答案，且标签顺序在历年真题之前
+    ex_pane = re.search(r'<div class="tabpane" data-pane="exercise">(.*?)</div>\s*<div class="tabpane" data-pane="zhenti">', h, re.S)
+    if ex_pane:
+        _ex = ex_pane.group(1)
+        _qs = len(re.findall(r'class="exam ex-item"', _ex))
+        if _qs:
+            _ans = _ex.count('<details class="fold"><summary>参考答案</summary>')
+            if _ans != _qs:
+                issues.append("%s: 书后习题题目 %d 道，但收起答案 %d 处" % (tid, _qs, _ans))
+            if '<span class="ex-no">' not in _ex:
+                issues.append("%s: 书后习题缺题号" % tid)
+            if '<h2 class="sec">习题' not in _ex:
+                issues.append("%s: 书后习题标题不是「习题N」" % tid)
+        for _img in re.findall(r'<img src="(\.\./\.\./media/exercise/[^"]+)"', _ex):
+            if not os.path.exists(os.path.join(ROOT, _img.replace('../../', ''))):
+                issues.append("%s: 书后习题插图缺失 %s" % (tid, _img))
+    _tab_pos = h.find('data-tab="exercise"')
+    _zt_pos = h.find('data-tab="zhenti"')
+    if _tab_pos < 0 or (_zt_pos >= 0 and _tab_pos > _zt_pos):
+        issues.append("%s: 书后习题标签未置于历年真题之前" % tid)
     # 主要内容内含三段
     for seg in ("核心知识点", "知识点讲解", "参考资料"):
         if ('<h2 class="sec">%s' % seg) not in h:
@@ -188,6 +208,69 @@ if os.path.exists(_ann_js):
     for _need in ("激光笔", "荧光笔", "橡皮擦", "擦除所有墨迹", "放大镜"):
         if _need not in _s:
             issues.append("批注工具栏缺少功能：%s" % _need)
+    if "ann-zoomctl" not in _s or "data-zoom-step" not in _s:
+        issues.append("批注工具栏缺少页面缩放控件（− 100 +）")
+    if "document.documentElement.style.zoom" not in _s or "page-zoom-collapsed" not in _s:
+        issues.append("页面缩放未采用整页 zoom 或放大时未收起左侧目录")
+    _ann_css_text = open(_ann_css, encoding="utf-8").read()
+    if ".ann-zoomctl" not in _ann_css_text or ".ann-zoom-val" not in _ann_css_text:
+        issues.append("annotate.css 缺少页面缩放控件样式")
+
+# 标签切换脚本的 KEYS 必须与页面 data-pane 一一对应，否则新增标签会被兜底回「主要内容」
+_tabs_js = os.path.join(ROOT, "assets", "tabs.js")
+_pane_keys = ("content", "viz", "exercise", "zhenti", "extend", "shixian")
+if os.path.exists(_tabs_js):
+    _m = re.search(r"var\s+KEYS\s*=\s*\[(.*?)\]", open(_tabs_js, encoding="utf-8").read(), re.S)
+    if not _m:
+        issues.append("tabs.js 未找到 KEYS 白名单")
+    else:
+        _keys = re.findall(r"'([^']+)'|\"([^\"]+)\"", _m.group(1))
+        _keys = [a or b for a, b in _keys]
+        for _k in _pane_keys:
+            if _k not in _keys:
+                issues.append("tabs.js 的 KEYS 缺少面板 %s（点击会退回主要内容）" % _k)
+        for _k in _keys:
+            if _k not in _pane_keys:
+                issues.append("tabs.js 的 KEYS 含多余键 %s" % _k)
+else:
+    issues.append("assets/tabs.js 缺失")
+
+# 页头右上角校园背景：图片、清单、样式与轮换脚本
+_bg_js = os.path.join(ROOT, "assets", "hero-bg.js")
+if not os.path.exists(_bg_js):
+    issues.append("assets/hero-bg.js 缺失")
+else:
+    _r = subprocess.run(["node", "--check", _bg_js], capture_output=True, text=True)
+    if _r.returncode != 0:
+        issues.append("hero-bg.js JS 语法错误 %s" % _r.stderr.strip()[:160])
+_css_path = os.path.join(ROOT, "assets", "common.css")
+if os.path.exists(_css_path):
+    _css = open(_css_path, encoding="utf-8").read()
+    if ".hero-bg" not in _css or not re.search(r"mask-image:\s*linear-gradient", _css):
+        issues.append("common.css 缺少 hero-bg 渐隐背景样式")
+else:
+    issues.append("assets/common.css 缺失")
+try:
+    sys.path.insert(0, os.path.join(ROOT, ".build"))
+    import data_campus
+    _campus = data_campus.IMAGES
+    if len(_campus) < 40:
+        issues.append("校园背景图少于 40 张：%d" % len(_campus))
+    for _rel in _campus:
+        if not os.path.exists(os.path.join(ROOT, _rel)):
+            issues.append("校园背景图缺失 %s" % _rel)
+except Exception as _e:
+    issues.append("data_campus.py 无法读取：%s" % _e)
+for tid in TIDS + ["ch1-2/history"]:
+    _p = os.path.join(ROOT, "topics", tid.replace("/", os.sep),
+                      "index.html" if "/" not in tid else "history.html")
+    if not os.path.exists(_p):
+        continue
+    _h = open(_p, encoding="utf-8").read()
+    if 'id="heroBg"' not in _h:
+        issues.append("%s: 缺页头背景层 heroBg" % tid)
+    if "window.CAMPUS_IMAGES" not in _h or "assets/hero-bg.js" not in _h:
+        issues.append("%s: 未注入校园背景图清单或轮换脚本" % tid)
 
 print("检查知识点数:", len(TIDS))
 print("问题数:", len(issues))

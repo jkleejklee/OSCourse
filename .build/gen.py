@@ -1,7 +1,13 @@
 # -*- coding: utf-8 -*-
 """把各知识点内容数据套入统一模板，生成 48 个静态子页面。
 目录与链接定义集中在此，便于后续更新。"""
-import os, io, sys, re
+import os, io, sys, re, json
+
+try:
+    import data_campus
+    CAMPUS_IMAGES = list(data_campus.IMAGES)
+except Exception:
+    CAMPUS_IMAGES = []
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)))
@@ -40,6 +46,7 @@ SHIXIAN_LABEL_OVERRIDE = {"ch1-2": "操作系统发展"}
 
 # 所有页面类型的全称（用于标题与面包屑）
 TYPE_LABELS = {
+    "exercise": "书后习题",
     "zhenti": "历年真题",
     "detail": "知识点讲解",
     "viz": "可视化演示",
@@ -51,6 +58,7 @@ TYPE_LABELS = {
 MAIN_TABS = [
     ("content",  "主要内容"),
     ("viz",      "可视化演示"),
+    ("exercise", "书后习题"),
     ("zhenti",   "历年真题"),
     ("extend",   "知识点扩展"),
     ("shixian",  "真实系统实现"),
@@ -235,8 +243,25 @@ def refs_panel(items):
             '<ul class="ref-list">%s</ul></div>' % "".join(rows))
 
 
+def hero_bg_html():
+    """页头右上角校园背景层（纯 CSS 背景，左侧与标题处渐隐）。"""
+    if not CAMPUS_IMAGES:
+        return ""
+    src = "../../" + CAMPUS_IMAGES[0]
+    return '<div class="hero-bg" id="heroBg" style="background-image:url(\'%s\')"></div>' % src
+
+
+def campus_scripts_html():
+    """注入图片清单与轮换脚本；无图片时静默跳过。"""
+    if not CAMPUS_IMAGES:
+        return ""
+    return ('<script>window.CAMPUS_IMAGES=%s;</script>\n'
+            '<script src="../../assets/hero-bg.js" defer></script>'
+            % json.dumps(CAMPUS_IMAGES, ensure_ascii=False))
+
+
 def build_page(tid, chap_no, title, lead, bodies):
-    core, detail, viz, extend, zhenti, shixian, refs = bodies
+    core, detail, viz, extend, exercise, zhenti, shixian, refs = bodies
     chap_name, chap_en = CHAP[chap_no]
     crumb = ('<div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span>'
              '<span class="cur">第%d章 %s</span><span class="sep">/</span>'
@@ -249,6 +274,7 @@ def build_page(tid, chap_no, title, lead, bodies):
 
     panes = ['<div class="tabpane on" data-pane="content">%s</div>' % content,
              '<div class="tabpane" data-pane="viz" data-script="../../assets/viz_%s.js">%s</div>' % (tid, viz),
+             '<div class="tabpane" data-pane="exercise">%s</div>' % exercise,
              '<div class="tabpane" data-pane="zhenti">%s</div>' % zhenti,
              '<div class="tabpane" data-pane="extend">%s</div>' % relabel(extend, "知识点扩展"),
              '<div class="tabpane" data-pane="shixian">%s</div>' % shixian]
@@ -269,7 +295,7 @@ def build_page(tid, chap_no, title, lead, bodies):
 <div class="shell">
 %s
 <div class="main-col">
-<header class="hero"><div class="hero-inner">
+<header class="hero">%s<div class="hero-inner">
 %s
 <span class="eyebrow">第%d章 · %s</span>
 <h1>%s</h1>
@@ -287,6 +313,7 @@ def build_page(tid, chap_no, title, lead, bodies):
 <button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
 <script src="../../assets/sidebar.js" defer></script>
 <script src="../../assets/tabs.js" defer></script>
+%s
 <div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
   <div class="vid-modal-box">
     <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>
@@ -393,8 +420,8 @@ def build_page(tid, chap_no, title, lead, bodies):
 </html>
 """ % (title,
        ('<link rel="stylesheet" href="../../assets/evolution.css">' if tid == "ch1-2" else ""),
-       side_html(tid), crumb, chap_no, chap_name, title, lead,
-       tabs_bar(tid), "\n".join(panes), pager_html(tid), title)
+       side_html(tid), hero_bg_html(), crumb, chap_no, chap_name, title, lead,
+       tabs_bar(tid), "\n".join(panes), pager_html(tid), campus_scripts_html(), title)
     return html
 
 
@@ -520,7 +547,7 @@ def history_html():
 <div class="shell">
 %s
 <div class="main-col">
-<header class="hero"><div class="hero-inner">
+<header class="hero">%s<div class="hero-inner">
 <div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><a href="index.html#content">第 1 章 · 操作系统概述</a><span class="sep">/</span><span class="cur">计算机发展史</span></div>
 <span class="eyebrow">第 1 章 · 操作系统概述</span>
 <h1>计算机发展史</h1>
@@ -540,6 +567,7 @@ def history_html():
 <div class="side-mask" id="sideMask"></div>
 <button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
 <script src="../../assets/sidebar.js" defer></script>
+%s
 <div class="hist-lightbox" id="histLightbox" hidden>
   <div class="hist-lb-box" role="dialog" aria-modal="true" aria-label="图片大图">
     <button type="button" class="hist-lb-close" id="histLbClose" aria-label="关闭">×</button>
@@ -551,7 +579,8 @@ def history_html():
 <script src="../../assets/annotate.js"></script>
 </body>
 </html>
-""" % (side_html("ch1-2"), chips, "\n".join(sections), script)
+""" % (side_html("ch1-2"), hero_bg_html(), chips, "\n".join(sections),
+       campus_scripts_html(), script)
     return html
 
 
@@ -600,18 +629,25 @@ def main():
                 spec.loader.exec_module(mod)
                 viz_bodies.update(getattr(mod, "BODIES", {}))
 
+    exercise_bodies = {}
+    if os.path.exists(os.path.join(DATA, "data_exercise.py")):
+        import data_exercise
+        exercise_bodies = data_exercise.BODIES
+
     mods = {"core": data_core.BODIES, "detail": detail_bodies, "viz": viz_bodies,
-            "extend": extend_bodies, "zhenti": exam_bodies, "shixian": shixian_bodies}
+            "extend": extend_bodies, "exercise": exercise_bodies,
+            "zhenti": exam_bodies, "shixian": shixian_bodies}
 
     count = 0
     missing = []
     for t in TOPICS:
         tid = t[0]
         bodies = []
-        for key in ("core", "detail", "viz", "extend", "zhenti", "shixian"):
+        for key in ("core", "detail", "viz", "extend", "exercise", "zhenti", "shixian"):
             body = mods[key].get(tid)
-            if not body:
+            if not body and key != "exercise":
                 missing.append(tid + "/" + key)
+            if not body:
                 body = ""
             if key == "shixian" and body:
                 if tid == "ch1-2":

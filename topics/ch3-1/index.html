@@ -14,14 +14,14 @@
 <div class="shell">
 <aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item on" href="../ch3-1/index.html" aria-current="true"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
 <div class="main-col">
-<header class="hero"><div class="hero-inner">
+<header class="hero"><div class="hero-bg" id="heroBg" style="background-image:url('../../media/campus/campus-01.jpg')"></div><div class="hero-inner">
 <div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第3章 内存管理</span><span class="sep">/</span><span class="cur">内存管理基础</span></div>
 <span class="eyebrow">第3章 · 内存管理</span>
 <h1>内存管理基础</h1>
 <p class="lead">地址重定位、连续分配、分页、分段与段页式</p>
 </div></header>
 <div class="wrap">
-<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="exercise" role="tab" aria-selected="false">书后习题</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
 <div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <h4 class="sub-title">地址与重定位</h4>
   <ul>
     <li><strong>逻辑地址</strong>：程序编译后形成的相对地址（虚拟地址）；<strong>物理地址</strong>：内存中真实单元地址。</li>
@@ -41,7 +41,7 @@
       </tbody>
     </table>
   </div>
-  <p>动态分区分配算法：首次适应、最佳适应（容量最接近）、最坏适应（最大分区）、邻近适应（循环首次适应）。</p>
+  <p>动态分区分配算法：首次适应、循环首次适应（邻近适应）、最佳适应、最坏适应；另有快速适应、伙伴系统、哈希算法等索引式算法。</p>
 
   <h4 class="sub-title">分页管理</h4>
   <ul>
@@ -52,7 +52,7 @@
 
   <h4 class="sub-title">分段管理</h4>
   <ul>
-    <li>按程序的逻辑模块（主程序、子程序、数据段等）划分为长度不等的<strong>段</strong>，段表记录段的基址与段长。</li>
+    <li>作业的地址空间被划分为若干个段，每个段定义一组逻辑信息（如主程序、子程序、数据段），各段长度不等，段表记录段的基址与段长。</li>
     <li>优点：便于共享与保护、便于动态增长；缺点：产生外部碎片。</li>
   </ul>
 
@@ -200,7 +200,7 @@
 
 <div class="note">
   <span class="label">关键区别</span><br>
-  分页的目的是<strong>提高内存利用率</strong>，由系统划分、对程序员透明，会产生内部碎片；分段的目的是<strong>便于共享与保护</strong>，按程序逻辑模块划分、对用户可见，会产生外部碎片。段页式把两者结合：先分段以便共享，再分页以消除外部碎片。
+  分页的目的是<strong>提高内存利用率</strong>，由系统划分、对程序员透明，会产生内部碎片；分段把作业地址空间划分为若干段，<strong>每个段定义一组逻辑信息</strong>，按程序逻辑模块划分、对用户可见，会产生外部碎片。段页式把两者结合：先分段以便共享，再分页以消除外部碎片。
 </div>
 </div>
 
@@ -219,7 +219,7 @@
 </div>
 <div class="note">
   <span class="label">动态分区分配算法</span><br>
-  <strong>首次适应</strong>（从头找第一个够用的空闲区）、<strong>最佳适应</strong>（找容量最接近的空闲区）、<strong>最坏适应</strong>（总是选最大的空闲区）、<strong>邻近适应</strong>（循环首次适应，从上次查找处继续）。
+  <strong>首次适应</strong>（从头找第一个够用的空闲区）、<strong>循环首次适应</strong>（邻近适应，从上次查找处继续）、<strong>最佳适应</strong>（找容量最接近的空闲区）、<strong>最坏适应</strong>（总是选最大的空闲区）；另有<strong>快速适应、伙伴系统、哈希算法</strong>等索引式算法。
 </div>
 <div class="trap">
   <span class="label">易错点</span><br>
@@ -364,6 +364,35 @@
       <div class="cn"><b>碎片差异</b>：分页以固定大小页框分配，只有页内碎片；分段按段长分配，会产生段间碎片；段页式兼有分段的逻辑清晰与分页的离散分配优点。</div>
     </div>
   </div>
+</div>
+</div>
+<div class="tabpane" data-pane="exercise">
+<div class="panel">
+<h2 class="sec">习题5</h2>
+<h3 class="sub-title">一、简答题</h3>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">1.</span>存储器管理的基本任务，是为多道程序的并发执行提供良好的存储器环境。请问：<br>“良好的存储器环境”应包含哪几个方面？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">“良好的存储环境”应包含：①让每道程序“各得其所”，在不受干扰的<br>环境中运行，还可以使用户从存储空间的分配、保护等烦琐事务中解脱出来；②向用户提供<br>更大的存储空间，使更多的作业能同时运行，或使更大的作业能在较小的内存空间中运行；<br>③为用户在信息的访问、保护、共享以及动态链接等方面提供方便；④使存储器有较高的利<br>用率。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">2.</span>内存保护是否可以完全由软件实现？为什么？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">内存保护的主要任务，是确保每道程序都只能在自己的内存区中运行。这<br>就要求系统能对每条指令所访问的地址是否超出自己内存区的范围进行越界检查，一旦发生<br>越界，系统应能立即发出越界中断请求，抛弃该指令。若此检查完全用软件实现，则每执行<br>一条指令时，都需要增加若干条指令去执行越界检查，这大大降低了程序的执行速度。因此，<br>越界检查通常由硬件实现，以使指令能够与越界检查并行执行，从而不降低程序的执行速度。<br>当然，越界后的处理仍须由软件配合完成。因此，内存保护是由硬件和软件协同完成的。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">3.</span>（考研真题）请解释什么是重定位？为什么要重定位？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">①将用户程序的相对地址（逻辑地址）转换为绝对地址（物理地址）的过<br>程，称为重定位。②由于在多道程序环境下，多个目标模块的起始地址通常是0，程序中的<br>其他地址都是相对于0 这一起始地址而言的。采用重定位，可根据内存的当前地址使用情况，<br>将装入模块装入内存的适当位置，并确定装入的物理地址，以保证程序运行时存取指令或数<br>据地址的正确。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">4.</span>动态重定位的实现方式有哪几种？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">动态重定位的实现必须有硬件地址变换机构的支持，其具体实现方式主要<br>有以下2 种。<br>（1）连续分配方式下的动态重定位。该方式须在整个系统中设置一个重定位寄存器，<br>用来存放正在执行的作业在内存中的起始地址。当CPU 要存取指令或数据时，硬件地址变<br>换机构会自动将逻辑地址与重定位寄存器的值相加，形成指令或数据的物理地址。<br>（2）离散分配方式下的动态重定位。离散分配方式主要是指分页和分段存储管理方式。<br>重定位过程为：①系统首先必须为每个作业配置一张页（段）表，用来记录作业的每个页（段）<br>对应的内存块号（内存始址和段长），页（段）表被存放在内存中；②整个系统须设置一个<br>页（段）表控制寄存器，用来存放正在执行的作业的页（段）表起始地址和长度；③当CPU<br>要存取指令或数据时，硬件的地址变换机构会自动将逻辑地址分成页号和页内地址两部分<br>（或直接从逻辑地址中获得段号），根据页（段）号到控制寄存器所指示的页（段）表中获<br>得对应的物理块号（或段的内存始址），并与页（段）内地址相加，最终形成物理地址。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">5.</span>可采用哪几种方式将程序装入内存？它们分别适用于何种场合？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">将程序装入内存可采用的方式有：绝对装入方式、重定位装入方式、动态<br>运行时装入方式。绝对装入方式适用于单道程序环境中，重定位装入方式和动态运行时装入<br>方式适用于多道程序环境中。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">6.</span>何为静态链接？静态链接时需要解决哪两个问题？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">静态链接是指在程序运行之前，先将各目标模块及它们所需的库函数链接<br>成一个完整的装入模块，以后不再拆开的链接方式。将几个目标模块链接装配成一个装入模<br>块时，须解决以下2 个问题。<br>（1）修改相对地址。即将除第一个模块外的相对地址修改成装入模块中相应的相对地<br>址。<br>（2）变换外部调用符号。即将每个模块中所用的外部调用符号变换为相对地址。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">7.</span>（考研真题）编写程序时，源代码必须经过编译和链接生成目标代码，请问什么是<br>链接？链接主要解决了什么问题？简述链接的主要类型及其优缺点。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">链接是指由链接程序将编译后形成的一组目标模块以及所需库函数链接在<br>一起，进而形成一个完整的装入模块。<br>链接程序按各个模块的相对地址依次构成统一的从0 号单元开始编址的逻辑地址空间。<br>链接主要有3 种类型。<br>（1）静态链接：在程序运行之前，先将各目标模块及它们所需的库函数链接成一个完<br>整的可执行程序，以后不再拆开。优点：适用范围比较广，不用担心用户机器缺少某个库文<br>件。缺点：①修改或更新某个目标模块时需要重新打开装入模块，这不仅涉及效率问题，而<br>且在很多时候甚至是不可能实现的；②在静态链接中，每个模块必含有目标模块的复制，无<br>法实现共享。<br>（2）装入时动态链接：将用户程序编译后所得到的一组目标模块，采用边装入边链接<br>的方式装入内存。优点：①便于修改和更新，针对动态链接方式，由于各目标模块是分开存<br>放的，因此非常容易修改或更新各目标模块；②便于实现对目标模块的共享，针对装入时链<br>接方式，很容易将一个目标模块链接到几个应用模块上，实现多个应用程序对目标模块的共<br>享。缺点：由于应用程序事先无法确定本次要运行的模块，因此该程序的所有模块要全部装<br>入内存，并在装入时链接在一起。有部分目标模块不会被运行，但也要装入，低效且浪费空<br>间。<br>（3）运行时动态链接：将某些目标模块的链接推迟到程序执行时才进行。优点：在运<br>行时动态链接过程中未用到的目标模块都不会被调入内存和链接，这样不仅能加快程序的装<br>入过程，而且可以大大节省内存空间。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">8.</span>（考研真题）快表和多级页表分别解决了什么问题？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">①快表（TLB）解决了地址变换过程中速度降低的问题。页表一般很大且<br>放在内存中，所以CPU 读取指令、数据需要访问两次内存。TLB 一般由具有并行查询能力<br>的高速缓冲寄存器组成，存储了当前最可能被访问到的页表项。只有在TLB 无法完成地址<br>翻译任务时，才会到内存中查询页表，减少因查询页表而导致的地址变换速度降低。②多级<br>页表解决了单级页表过大而导致的在内存难以找到连续存储空间而无法存储的问题。页表在<br>内存中须连续存储，单级页表会占用大量连续空间。而多级页表将单级页表拆开，从而降低<br>了空间占用，同时使得页表可以离散存储。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">9.</span>为什么要引入交换？交换可分为哪几种类型？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">在多道程序环境下，一方面，在内存中的某些进程会因某事件尚未发生而<br>阻塞，但此时它却占用了大量的内存空间，这样，内存中所有进程都有可能被阻塞，进而发<br>生迫使CPU 停止下来等待的情况；另一方面，有许多作业因内存空间不足会一直驻留在外<br>存上，而不能进入内存运行。这不仅浪费系统资源，而且会降低系统吞吐量。为了解决这一<br>问题，在OS 中引入了交换技术。<br>交换可分为整体交换和部分交换两种类型。整体交换是将整个进程换入/换出，主要用<br>于缓解目前系统中内存不足的这一情况。部分交换是将进程的一部分（页、段）换入/换出，<br>主要用于实现虚拟存储器。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">10.</span>在交换技术中，对文件区管理的目标和对交换空间管理的目标有何不同？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">对文件区管理和对交换空间管理的目标分别为：①对文件区管理的主要目<br>标是提高文件存储空间的利用率，然后才是提高对文件的访问速度，因此，对文件区管理采<br>取的是离散分配方式；②对交换空间管理的主要目标是提高进程换入/换出的速度，然后才<br>是提高文件存储空间的利用率。因此，对交换空间管理采取的是连续分配方式，较少考虑外<br>存中的碎片问题。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">11.</span>为什么说分段系统较分页系统更易实现信息共享和保护？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">①对于分页系统，每个页面是分散存储的，为了实现信息共享和保护，页<br>面之间需要一一对应起来，为此需要建立大量的页表项。②对于分段系统，每个段都从 0<br>开始编址，并采用一段连续的地址空间，这样在实现信息共享和保护时，只须为所要共享与<br>保护的程序设置一个段表项，将其中的起始地址与内存一一对应起来即可。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">12.</span>提高内存利用率的途径主要有哪些？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">内存利用率不高，主要表现为4 种形式：①内存中存在着大量的、分散的、<br>难以利用的碎片；②暂时或长期不能运行的程序和数据占据了大量的存储空间；③当作业较<br>大时，内存中只能装入少量作业，当它们被阻塞时，将使CPU 空闲，从而降低了内存的利<br>用率；④内存中存在着重复的复制。<br>针对上述问题，可采用下述方法提高内存的利用率：①将连续分配方式改为离散分配方<br>式，以减少内存中的碎片；②增加交换机制，将那些暂时不能运行的进程，或暂时不需要的<br>程序和数据，换出至外存，以腾出内存来装入可运行的进程；③引入动态链接机制，当运行<br>中的程序需要调用某段程序时，才将该段程序由外存装入内存；④引入虚拟存储器机制，使<br>更多的作业能装入内存，提高CPU 利用率，也可避免装入本次运行中不会用到的那部分程<br>序和数据；⑤引入存储器共享机制，允许一个正文段或数据段被若干个进程共享，以减少内<br>存中重复的复制。</div></div></details></div>
+<h3 class="sub-title">二、计算题</h3>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">13.</span>（考研真题）假设一个分页存储系统具有快表，多数活动页表项都可以存在于其中。<br>若页表放在内存中，内存访问时间是 1ns，快表的命中率是 85%，快表的访问时间为 0.1ns，<br>则有效存取时间为多少？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">当快表的命中率为85%时，执行一次访问内存操作（有效存取）需要的<br>时间为T=0.185%+（0.1+1）（1-85%）+1=1.25ns</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">14.</span>（考研真题）某基于动态分区存储管理的计算机，其内存容量为 55MB（初始为空<br>闲），采用最佳适应算法，分配和释放的顺序为分配 15MB、分配 30MB、释放 15MB、分<br>配 8MB、分配 6MB，此时内存中最大空闲分区的大小是多少？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">9MB。最佳适应算法是将空闲分区按容量递增形成空闲分区表，分配过<br>程是在空闲分区表中找到第一个大小能满足要求的空闲分区，然后划分分配给作业所需空间，<br>剩余的空闲分区再依次按容量递增重排，直至分配过程结束。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">15.</span>某系统采用页式存储管理策略，拥有逻辑空间 32页，每页 2KB，拥有物理空间 1MB。<br>（1）写出逻辑地址的格式。<br>（2）若不考虑访问权限等，则进程的页表有多少项？每项至少有多少位？<br>（3）如果物理空间减少一半，则页表结构应相应地做怎样的改变？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">（1）该系统拥有逻辑空间32 页，故逻辑地址中页号必须用5 位来描述。<br>而每页为2KB，因此，页内地址必须用 11位来描述，这样即可得到它的逻辑地址格式如下：<br>页号 页内地址<br>（2）每个进程最多有32 个页面，因此，进程的页表项最多为32 项。若不考虑访问权<br>15 01110<br>限等，则页表项中只须给出页所对应的物理块块号，1MB 的物理空间可分成29个内存块，<br>故每个页表项至少有9 位。<br>（3）如果物理空间减少一半，则页表中页表项数仍不变，但每项的长度可减少1 位。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">16.</span>（考研真题）已知某分页系统，内存容量为 64KB，页面大小为 2KB，对一个具有<br>5 个页面的作业，其 0、1、2、3、4 页分别被分配到内存的 1、3、7、5、0 块中。十六进制<br>表示的逻辑地址 0X985、0X3456 所对应的物理地址（用十六进制表示）分别是多少？请写<br>出详细转换过程。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">本问题分步解答如下。<br>（1）逻辑地址0X985H 的物理地址计算。0X985H=100110000101（二进制）。其中，<br>页内偏移为00110000101（低11 位）；页号为1（高位部分）。查页表可知，页号为1 对<br>应物理块号为3，对应的二进制位0011。块内偏移量与页内偏移量相等，因此，物理地址为<br>0X001100110000101=0X1985(十六进制)。<br>（2）逻辑地址 0X3456 的物理地址计算。0X3456= 001101000101 0110（二进制）。<br>其中，页内偏移为10001010110（低11位）；页号为00110（前5 位），转换为十进制为<br>6。由题目可知，6 号页不在页号范围内，因此产生越界中断。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">17.</span>（考研真题）已知某系统页面大小 4KB，每个页表项大小为 4B，采用多层分页策<br>略映射 64 位的用户地址空间。若限定最高层页表只占 1 页，问它可采用几层分页策略。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">由题意可知，该系统的用户地址空间为 264B，而页的大小为4KB，故作业<br>最多可有 264/212=252个页，其页表的大小则为 2524=254B。因此，又可将页表分成242个页<br>表项，并为它建立二级页表，二级页表的大小为244B。依此类推，可知它的3、4、5、6 级<br>页表的长度分别是234B、224B、214B、24B，故必须采取6 层分页策略。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">18.</span>对表 1-5-1 所示的段表，请将逻辑地址（0，137），（1，4 000)，（2，3 600)，（5，<br>230）转换成物理地址。<br><figure class="ex-fig"><img src="../../media/exercise/fig_p33_t1_5_1.png" alt="表 1-5-1 段表" loading="lazy"><figcaption>表 1-5-1 段表</figcaption></figure></div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">本问题分步解答如下。<br>（1）段号0 小于段表长度5，故段号合法；由段表的第0 项可获得段的内存始址为50K，<br>段长为10K；由于段内地址137 小于段长l0K，故段内地址也合法，因此可得出对应的物理<br>地址为50K+137=51337。<br>（2）段号l 小于段表长度，故段号合法；由段表的第1 项可获得段的内存始址为60K，<br>段长为3K；经检查，段内地址4000 超过段长3K，因此产生越界中断。<br>（3）段号2 小于段表长度，故段号合法；由段表的第2 项可获得段的内存始址为70K，<br>段长为5K；故段内地址3600 也合法。因此，可得出对应的物理地址为70K+3600=75280。<br>（4）段号5 等于段表长度，故段号不合法，产生越界中断。</div></div></details></div>
+<h3 class="sub-title">三、综合应用题</h3>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">19.</span>（考研真题）某系统采用动态分区分配方式管理内存，内存空间为 640KB，低端<br>40KB 存放 OS。系统为用户作业分配空间时，从低地址区开始。对下列作业请求序列，画<br>图表示使用首次适应算法进行内存分配和回收后内存的最终映像。作业请求序列如下：<br>作业 1 申请 200KB，作业 2 申请 70KB；<br>作业 3 申请 150KB，作业 2 释放 70KB；<br>作业 4 申请 80KB，作业 3 释放 150KB；<br>作业 5 申请 100KB，作业 6 申请 60KB；<br>作业 7 申请 50KB，作业 6 释放 60KB。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">首次适应算法的思想是把空闲分区按照地址递增的顺序组成一个链表，为<br>进程分配内存时从链首开始查找，直至找到能容纳进程的分区。本题使用首次适应算法进行<br>内存分配和回收后，具体过程如下。<br>（1）初始时OS 存放在0K~40K，40K~600K 为空。<br>（2）作业1 申请200K、作业2 申请70K：OS 存放在0K~40K，作业 1 存放在40K~240K，<br>作业2 存放在240K~310K，310K~600K 为空。<br>（3）作业3 申请150K、作业2 释放70K：OS 存放在0K~40K，作业 1 存放在40K~240K，<br>240K~310K 为空，作业3 存放在310K~460K，460K~600K 为空。<br>（4）作业4 申请80K、作业3 释放150K：OS 存放在0K~40K，作业 1 存放在40K~240K，<br>240K~460K 为空，作业4 存放在460K~540K，540K~600K 为空。<br>（5）作业5 申请100K、作业6申请60K：OS 存放在0K~40K，作业1存放在40K~240K，<br>作业 5 存放在 240K~340K，作业 6 存放在 340K~400K，400K~460K 为空，作业 4 存放在<br>460K~540K，540K~600K 为空。<br>（6）作业7 申请50K，作业6 释放60K：OS 存放在0K~40K。作业 1 存放在40K~240K，<br>作业5 存放在240K~340K 为空，作业7 存放在400K~450K，450K~460K 为空，作业4 存放<br>在460K~540K，540K~600K 为空。<br>因此，内存的最终映像如图1-5-2 所示。<br><figure class="ex-fig"><img src="../../media/exercise/fig_p34_f1_5_2.png" alt="图 1-5-2 内存最终映像" loading="lazy"><figcaption>图 1-5-2 内存最终映像</figcaption></figure></div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">20.</span>某 OS 采用分段存储管理方式，用户区内存为 512KB，空闲块链入空闲块表，分配<br>时截取空块的前半部分（低地址部分），初始时全部空闲。执行申请、释放操作序列 request<br>（300KB）、request（l00KB）、release（300KB）、request（150KB）、request（50KB）、<br>request（90KB）后：<br>（1）若采用首次适应算法，则空闲块表中有哪些空块？（指出大小及起始地址）<br>（2）若采用最佳适应算法，则空闲块表中有哪些空块？（指出大小及起始地址）<br>（3）若随后又要申请 80KB，则针对上述两种情况会产生什么后果？这说明了什么问<br>题？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">（1）采用首次适应算法时的内存分配情况如图1-5-3（a）所示。内存中有两个空闲块。<br>第1 块：起始地址290K，大小10KB。第2 块：起始地址400K，大小112KB。<br>（2）采用最佳适应算法时的内存分配情况如图1-5-3（b）所示。内存中有两个空闲快。<br>第1 块：起始地址240K，大小60KB；第2 块：起始地址450K，大小62KB。<br>（3）若随后又要申请80KB，则首次适应算法可以分配成功，而最佳适应算法则没有<br>足够大的空闲区以供分配。这说明首次适应算法尽可能地使用了低地址部分的空闲区域，留<br>下了高地址部分的大空闲区，因此更有可能满足进程的申请。<br><figure class="ex-fig"><img src="../../media/exercise/fig_p35_f1_5_3.png" alt="图 1-5-3 内存分配情况" loading="lazy"><figcaption>图 1-5-3 内存分配情况</figcaption></figure></div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">21.</span>（考研真题）某计算机内存按字节编址，采用二级分页存储管理，地址结构如下。<br>页目录号（10 位） 页号（10 位） 页内偏移（12 位）<br>请问虚拟地址 2050 1225H 对应的页目录号、页号分别是多少？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">20501225H=0010000001 0100000001 001000100101（二进制）<br>页目录号 页号 页内偏移<br>前10 位、11~20 位。21~32 位分别对应页目录号、页号和页内偏移。页目录号、页号<br>000010000001、000100000001 分别对应的十六进制为081H、101H。</div></div></details></div>
 </div>
 </div>
 <div class="tabpane" data-pane="zhenti"><div class="panel">
@@ -1063,13 +1092,15 @@ Get-Counter '\Memory\Committed Bytes','\Memory\Available MBytes'</code></pre>
 </div>
 <div class="pager"><a href="../ch2-4/index.html"><span class="d">← 上一知识点</span><span class="t">死锁</span></a><a class="nx" href="../ch3-2/index.html"><span class="d">下一知识点 →</span><span class="t">虚拟内存管理</span></a></div>
 </div>
-<footer>408 统考 · 操作系统 · 内存管理基础</footer>
+<footer>408 统考 · 操作系统 · <script>window.CAMPUS_IMAGES=["media/campus/campus-01.jpg", "media/campus/campus-02.jpg", "media/campus/campus-03.jpg", "media/campus/campus-04.jpg", "media/campus/campus-05.jpg", "media/campus/campus-06.jpg", "media/campus/campus-07.jpg", "media/campus/campus-08.jpg", "media/campus/campus-09.jpg", "media/campus/campus-10.jpg", "media/campus/campus-11.jpg", "media/campus/campus-12.jpg", "media/campus/campus-13.jpg", "media/campus/campus-14.jpg", "media/campus/campus-15.jpg", "media/campus/campus-16.jpg", "media/campus/campus-17.jpg", "media/campus/campus-18.jpg", "media/campus/campus-19.jpg", "media/campus/campus-20.jpg", "media/campus/campus-21.jpg", "media/campus/campus-22.jpg", "media/campus/campus-23.jpg", "media/campus/campus-24.jpg", "media/campus/campus-25.jpg", "media/campus/campus-26.jpg", "media/campus/campus-27.jpg", "media/campus/campus-28.jpg", "media/campus/campus-29.jpg", "media/campus/campus-30.jpg", "media/campus/campus-31.jpg", "media/campus/campus-32.jpg", "media/campus/campus-33.jpg", "media/campus/campus-34.jpg", "media/campus/campus-35.jpg", "media/campus/campus-36.jpg", "media/campus/campus-37.jpg", "media/campus/campus-38.jpg", "media/campus/campus-39.jpg", "media/campus/campus-40.jpg"];</script>
+<script src="../../assets/hero-bg.js" defer></script></footer>
 </div>
 </div>
 <div class="side-mask" id="sideMask"></div>
 <button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
 <script src="../../assets/sidebar.js" defer></script>
 <script src="../../assets/tabs.js" defer></script>
+内存管理基础
 <div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
   <div class="vid-modal-box">
     <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>

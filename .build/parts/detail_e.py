@@ -100,7 +100,7 @@ BODIES["ch5-1"] = r"""
   <li><strong>程序轮询</strong> —— CPU 反复读状态寄存器，设备未就绪就一直循环等待（忙等），就绪后收发一个字。</li>
   <li><strong>中断驱动</strong> —— CPU 发完命令就去干别的事；设备就绪后主动发中断，CPU 在中断处理程序中传输一个字。</li>
   <li><strong>DMA</strong> —— CPU 只给出内存起始地址与传送字数，DMA 控制器接管总线直接在设备与内存间搬完整块数据，结束才中断一次。</li>
-  <li><strong>通道</strong> —— 通道（专用 I/O 处理机）执行通道程序，可管理多台设备与多组数据，CPU 仅发出启动指令。</li>
+  <li><strong>通道</strong> —— 通道（专用 I/O 处理机）执行通道程序，以一组数据块的读/写及有关控制管理为单位干预，可管理多台设备与多组数据，实现 CPU、通道和 I/O 设备三者并行，CPU 仅发出启动指令。</li>
 </ol>
 
 <div class="note">
@@ -262,7 +262,7 @@ BODIES["ch5-2"] = r"""
   <path d="M530 226 L520 188" stroke="#E8A33D" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>
   <text x="430" y="290" text-anchor="middle" font-size="12" fill="#7A8699">用户进程只与磁盘上的井打交道，不必直接等待慢速的独占设备</text>
 </svg>
-<figcaption>SPOOLing 组成：预输入程序、井管理程序、缓输出程序 + 输入井 / 输出井</figcaption>
+<figcaption>SPOOLing 组成：输入井 / 输出井、输入 / 输出缓冲区、输入进程 Sp_i、输出进程 Sp_o 与井管理程序</figcaption>
 </figure>
 
 <ol class="steps">
@@ -397,7 +397,7 @@ BODIES["ch5-3"] = r"""
 <thead><tr><th>算法</th><th>选择策略</th><th>优点</th><th>缺点</th></tr></thead>
 <tbody>
 <tr><td><strong>FCFS</strong></td><td>按请求到达顺序</td><td>公平、简单</td><td>寻道距离可能很大，平均等待长</td></tr>
-<tr><td><strong>SSTF</strong></td><td>选距磁头最近的请求</td><td>平均寻道时间短</td><td>远处请求可能<strong>饥饿</strong></td></tr>
+<tr><td><strong>SSTF</strong></td><td>选距磁头最近的请求</td><td>每次寻道时间最短，但不保证平均寻道时间最短</td><td>远处请求可能<strong>饥饿</strong></td></tr>
 <tr><td><strong>SCAN</strong></td><td>单向移动，到端点反向</td><td>兼顾距离与公平，无饥饿</td><td>刚访问过的磁道等待可能较长</td></tr>
 <tr><td><strong>C-SCAN</strong></td><td>单向服务，到头直接回起点</td><td>各位置等待更均匀</td><td>返回空程有额外移动</td></tr>
 <tr><td><strong>LOOK / C-LOOK</strong></td><td>只到最远请求即换向 / 返回</td><td>避免走到端点的无效移动</td><td>需维护请求队列边界</td></tr>

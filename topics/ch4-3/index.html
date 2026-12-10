@@ -14,14 +14,14 @@
 <div class="shell">
 <aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item on" href="../ch4-3/index.html" aria-current="true"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
 <div class="main-col">
-<header class="hero"><div class="hero-inner">
+<header class="hero"><div class="hero-bg" id="heroBg" style="background-image:url('../../media/campus/campus-01.jpg')"></div><div class="hero-inner">
 <div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第4章 文件管理</span><span class="sep">/</span><span class="cur">文件系统实现</span></div>
 <span class="eyebrow">第4章 · 文件管理</span>
 <h1>文件系统实现</h1>
 <p class="lead">外存布局、空闲空间管理、VFS 与挂载</p>
 </div></header>
 <div class="wrap">
-<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="exercise" role="tab" aria-selected="false">书后习题</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
 <div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <h4 class="sub-title">外存布局</h4>
   <p>典型磁盘分区包含：引导块、超级块（记录文件系统参数）、inode 区（各文件元数据）、数据区（文件内容与目录项）。</p>
 
@@ -40,7 +40,7 @@
 
   <h4 class="sub-title">虚拟文件系统与挂载</h4>
   <ul>
-    <li><strong>VFS 虚拟文件系统</strong>：向上提供统一的文件操作接口，向下屏蔽不同具体文件系统（ext、FAT 等）的差异。</li>
+    <li><strong>VFS 虚拟文件系统</strong>：隐藏本地存储设备与远程网络存储设备等各类硬件的具体细节，把文件系统操作与具体细节分离，为所有设备提供统一接口，向上屏蔽 ext、FAT 等不同具体文件系统的差异。</li>
     <li><strong>挂载(mount)</strong>：把某个文件系统接入到目录树的挂载点，使其文件可见、可访问。</li>
   </ul></div>
 <div class="panel">
@@ -259,7 +259,7 @@
   </div>
   <div class="card">
     <h5>统一视图 <span class="tag g">屏蔽差异</span></h5>
-    <p>上层只调用统一接口，VFS 通过函数指针分派到具体文件系统；新增文件系统只要实现规定的操作集并注册即可。</p>
+    <p>VFS 隐藏本地存储设备与远程网络存储设备等硬件细节，把文件系统操作与具体细节分离；上层只调用统一接口，VFS 通过函数指针分派到具体文件系统；新增文件系统只要实现规定的操作集并注册即可。</p>
   </div>
   <div class="card">
     <h5>挂载 <span class="tag r">mount</span></h5>
@@ -400,6 +400,7 @@
   </div>
 </div>
 </div>
+<div class="tabpane" data-pane="exercise"></div>
 <div class="tabpane" data-pane="zhenti"><div class="panel">
 <h2 class="sec">真题 · 知识点对应（共 25 题）</h2>
 <div class="exam">
@@ -990,13 +991,15 @@ Get-Volume | Select-Object DriveLetter,FileSystem,Size,SizeRemaining</code></pre
 </div>
 <div class="pager"><a href="../ch4-2/index.html"><span class="d">← 上一知识点</span><span class="t">目录</span></a><a class="nx" href="../ch5-1/index.html"><span class="d">下一知识点 →</span><span class="t">I/O 基础与控制方式</span></a></div>
 </div>
-<footer>408 统考 · 操作系统 · 文件系统实现</footer>
+<footer>408 统考 · 操作系统 · <script>window.CAMPUS_IMAGES=["media/campus/campus-01.jpg", "media/campus/campus-02.jpg", "media/campus/campus-03.jpg", "media/campus/campus-04.jpg", "media/campus/campus-05.jpg", "media/campus/campus-06.jpg", "media/campus/campus-07.jpg", "media/campus/campus-08.jpg", "media/campus/campus-09.jpg", "media/campus/campus-10.jpg", "media/campus/campus-11.jpg", "media/campus/campus-12.jpg", "media/campus/campus-13.jpg", "media/campus/campus-14.jpg", "media/campus/campus-15.jpg", "media/campus/campus-16.jpg", "media/campus/campus-17.jpg", "media/campus/campus-18.jpg", "media/campus/campus-19.jpg", "media/campus/campus-20.jpg", "media/campus/campus-21.jpg", "media/campus/campus-22.jpg", "media/campus/campus-23.jpg", "media/campus/campus-24.jpg", "media/campus/campus-25.jpg", "media/campus/campus-26.jpg", "media/campus/campus-27.jpg", "media/campus/campus-28.jpg", "media/campus/campus-29.jpg", "media/campus/campus-30.jpg", "media/campus/campus-31.jpg", "media/campus/campus-32.jpg", "media/campus/campus-33.jpg", "media/campus/campus-34.jpg", "media/campus/campus-35.jpg", "media/campus/campus-36.jpg", "media/campus/campus-37.jpg", "media/campus/campus-38.jpg", "media/campus/campus-39.jpg", "media/campus/campus-40.jpg"];</script>
+<script src="../../assets/hero-bg.js" defer></script></footer>
 </div>
 </div>
 <div class="side-mask" id="sideMask"></div>
 <button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
 <script src="../../assets/sidebar.js" defer></script>
 <script src="../../assets/tabs.js" defer></script>
+文件系统实现
 <div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
   <div class="vid-modal-box">
     <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>

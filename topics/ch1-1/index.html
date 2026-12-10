@@ -14,14 +14,14 @@
 <div class="shell">
 <aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item on" href="../ch1-1/index.html" aria-current="true"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item" href="../ch1-2/index.html"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
 <div class="main-col">
-<header class="hero"><div class="hero-inner">
+<header class="hero"><div class="hero-bg" id="heroBg" style="background-image:url('../../media/campus/campus-01.jpg')"></div><div class="hero-inner">
 <div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第1章 操作系统概述</span><span class="sep">/</span><span class="cur">操作系统的基本概念与特征</span></div>
 <span class="eyebrow">第1章 · 操作系统概述</span>
 <h1>操作系统的基本概念与特征</h1>
 <p class="lead">并发、共享、虚拟、异步四大特征与五大功能</p>
 </div></header>
 <div class="wrap">
-<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="exercise" role="tab" aria-selected="false">书后习题</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">真实系统实现</button></nav>
 <div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <div class="def">
     <div class="label">定义</div>
     操作系统是控制和管理计算机硬件与软件资源、合理组织与调度计算机工作流程、方便用户使用的一组程序集合；它是最靠近硬件的一层系统软件，向上为应用程序提供运行环境与接口。
@@ -30,7 +30,7 @@
   <ul>
     <li><strong>并发</strong>：多个程序在一段时间内宏观上同时推进，微观上交替使用 CPU。并发是操作系统最基本的特征。</li>
     <li><strong>共享</strong>：系统资源可供多个并发进程共同使用，分为互斥共享（临界资源同一时刻只允许一个访问）与同时访问（宏观同时、微观交替）。</li>
-    <li><strong>虚拟</strong>：把一个物理实体映射为多个逻辑上的对应实体，包括时分复用（虚拟处理机）与空分复用（虚拟内存、虚拟设备）。</li>
+    <li><strong>虚拟</strong>：把一个物理实体映射为多个逻辑上的对应实体，包括时分复用（虚拟处理机、虚拟设备）与空分复用（虚拟存储）。</li>
     <li><strong>异步</strong>：进程以不可预知的速度向前推进，何时执行、何时暂停由系统调度决定，但只要环境相同，结果应可重现。</li>
   </ul>
   <div class="trap">
@@ -39,11 +39,11 @@
   </div>
   <h4 class="sub-title">五大功能</h4>
   <ul>
-    <li>处理机管理（进程控制、调度、同步互斥）</li>
+    <li>处理机管理（进程控制、进程同步、进程通信、调度；调度分作业调度与进程调度）</li>
     <li>存储器管理（分配、回收、地址映射、内存保护、虚拟内存）</li>
     <li>设备管理（缓冲、分配、驱动、中断处理）</li>
     <li>文件管理（存储空间、目录、文件读写与共享保护）</li>
-    <li>用户接口（命令接口、程序接口即系统调用、图形接口）</li>
+    <li>用户接口（联机命令接口 CLI、脱机用户接口 JCL、图形用户接口 GUI）与程序接口（系统调用）</li>
   </ul></div>
 <div class="panel">
 <h2 class="sec">知识点讲解 · 一图解构</h2>
@@ -94,7 +94,7 @@
 <div class="grid">
   <div class="card"><h5>并发 <span class="tag">核心特征</span></h5><p>多个程序在<strong>同一时间段</strong>内宏观同时推进、微观交替占用 CPU，单核处理器也能实现。</p></div>
   <div class="card"><h5>共享 <span class="tag g">资源维度</span></h5><p>资源可供多个并发进程共同使用：互斥共享（临界资源）与同时访问（宏观同时、微观交替）。</p></div>
-  <div class="card"><h5>虚拟 <span class="tag">复用技术</span></h5><p>时分复用实现虚拟处理机，空分复用实现虚拟内存与虚拟设备，把有限物理资源"变多"。</p></div>
+  <div class="card"><h5>虚拟 <span class="tag">复用技术</span></h5><p>时分复用实现虚拟处理机与虚拟设备，空分复用实现虚拟存储，把有限物理资源"变多"。</p></div>
   <div class="card"><h5>异步 <span class="tag r">推进方式</span></h5><p>进程以不可预知的速度向前推进，但环境相同时结果必须可重现，这也是正确性的底线。</p></div>
 </div>
 </div>
@@ -123,7 +123,7 @@
 
   <g font-size="13" font-weight="700" text-anchor="middle" fill="#16467A">
     <rect x="35" y="120" width="140" height="62" rx="9" fill="#E8F1F9" stroke="#1F5C99"/>
-    <text x="105" y="146">处理机管理</text><text x="105" y="167" font-size="11" font-weight="400" fill="#7A8699">进程控制与调度</text>
+    <text x="105" y="146">处理机管理</text><text x="105" y="167" font-size="11" font-weight="400" fill="#7A8699">控制 / 同步 / 通信 / 调度</text>
     <rect x="195" y="120" width="140" height="62" rx="9" fill="#E8F1F9" stroke="#1F5C99"/>
     <text x="265" y="146">存储器管理</text><text x="265" y="167" font-size="11" font-weight="400" fill="#7A8699">分配与地址映射</text>
     <rect x="355" y="120" width="140" height="62" rx="9" fill="#E8F1F9" stroke="#1F5C99"/>
@@ -131,7 +131,7 @@
     <rect x="515" y="120" width="140" height="62" rx="9" fill="#E8F1F9" stroke="#1F5C99"/>
     <text x="585" y="146">文件管理</text><text x="585" y="167" font-size="11" font-weight="400" fill="#7A8699">目录与存取保护</text>
     <rect x="675" y="120" width="140" height="62" rx="9" fill="#ECF5EE" stroke="#3E8E5A"/>
-    <text x="745" y="146" fill="#2E6E43">用户接口</text><text x="745" y="167" font-size="11" font-weight="400" fill="#7A8699">命令 / 程序 / 图形</text>
+    <text x="745" y="146" fill="#2E6E43">用户接口</text><text x="745" y="167" font-size="11" font-weight="400" fill="#7A8699">CLI / JCL / GUI</text>
   </g>
 
   <path d="M105 182 L105 206" stroke="#1F5C99" stroke-width="2" fill="none"/>
@@ -150,7 +150,7 @@
 
 <div class="note">
   <span class="label">理解线索</span><br>
-  并发与共享由<strong>处理机管理</strong>和<strong>存储器管理</strong>直接支撑；虚拟处理机来自处理机调度，虚拟内存来自存储管理；异步则源于中断与调度。程序接口（系统调用）正是"用户接口"中最重要的一类。
+  并发与共享由<strong>处理机管理</strong>和<strong>存储器管理</strong>直接支撑；虚拟处理机来自处理机调度，虚拟内存来自存储管理；异步则源于中断与调度。程序接口（系统调用）与用户接口并列，用户接口分联机命令 CLI、脱机命令 JCL 与图形 GUI。
 </div>
 </div>
 
@@ -162,7 +162,7 @@
 <tbody>
 <tr><td><strong>并发 / 并行</strong></td><td>并发是同一时间段交替推进，单核即可；并行是同一时刻真正同时执行，需多处理单元</td><td>单核上的多任务 / 多核同时跑两个线程</td></tr>
 <tr><td><strong>互斥共享 / 同时访问</strong></td><td>互斥共享要求同一时刻只允许一个进程访问；同时访问宏观同时、微观仍可能交替</td><td>打印机 / 磁盘文件的读取</td></tr>
-<tr><td><strong>时分复用 / 空分复用</strong></td><td>时分是按时间片轮流使用同一实体；空分是把实体按空间划分给多个对象</td><td>虚拟处理机 / 虚拟内存</td></tr>
+<tr><td><strong>时分复用 / 空分复用</strong></td><td>时分是按时间片轮流使用同一实体；空分是把实体按空间划分给多个对象</td><td>虚拟处理机、虚拟设备 / 虚拟存储</td></tr>
 </tbody>
 </table>
 </div>
@@ -400,6 +400,44 @@
       </table>
     </div>
   </div>
+</div>
+</div>
+<div class="tabpane" data-pane="exercise">
+<div class="panel">
+<h2 class="sec">习题1</h2>
+<h3 class="sub-title">一、简答题</h3>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">1.</span>在计算机系统上配置 OS（operating system，操作系统）的目标是什么？作用主要<br>表现在哪几个方面？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">在计算机系统上配置OS，其主要目标是实现：方便性、有效性、可扩充<br>性和开放性。<br>OS 的作用主要表现在以下 3 个方面：①OS 作为用户与计算机硬件系统之间的接口；<br>②OS 作为计算机系统资源的管理者；③OS 实现了对计算机资源的抽象。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">2.</span>试说明 OS 与硬件、其他系统软件以及用户之间的关系。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">OS 是覆盖在硬件上的第一层软件，它负责管理计算机的硬件和软件资源，<br>并向用户提供良好的界面。OS 与硬件紧密相关，它直接管理着硬件资源，为用户完成所有<br>与硬件相关的操作，极大地方便了用户对硬件资源的使用并提高了硬件资源的利用率。OS<br>是一种特殊的系统软件，也是其他系统软件与硬件之间的接口，其他系统软件运行在OS 的<br>基础之上，可获得OS 提供的大量服务。而一般用户使用计算机除了需要OS 支持外，还需<br>要用到大量的其他系统软件和应用软件，以使其工作更高效。可见，在OS、硬件、其他系<br>统软件以及用户之间存在着如图1-1-1 所示的层次关系。<br><figure class="ex-fig"><img src="../../media/exercise/fig_p2_f1_1_1.png" alt="图 1-1-1 计算机系统的层次关系" loading="lazy"><figcaption>图 1-1-1 计算机系统的层次关系</figcaption></figure></div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">3.</span>试说明推动 OS 发展的主要动力是什么。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">推动OS 形成和发展的主要动力表现在：①计算机系统资源的利用率不断<br>提高；②方便用户；③器件不断更新换代；④计算机体系结构不断发展；⑤新的应用需求不<br>断被提出。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">4.</span>在 OS 中，何为脱机 I/O（input/output，输入/输出）方式和联机 I/O 出方式？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">脱机I/O 方式是指事先将装有用户程序和数据的纸带或卡片装入纸带输入<br>机或卡片机，在外围机的控制下，把纸带或卡片上的数据或程序输入到磁带上，该方式下的<br>I/O 操作由外围机控制完成，并且是在脱离主机的情况下进行的，因此叫作脱机I/O 方式；<br>联机I/O 方式是指程序和数据的I/O 都是在主机的直接控制下进行的。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">5.</span>试说明推动分时系统形成和发展的主要动力是什么。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">推动分时系统形成和发展的主要动力是“为了更好地满足用户的需要”。<br>主要表现在：①CPU（centralprocessingunit，中央处理机）的分时使用缩短了作业的平均周<br>转时间；②人机交互功能的提供使用户能方便地直接控制自己的作业；③主机的共享使多个<br>用户（包括远程用户）能同时使用同一台计算机独立地、互不干扰地处理各自的作业。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">6.</span>实现分时系统的关键问题是什么？应如何解决？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">实现分时系统的关键问题是使用户能与自己的作业进行交互，即用户在自<br>己的终端上键入一条命令以请求系统服务后，系统能及时地接收并处理该命令，并在用户能<br>够接受的时延内将结果返回给用户。<br>及时地接收命令和返回输出结果的实现方式是在系统中配置一个多路卡，并为每个终端<br>配置一个缓冲区用来暂存用户键入的命令和输出的结果。因此，关键要解决的问题是确保在<br>较短的时间内系统中所有的用户程序都能执行一次，从而使用户输入的命令能够得到及时处<br>理。为此，一方面，用户作业被提交后应立即进入内存；另一方面，系统应设置一个被称为<br>时间片的很短的时间，并规定每个程序每次最长只能连续运行一个时间片，如果时间片用完，<br>则不管它是否运行完毕，都必须将CPU 让给下一个作业。通过作业分时共享CPU，所有的<br>作业都可以得到及时的处理，用户的请求亦可得到及时的响应。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">7.</span>为什么要引入实时系统?</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">实时系统是指系统能及时响应外部事件的请求，在规定的时间内完成对外<br>部事件的处理，并控制所有实时任务协调一致地运行。引入实时系统是为了能更好地满足实<br>时控制领域和实时信息处理领域的需要。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">8.</span>什么是 HRT 任务和 SRT 任务？试举例说明。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">①HRT（硬实时）任务是指系统必须满足任务对截止时间的要求，否则可<br>能出现难以预测的结果。例如运载火箭的控制等。②SRT（软实时）任务对截止时间要求并<br>不严格，偶尔错过任务的截止时间，对系统产生的影响不大。例如网页内容的更新、火车售<br>票系统剩余票数的更新等。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">9.</span>试从及时性、交互性及可靠性方面对分时系统与实时系统进行比较。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">本题分步解答如下。<br>（1）从交互性方面来考虑。交互性问题是分时系统的关键问题。在分时系统中，用户<br>可以通过终端与系统进行广泛的人机交互，如文件编辑、数据处理和资源共享等。实时系统<br>也具有交互性，但在实时系统中，交互性仅限于访问系统中某些特定的专用服务程序，即它<br>的交互性具有很大的局限性。<br>（2）从及时性方面来考虑。分时系统的及时性是指用户能在很短的时间间隔内获得系<br>统的响应，此时间间隔是根据人们能接受的等待时间来确定的，一般为2～3s。对实时系统<br>来说，及时性是它的关键问题之一，实时信息系统的及时性要求与分时系统相似，而实时控<br>制系统的及时性要求则是由被控制对象所要求的开始截止时间和完成截止时间决定的，一般<br>为秒级、百毫秒级、毫秒级，甚至更低。<br>（3）从可靠性方面来考虑。可靠性是实时系统的另一个关键问题，实时系统中的任何<br>差错都可能带来巨大的经济损失，甚至导致无法预料的灾难性后果，因此实时系统往往采取<br>多级容错措施来保证系统高度可靠。分时系统虽然也要求可靠，但比实时系统的要求要低。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">10.</span>微机 OS 按运行方式来分，可以分为哪几类？举例说明。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">现在流行的微机OS 按运行方式可以分为以下3 类。<br>（1）单用户单任务OS：只允许一个用户使用计算机，且只允许用户程序作为一个任务<br>运行，主要配置在8 位和16 位微机上。最有代表性的单用户单任务OS 是CP/M（8 位）和<br>MS-DOS（16 位）。<br>（2）单用户多任务OS：只允许一个用户使用计算机，但允许用户把程序分为若干个任<br>务并发执行，从而有效地改善了系统性能。最有代表性的单用户多任务 OS 是由微软公司推<br>出的Windows 系列。<br>（3）多用户多任务OS：允许多个用户通过各自的终端使用一台机器，共享主机系统中<br>的各种资源，而每个用户程序又可进一步分为几个任务，从而可以进一步提高资源利用率和<br>系统吞吐量。最具代表性的多用户多任务OS 是UNIX 系统以及WindowsNT/Server 系列的<br>系统。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">11.</span>OS 具有哪几大特征？它们之间有何关系？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">OS 的特征有并发、共享、虚拟和异步4 个基本特性。它们之间的关系包<br>含以下几个方面。①并发和共享是 OS 最基本的特征。为了提高计算机资源的利用率，OS<br>必然要采用多道程序设计技术，使多个程序共享系统的资源，并发地执行。②并发和共享互<br>为存在的条件。一方面，资源的共享是以程序（进程）的并发执行为条件的，若系统不允许<br>程序并发执行，就不会存在资源共享问题；另一方面，若系统不能对资源共享实施有效管理，<br>协调好各进程对共享资源的访问，也必将影响到程序的并发执行，甚至会使程序无法并发执<br>行。③虚拟性以并发和共享为前提。为了使并发进程能更方便、更有效地共享资源，OS 常<br>采用多种虚拟技术在逻辑上增加CPU 和设备的数量以及存储器的容量，从而解决并发进程<br>对有限的系统资源的共享问题。④异步性是并发和共享的必然结果。OS 允许多个并发进程<br>共享资源、相互合作，使得每个进程的运行过程受到了其他进程的制约，不再“一气呵成”，<br>这必然导致异步这一特征的产生。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">12.</span>是什么原因使 OS 具有异步特征？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">在多道程序环境下，允许多个进程并发执行。但由于资源等因素的限制，<br>进程的执行通常并非“一气呵成”，而是以“走走停停”的方式运行。内存中的每个进程在<br>何时执行，何时暂停，以怎样的速度向前推进，都是不可预知的。故而作业完成的先后次序<br>与进入内存的先后次序并不完全一致，亦即进程是以异步方式运行的。但在有关进程控制及<br>同步机制等的支持下，只要运行环境相同，作业经多次运行都会获得完全相同的结果，因而<br>异步方式是容许的。因此，OS 具有异步特征。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">13.</span>何为 OS 内核？内核的主要功能是什么？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">在现代OS 理论中，一般将OS 划分为若干层次，再将OS 的不同功能分<br>别设置在不同层次中。通常将一些与硬件紧密相关的模块（如中断处理程序等）、各种常用<br>设备的驱动程序以及运行频率较高的模块（如时钟管理、进程调度和公用基本操作模块等）<br>都安排在紧靠硬件的软件层次中，让它们常驻内存，进而形成了所谓的OS 内核。<br>OS 内核的主要功能有：①支撑功能，包括中断处理、时钟管理和原语操作等；②资源<br>管理功能，包括进程管理、存储器管理、设备管理等。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">14.</span>何为原语？何为原子操作？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">原语，是指由若干条指令组成的，用于完成一定功能的一个过程。原子操<br>作，是指一个操作中的所有动作要么全做，要么全不做。换言之，它是一个不可分割的基本<br>单位。因此，原语在执行过程中是不允许被中断的。原子操作在内核态下执行，常驻内存。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">15.</span>（考研真题）什么是用户态和内核态?用户态和内核态是如何切换的?</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">用户态和内核态是 OS 为保障系统安全与稳定而设计的两种CPU 运行模<br>式。用户态是普通应用程序运行时所处的模式。在此模式下，程序只能访问用户空间，无法<br>直接操作硬件设备或执行特权指令。所有对系统核心资源的访问都必须通过操作系统提供的<br>接口（如系统调用）来请求。内核态是OS 内核运行时所处的模式，拥有对系统所有资源的<br>完全控制权。在此模式下，代码可以执行所有CPU 指令，包括特权指令，能够直接访问物<br>理内存、硬件设备以及所有内核数据结构。<br>用户态与内核态之间的切换是OS 实现资源管理与安全保护的核心机制。切换主要由以<br>下3 种事件触发：①系统调用是用户态进程主动请求内核服务的最常见方式。当应用程序需<br>要执行文件读写、网络通信、进程创建等操作时，会执行一条特殊的指令，触发一个软件中<br>断（也称为“陷入”）。CPU 检测到该指令后，会自动将执行模式从用户态切换到内核态，<br>并跳转到内核中对应的系统调用处理程序执行。②中断。当外部硬件设备完成操作或需要服<br>务时，会向CPU 发送一个硬件中断信号。CPU 检测到中断，且当前处于用户态，CPU 会自<br>动切换到内核态，执行内核中对应的中断处理程序来响应设备事件。例如，硬盘读取数据完<br>成后会触发中断，通知内核数据已就绪。③异常。当CPU 在执行用户态程序时，遇到意外<br>或错误事件，会触发一个内部异常。CPU 会立即切换到内核态，由内核的异常处理程序处<br>理该事件。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">16.</span>简述中断处理过程。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">一旦CPU 响应中断，系统就开始进行中断处理。中断处理过程主要包括<br>以3 步。<br>（1）保护被中断进程的现场。为了在中断处理结束后能使进程正确地返回到中断点，<br>系统必须保存当前处理机状态字和程序计数器的值。<br>（2）分析中断原因，转去执行相应的中断处理程序。在多个中断请求同时发生时，处<br>理优先级最高的中断源所发出的中断请求。<br>（3）恢复被中断进程的现场，CPU 继续执行被中断的进程。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">17.</span>处理机管理有哪些主要功能？它们的主要任务是什么？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">处理机管理的主要功能包括进程管理、进程同步、进程通信和处理机调度。<br>各部分的主要任务为：①进程管理，为作业创建进程，撤销已结束进程，控制进程在运行过<br>程中的状态转换；②进程同步，协调多个进程（含线程）的运行；③进程通信，实现在相互<br>合作的进程之间进行信息交换；④处理机调度，包括作业调度和进程调度。作业调度按照一<br>定的算法，从后备队列里选出若干个作业，为它们分配运行所需的资源；进程调度是按照一<br>定的算法从进程的就绪队列中选出一个进程，把处理机分配给它，并设置运行现场，使进程<br>投入执行。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">18.</span>存储器管理有哪些主要功能？它们的主要任务是什么？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">存储器管理的主要功能有内存分配、内存保护、地址映射和内存扩充。各<br>部分的主要任务为：①内存分配，为每道程序分配内存；②内存保护，确保每道程序仅在自<br>己的内存空间运行，彼此互不干扰；③地址映射，将地址空间的逻辑地址转换为内存空间对<br>应的物理地址；④内存扩充，即从逻辑上扩充内存，实现请求调入功能和置换功能等。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">19.</span>设备管理有哪些主要功能？它们的主要任务是什么？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">设备管理的主要功能包括缓冲管理、设备分配、设备处理以及设备虚拟等。<br>各部分的主要任务包括：①完成用户提出的I/O 请求，为用户进程分配所需的I/O 设备，并<br>完成指定的I/O 操作；②提高 CPU 和I/O 设备的利用率，提高I/O 速度，方便用户使用I/O<br>设备。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">20.</span>文件管理有哪些主要功能？它们的主要任务是什么？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">文件管理的主要功能有文件存储空间的管理、目录管理、文件的读/写管<br>理和保护。其主要任务是对用户文件和系统文件进行管理以方便用户使用，并保证文件安全。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">21.</span>现代 OS 的新功能有哪些？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">现代OS 是在传统OS 的基础上发展而来的，它除了具有传统OS 的功能<br>外，还具有保障系统安全、支持用户通过联网获取服务和可处理多媒体信息等功能。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">22.</span>（考研真题）与宏内核 OS 相比，微内核 OS 具有哪些优点和不足？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">微内核OS 就有可靠性高、较高的安全性（微内核足够小，设计复杂性低，<br>出错率低，可靠性高）、较强的可扩展性（在不改动内核的请款下，可以进行服务器的扩展）。<br>但是微内核OS 的性能较差，因为需要频繁地在核心态和用户态之间进行切换，OS 的执行<br>开销偏大。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">23.</span>外核 OS 的基本思想是什么？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">外核基本思想是：内核不提供传统OS 中的进程、虚拟存储等抽象事物，<br>而是专注于物理资源的隔离（保护）与复用。具体来说，在基于外核结构的OS 中，内核负<br>责保护系统资源，而硬件资源的管理职责则委托给应用程序，这样，OS 就可以做到在保证<br>资源安全的前提下，减少对应用程序的限制，充分满足应用程序对硬件资源的不同需求。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">24.</span>什么是系统调用？系统调用与一般用户程序和库函数有什么区别？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">系统调用是OS 提供给程序员的唯一接口。程序员利用系统调用，在源程<br>序层面动态请求和释放系统资源，并调用系统中已有的系统功能来完成那些与机器硬件部分<br>相关的工作以及控制程序的执行速度等。因此，系统调用像一个“黑箱子”，对用户屏蔽了<br>OS 的具体动作而只提供有关的功能。<br>系统调用与一般用户程序、库函数的区别在于：①系统调用是在核心态执行，调用它们<br>时需要一个类似于硬件中断处理的中断处理机制来提供系统服务；②普通的用户程序是直接<br>为用户完成某特定功能所设计的，它们一般在用户态执行。③库函数是把函数放到库里供别<br>人使用的一种方式，是面向应用开发、方便人们编程的。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">25.</span>（考研真题）执行系统调用的过程包括如下主要操作：①返回用户态；②执行陷入<br>(trap)指令；③传递系统调用参数；④执行相应的服务程序 ，请问他们的执行顺序是什么？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">执行系统调用的过程是首先正在运行的进程先传递系统调用参数，然后由<br>陷入指令负责将用户态转化为内核态，并将返回地址压入堆栈以备后用，接下来CPU 执行<br>相应的内核态服务程序，最后返回用户态。所以依次应该为：③→②→④→①。</div></div></details></div>
+<h3 class="sub-title">二、计算题</h3>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">26.</span>设有 3 道程序 A、B、C，它们按照优先次序（A→B→C）顺序执行，它们的计算<br>时间和 I/O 操作时间如表 1-1-1 所示，假设 3 道程序以串行方式使用相同的设备进行 I/O 操<br>作，试画出单道程序运行和多道程序运行的时间关系图，并计算完成这 3 道程序所需花费<br>的时间。<br><figure class="ex-fig"><img src="../../media/exercise/fig_p6_t1_1_1.png" alt="表 1-1-1 时间表 单位：ms" loading="lazy"><figcaption>表 1-1-1 时间表 单位：ms</figcaption></figure></div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">计算时间是指CPU 处理时间，I/O 操作时间是指输入与输出时间。3 个程<br>序共享I/O 设备，即串行使用 I/O 设备。<br>（1）单道程序运行时，3 道程序串行执行，即先执行 A、再执行 B、最后执行C，时<br>间关系图如图1-1-2 所示。<br><figure class="ex-fig"><img src="../../media/exercise/fig_p6_f1_1_2.png" alt="图 1-1-2 单道运行时间关系图" loading="lazy"><figcaption>图 1-1-2 单道运行时间关系图</figcaption></figure><br>单道运行时，3 道程序使用的时间为：（30+40+10）+（60+30+10）+（20+40+20）=260ms。<br>（2）多道程序运行时，3 道程序的计算与I/O 操作可部分并行，分为非立即抢占式和<br>立即抢占式两种，运行时间关系如图1-1-3 和图1-1-4 所示。<br>多道程序运行时，3 道程序非立即抢占式的总时间为 180ms，立即抢占式的总时间为<br>190ms。<br><figure class="ex-fig"><img src="../../media/exercise/fig_p7_f1_1_3.png" alt="图 1-1-3 多道运行非立即抢占式运行时间关系图" loading="lazy"><figcaption>图 1-1-3 多道运行非立即抢占式运行时间关系图</figcaption></figure><br><figure class="ex-fig"><img src="../../media/exercise/fig_p7_f1_1_4.png" alt="图 1-1-4 多道运行立即抢占式运行时间关系图" loading="lazy"><figcaption>图 1-1-4 多道运行立即抢占式运行时间关系图</figcaption></figure></div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">27.</span>（考研真题）一个多道批处理系统中仅有 P1和 P2两个作业，P2比 P1晚 5ms 到达，<br>它们的计算和 I/O 操作顺序如下。<br>P1：计算 60ms，I/O 操作 80ms，计算 20ms。<br>P2：计算 120ms，I/O 操作 40ms，计算 40ms。<br>不考虑调度和切换时间，请计算完成两个作业需要的最少时间。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">作业执行时间关系如图 1-1-5 所示。由于多道批处理系统中，P1与P2可以<br>部分并行，因此，P1先到达系统，其会先占用CPU 进行计算（到60ms），然后执行I/O 操<br>作时间是60ms~140ms；而在P1执行I/O 操作的过程中，P2可获得CPU 运行120ms，到180ms<br>结束；当P1执行完它的I/O 操作后，执行计算，此时 CPU 正被P2占用，P1须等P2执行完<br>后才能获得CPU 执行剩余的20ms，执行完成后退出系统；此时，P2会执行I/O 操作40ms，<br>到220ms；最后P2获得CPU 运行剩余的40ms（计算），到260ms 结束。由图1-1-5 可知，<br>完成两个作业需要的最少时间为260ms。<br><figure class="ex-fig"><img src="../../media/exercise/fig_p7_f1_1_5.png" alt="图 1-1-5 作业运行时间关系图" loading="lazy"><figcaption>图 1-1-5 作业运行时间关系图</figcaption></figure></div></div></details></div>
+<h3 class="sub-title">三、综合应用题</h3>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">28.</span>OS 的概念、特征、功能是什么？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">该问题分步解答如下。<br>（1）OS 是一组控制和管理计算机硬件和软件资源、合理地对各类作业进行调度以方便<br>用户使用计算机的程序集合。OS 是配置在计算机硬件上的第一层系统软件，是对硬件系统<br>的首次扩充；是硬件系统和应用软件间的桥梁；是用户与计算机硬件交互的接口；是计算机<br>系统资源的管理者。<br>（2）OS 的4 个特征：并发、共享、虚拟，异步。①并发：一段时间间隔内多个进程（线<br>程）并行执行，是宏观上的并行，微观上的串行。②共享：系统中资源可供内存中多个并发<br>执行的进程或线程共同使用。③虚拟：通过某种技术将物理实体变为若干个逻辑上的对应物。<br>④异步：进程以人们不可预知的速度向前推进，每次运行只要环境相同，则结果必定一致。<br>（3）OS 的5 大功能：处理器管理、存储器管理、设备管理、文件管理、接口管理。①<br>处理器管理：进程（线程）是处理机调度的单位，因此对外理器的管理实际上是对进程（线<br>程）的管理。②存储器管理：内存的分配回收、地址转换、虚拟内存的实现等。③设备管理：<br>设备的分配回收、缓冲区管理、磁盘调度、虚拟设备等。④文件管理：文件存储空间的管理、<br>文件目录管理、文件共享与保护等。⑤接口管理：用户接口、程序接口、命令接口和网络接<br>口。</div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">29.</span>（考研真题）若某计算问题的执行情况如图 1-1-6 所示。<br><figure class="ex-fig"><img src="../../media/exercise/fig_p8_f1_1_6.png" alt="图 1-1-6 计算问题执行情况" loading="lazy"><figcaption>图 1-1-6 计算问题执行情况</figcaption></figure><br>则请回答下列问题。<br>（1）叙述该计算问题中处理机、输入机和打印机是如何协同工作的。<br>（2）计算在图 1-1-6 所示执行情况处理机的利用率。<br>（3）简述处理机利用率不高的原因。<br>（4）请画出能提高处理机利用率的执行方案。</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">（1）处理机、输入机和打印机是按照输入→处理→打印的顺序依次执行<br>的，输入机为处理机提供数据，处理机得到数据后进行处理，处理结果通过打印机打印输出。<br>输入机读取一批数据，花费时间为100；处理机对这批数据进行计算，花费时间为20；打印<br>机打印处理机的计算结果，花费时间为40。<br>（2）处理机的利用率=[20/（100+20+40）]×100%=12.5%。<br>（3）当一道程序在运行中发出I/O 请求后，处理机只能处于等待状态，即必须等 I/O<br>完成后才能继续运行，因此处理机会长时间处于空闲状态，这会导致其利用率不高。<br>（4）采用多道程序设计技术使处理机、输入机和打印机之间并行工作，可以提高处理<br>机的利用率，如图1-1-7 所示。<br><figure class="ex-fig"><img src="../../media/exercise/fig_p8_f1_1_7.png" alt="图 1-1-7 并行工作时计算问题执行情况" loading="lazy"><figcaption>图 1-1-7 并行工作时计算问题执行情况</figcaption></figure></div></div></details></div>
+<div class="exam ex-item"><div class="exam-stem"><span class="ex-no">30.</span>（考研真题）某计算机用硬盘作为启动盘，硬盘第一个扇区存放主引导记录，其中<br>包含磁盘引导程序和分区表。磁盘引导程序用于选择要引导哪个分区的 OS，分区表记录硬<br>盘上各分区的位置等描述信息。硬盘被划分成若干个分区，每个分区的第一个扇区存放分<br>区引导程序，用于引导该分区中的 OS。系统采用多阶段引导方式，除了执行磁盘引导程序<br>和分区引导程序外，还需要执行 ROM 中的引导程序。请问：系统启动过程中 OS 的初始化<br>程序、分区引导程序、ROM 中的引导程序、磁盘引导程序的执行顺序是什么？</div><details class="fold"><summary>参考答案</summary><div class="fold-body"><div class="ans">执行顺序依次是ROM 中的引导程序、磁盘引导程序、分区引导程序、OS<br>的初始化程序。<br>（1）ROM 中的引导程序：系统上电后，CPU 首先执行固化在ROM 中的引导程序，完<br>成硬件自检并初始化关键硬件模块。<br>（2）磁盘引导程序：ROM 引导程序将硬盘第一个扇区（主引导记录）加载到内存，并<br>执行其中的磁盘引导程序，通过分区表定位活动分区。<br>（3）分区引导程序：磁盘引导程序从活动分区的第一个扇区加载分区引导程序，由其<br>进一步定位OS 核心文件。<br>（4）OS 的初始化程序：分区引导程序最终加载根目录下的启动管理器（如 Windows<br>的ntoskrnl.exe 或Linux 的init），完成OS 初始化并进入用户界面。</div></div></details></div>
 </div>
 </div>
 <div class="tabpane" data-pane="zhenti"><div class="panel">
@@ -666,13 +704,15 @@ Get-Process | Select-Object -First 10 Name, Id, PriorityClass</code></pre>
 </div>
 <div class="pager"><a href="../../index.html"><span class="d">← 返回</span><span class="t">大纲首页</span></a><a class="nx" href="../ch1-2/index.html"><span class="d">下一知识点 →</span><span class="t">操作系统的发展与分类</span></a></div>
 </div>
-<footer>408 统考 · 操作系统 · 操作系统的基本概念与特征</footer>
+<footer>408 统考 · 操作系统 · <script>window.CAMPUS_IMAGES=["media/campus/campus-01.jpg", "media/campus/campus-02.jpg", "media/campus/campus-03.jpg", "media/campus/campus-04.jpg", "media/campus/campus-05.jpg", "media/campus/campus-06.jpg", "media/campus/campus-07.jpg", "media/campus/campus-08.jpg", "media/campus/campus-09.jpg", "media/campus/campus-10.jpg", "media/campus/campus-11.jpg", "media/campus/campus-12.jpg", "media/campus/campus-13.jpg", "media/campus/campus-14.jpg", "media/campus/campus-15.jpg", "media/campus/campus-16.jpg", "media/campus/campus-17.jpg", "media/campus/campus-18.jpg", "media/campus/campus-19.jpg", "media/campus/campus-20.jpg", "media/campus/campus-21.jpg", "media/campus/campus-22.jpg", "media/campus/campus-23.jpg", "media/campus/campus-24.jpg", "media/campus/campus-25.jpg", "media/campus/campus-26.jpg", "media/campus/campus-27.jpg", "media/campus/campus-28.jpg", "media/campus/campus-29.jpg", "media/campus/campus-30.jpg", "media/campus/campus-31.jpg", "media/campus/campus-32.jpg", "media/campus/campus-33.jpg", "media/campus/campus-34.jpg", "media/campus/campus-35.jpg", "media/campus/campus-36.jpg", "media/campus/campus-37.jpg", "media/campus/campus-38.jpg", "media/campus/campus-39.jpg", "media/campus/campus-40.jpg"];</script>
+<script src="../../assets/hero-bg.js" defer></script></footer>
 </div>
 </div>
 <div class="side-mask" id="sideMask"></div>
 <button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
 <script src="../../assets/sidebar.js" defer></script>
 <script src="../../assets/tabs.js" defer></script>
+操作系统的基本概念与特征
 <div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
   <div class="vid-modal-box">
     <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>

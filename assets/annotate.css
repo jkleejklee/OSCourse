@@ -7,9 +7,9 @@
 .ann-bar{
   position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
   z-index:1800;display:flex;align-items:center;gap:3px;padding:5px 8px;
-  border:1px solid rgba(0,0,0,.10);border-radius:999px;
-  background:rgba(255,255,255,.88);box-shadow:0 6px 24px rgba(0,0,0,.18);
-  backdrop-filter:blur(10px);font-family:inherit;user-select:none;-webkit-user-select:none;
+  border:1px solid rgba(255,255,255,.38);border-radius:999px;
+  background:rgba(255,255,255,.52);box-shadow:0 6px 24px rgba(0,0,0,.12);
+  backdrop-filter:blur(12px);font-family:inherit;user-select:none;-webkit-user-select:none;
 }
 .ann-btn{
   width:42px;height:42px;flex:none;padding:0;margin:0;
@@ -28,6 +28,29 @@
 .ann-split{position:relative;display:flex;align-items:center}
 .ann-pen-ico{display:flex;width:22px;height:22px;align-items:center;justify-content:center}
 .ann-pen-ico svg{width:22px;height:22px}
+
+/* 页面缩放：白色透明胶囊 − 100 + */
+.ann-zoomctl{
+  display:flex;align-items:center;gap:10px;height:42px;
+  margin-left:6px;padding:0 11px;box-sizing:border-box;
+  border:1px solid rgba(0,0,0,.08);border-radius:999px;
+  background:rgba(255,255,255,.55);color:#3b4654;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 2px 8px rgba(0,0,0,.10);
+  backdrop-filter:blur(6px);
+}
+.ann-zoom-btn{
+  width:22px;height:22px;flex:none;padding:0;margin:0;
+  display:flex;align-items:center;justify-content:center;
+  border:0;border-radius:50%;background:transparent;color:#3b4654;
+  font:400 20px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  cursor:pointer;transition:background .14s;
+}
+.ann-zoom-btn:hover{background:rgba(0,0,0,.06)}
+.ann-zoom-btn:focus-visible{outline:2px solid #79b8ff;outline-offset:1px}
+.ann-zoom-val{
+  min-width:30px;text-align:center;font-family:var(--mono,ui-monospace,monospace);
+  font-size:14px;font-weight:600;letter-spacing:.02em;
+}
 
 /* 笔菜单：浅灰面板，带指向笔按钮的小尖角 */
 .ann-menu{
@@ -103,6 +126,9 @@ body.ann-zoom-active,body.ann-zoom-active *{cursor:zoom-in !important}
   .ann-bar{bottom:10px;padding:4px 5px;gap:1px}
   .ann-btn{width:36px;height:36px}
   .ann-btn svg{width:19px;height:19px}
+  .ann-zoomctl{height:36px;gap:7px;margin-left:3px;padding:0 8px}
+  .ann-zoom-btn{width:18px;height:18px;font-size:17px}
+  .ann-zoom-val{min-width:25px;font-size:12px}
   .ann-menu{max-width:calc(100vw - 20px)}
   .ann-swatches{gap:5px;padding:2px 4px 0}
   .ann-sw{width:22px;height:22px}

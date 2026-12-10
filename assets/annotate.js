@@ -25,6 +25,8 @@
   var ZOOMS = [1, 1.5, 2, 3];
 
   var bar, penBtn, penIcon, penMenu, canvas, ctx, lens, lensView, laserDot;
+  var zoomCtl, zoomVal;
+  var pageZoom = 100;
   var mode = 'browse';                 // browse | pen | eraser | zoom | laser
   var penKind = 'pen';                 // pen | highlighter
   var color = '#E1251B';
@@ -123,6 +125,31 @@
     bar.appendChild(split);
 
     bar.appendChild(makeBtn('zoom', 'zoom', '放大镜'));
+
+    // 页面缩放控件：− 100 +，深色胶囊，与截图一致
+    zoomCtl = document.createElement('div');
+    zoomCtl.className = 'ann-zoomctl';
+    zoomCtl.setAttribute('role', 'group');
+    zoomCtl.setAttribute('aria-label', '页面缩放');
+    var minus = document.createElement('button');
+    minus.type = 'button';
+    minus.className = 'ann-zoom-btn';
+    minus.setAttribute('data-zoom-step', '-1');
+    minus.setAttribute('aria-label', '缩小页面');
+    minus.textContent = '−';
+    zoomVal = document.createElement('span');
+    zoomVal.className = 'ann-zoom-val';
+    zoomVal.textContent = '100';
+    var plus = document.createElement('button');
+    plus.type = 'button';
+    plus.className = 'ann-zoom-btn';
+    plus.setAttribute('data-zoom-step', '1');
+    plus.setAttribute('aria-label', '放大页面');
+    plus.textContent = '+';
+    zoomCtl.appendChild(minus);
+    zoomCtl.appendChild(zoomVal);
+    zoomCtl.appendChild(plus);
+    bar.appendChild(zoomCtl);
 
     document.body.appendChild(bar);
 
@@ -308,6 +335,42 @@
     if (next !== zoomIdx){ zoomIdx = next; lensAt(); }
   }
 
+  /* ---------- 页面缩放：整页 zoom，放大时收起左侧目录，不与浏览器缩放联动 ---------- */
+  function scaleInk(ratio){
+    strokes.forEach(function(s){
+      s.pts.forEach(function(p){ p.x *= ratio; p.y *= ratio; });
+    });
+  }
+  function updateSidebarForZoom(pct){
+    var side = document.getElementById('side');
+    var mask = document.getElementById('sideMask');
+    if (pct > 100){
+      document.body.classList.add('page-zoom-collapsed');
+      if (side) side.classList.remove('open');
+      if (mask) mask.classList.remove('on');
+      document.body.classList.remove('side-open');
+      document.body.style.overflow = '';
+    } else {
+      document.body.classList.remove('page-zoom-collapsed');
+    }
+  }
+  function setPageZoom(next){
+    var pct = clamp(Math.round(next / 10) * 10, 50, 200);
+    if (pct === pageZoom) return;
+    var ratio = pct / pageZoom;
+    pageZoom = pct;
+    if (Math.abs(ratio - 1) > 0.0001) scaleInk(ratio);
+    document.documentElement.style.zoom = String(pct / 100);
+    zoomVal.textContent = String(pct);
+    updateSidebarForZoom(pct);
+    redraw();
+    if (mode === 'zoom'){
+      lensReady = false;
+      buildLensSource();
+      lensAt();
+    }
+  }
+
   /* ---------- 模式切换 ---------- */
   function updatePenIcon(){
     penIcon.innerHTML = penKind === 'highlighter'
@@ -345,6 +408,13 @@
   /* ---------- 事件 ---------- */
   function bind(){
     penBtn.addEventListener('click', function(e){ e.stopPropagation(); toggleMenu(); });
+
+    Array.prototype.forEach.call(bar.querySelectorAll('[data-zoom-step]'), function(b){
+      b.addEventListener('click', function(e){
+        e.stopPropagation();
+        setPageZoom(pageZoom + parseInt(b.getAttribute('data-zoom-step'), 10) * 10);
+      });
+    });
 
     Array.prototype.forEach.call(bar.querySelectorAll('[data-ann-tool]'), function(b){
       if (b === penBtn) return;

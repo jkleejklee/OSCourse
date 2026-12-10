@@ -14,14 +14,14 @@
 <div class="shell">
 <aside class="side" id="side"><div class="side-head"><a class="side-brand" href="../../index.html"><b>408</b><span class="bt"><span>操作系统</span><i>16 个核心知识点</i></span></a><button type="button" class="side-close" id="sideClose" aria-label="关闭菜单">×</button></div><nav class="side-nav"><div class="side-ch"><em>01</em>操作系统概述</div><a class="side-item" href="../ch1-1/index.html"><span class="side-no">1.1</span><span>操作系统的基本概念与特征</span></a><a class="side-item on" href="../ch1-2/index.html" aria-current="true"><span class="side-no">1.2</span><span>操作系统的发展与分类</span></a><a class="side-item" href="../ch1-3/index.html"><span class="side-no">1.3</span><span>程序运行环境</span></a><a class="side-item" href="../ch1-4/index.html"><span class="side-no">1.4</span><span>操作系统结构、引导与虚拟机</span></a><div class="side-ch"><em>02</em>进程管理</div><a class="side-item" href="../ch2-1/index.html"><span class="side-no">2.1</span><span>进程与线程</span></a><a class="side-item" href="../ch2-2/index.html"><span class="side-no">2.2</span><span>CPU 调度与上下文切换</span></a><a class="side-item" href="../ch2-3/index.html"><span class="side-no">2.3</span><span>同步与互斥</span></a><a class="side-item" href="../ch2-4/index.html"><span class="side-no">2.4</span><span>死锁</span></a><div class="side-ch"><em>03</em>内存管理</div><a class="side-item" href="../ch3-1/index.html"><span class="side-no">3.1</span><span>内存管理基础</span></a><a class="side-item" href="../ch3-2/index.html"><span class="side-no">3.2</span><span>虚拟内存管理</span></a><div class="side-ch"><em>04</em>文件管理</div><a class="side-item" href="../ch4-1/index.html"><span class="side-no">4.1</span><span>文件系统基础</span></a><a class="side-item" href="../ch4-2/index.html"><span class="side-no">4.2</span><span>目录</span></a><a class="side-item" href="../ch4-3/index.html"><span class="side-no">4.3</span><span>文件系统实现</span></a><div class="side-ch"><em>05</em>I/O 管理</div><a class="side-item" href="../ch5-1/index.html"><span class="side-no">5.1</span><span>I/O 基础与控制方式</span></a><a class="side-item" href="../ch5-2/index.html"><span class="side-no">5.2</span><span>设备独立软件</span></a><a class="side-item" href="../ch5-3/index.html"><span class="side-no">5.3</span><span>外存管理与磁盘调度</span></a></nav><div class="side-foot"><a href="../../index.html">← 返回大纲首页</a></div></aside>
 <div class="main-col">
-<header class="hero"><div class="hero-inner">
+<header class="hero"><div class="hero-bg" id="heroBg" style="background-image:url('../../media/campus/campus-01.jpg')"></div><div class="hero-inner">
 <div class="crumb"><a href="../../index.html">大纲首页</a><span class="sep">/</span><span class="cur">第1章 操作系统概述</span><span class="sep">/</span><span class="cur">操作系统的发展与分类</span></div>
 <span class="eyebrow">第1章 · 操作系统概述</span>
 <h1>操作系统的发展与分类</h1>
 <p class="lead">从手工操作到批处理、分时、实时及网络分布式系统</p>
 </div></header>
 <div class="wrap">
-<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">操作系统发展</button></nav>
+<nav class="tabbar tabbar-main" role="tablist"><button type="button" class="tab on" data-tab="content" role="tab" aria-selected="true">主要内容</button><button type="button" class="tab" data-tab="viz" role="tab" aria-selected="false">可视化演示</button><button type="button" class="tab" data-tab="exercise" role="tab" aria-selected="false">书后习题</button><button type="button" class="tab" data-tab="zhenti" role="tab" aria-selected="false">历年真题</button><button type="button" class="tab" data-tab="extend" role="tab" aria-selected="false">知识点扩展</button><button type="button" class="tab" data-tab="shixian" role="tab" aria-selected="false">操作系统发展</button></nav>
 <div class="tabpane on" data-pane="content"><div class="panel core"><h2 class="sec">核心知识点</h2>  <div class="table-wrap">
     <table>
       <thead><tr><th>阶段</th><th>核心特征</th><th>优缺点</th></tr></thead>
@@ -30,8 +30,8 @@
         <tr><td><strong>单道批处理</strong></td><td>作业成批提交，内存中只放一道作业，顺序执行</td><td>自动转接，但 CPU 与 I/O 仍串行，利用率低</td></tr>
         <tr><td><strong>多道批处理</strong></td><td>内存中放多道作业，并发运行，宏观并行微观交替</td><td>资源利用率高、吞吐量大；无交互能力，平均周转时间长</td></tr>
         <tr><td><strong>分时系统</strong></td><td>多个终端用户分时共享一台主机，时间片轮转</td><td>多路性、独立性、及时性、交互性；不保证实时响应</td></tr>
-        <tr><td><strong>实时系统</strong></td><td>及时响应外部事件，在规定时限内完成处理</td><td>及时性、可靠性高；分实时控制与实时信息处理</td></tr>
-        <tr><td><strong>网络 / 分布式 / 嵌入式</strong></td><td>网络 OS 提供共享与通信；分布式 OS 协同多机；嵌入式 OS 面向专用设备</td><td>按应用场景划分</td></tr>
+        <tr><td><strong>实时系统</strong></td><td>及时响应外部事件请求，在规定时间内完成处理，并控制所有实时任务协调一致地运行</td><td>及时性、可靠性高；分实时控制与实时信息处理</td></tr>
+        <tr><td><strong>网络 / 分布式 / 嵌入式</strong></td><td>网络 OS 在网络环境下管理和控制网络资源，实现数据通信与资源共享并提供接口；分布式 OS 是配置在松耦合多处理机系统上的公用 OS；嵌入式 OS 面向专用设备</td><td>按应用场景划分</td></tr>
       </tbody>
     </table>
   </div></div>
@@ -97,8 +97,8 @@
 
 <div class="grid">
   <div class="card"><h5>多道批处理 <span class="tag g">利用率</span></h5><p>内存同时放多道作业，宏观并行、微观交替；吞吐量大，但无交互能力、平均周转时间长。</p></div>
-  <div class="card"><h5>分时系统 <span class="tag">交互性</span></h5><p>多个终端用户按时间片轮流使用主机，具有多路性、独立性、及时性与交互性。</p></div>
-  <div class="card"><h5>实时系统 <span class="tag r">时限</span></h5><p>在规定时限内完成对外部事件的处理，强调及时性与可靠性，分实时控制与实时信息处理。</p></div>
+  <div class="card"><h5>分时系统 <span class="tag">交互性</span></h5><p>一台主机连接多个带显示器与键盘的终端，多个用户共享主机资源、以交互方式使用计算机并按时间片轮转，具有多路性、独立性、及时性与交互性。</p></div>
+  <div class="card"><h5>实时系统 <span class="tag r">时限</span></h5><p>及时响应外部事件请求，在规定时间内完成处理，并控制所有实时任务协调一致地运行；强调及时性与可靠性，分实时控制与实时信息处理。</p></div>
 </div>
 </div>
 
@@ -165,7 +165,7 @@
 <tr><td><strong>多道批处理</strong></td><td>提高资源利用率与吞吐量</td><td>多道并发、自动转接</td><td>无交互能力，周转时间长</td></tr>
 <tr><td><strong>分时系统</strong></td><td>人机交互、多个用户共享主机</td><td>多路性、独立性、及时性、交互性</td><td>不保证严格时限，不适合硬实时</td></tr>
 <tr><td><strong>实时系统</strong></td><td>在规定时限内响应外部事件</td><td>及时性、可靠性，分控制与信息处理</td><td>交互性相对有限，成本较高</td></tr>
-<tr><td><strong>网络 / 分布式</strong></td><td>资源共享、通信与协同</td><td>网络OS提供共享通信；分布式OS统一管理多机</td><td>复杂性与通信开销大</td></tr>
+<tr><td><strong>网络 / 分布式</strong></td><td>资源共享、通信与协同</td><td>网络OS管理网络资源、实现通信共享；分布式OS统一管理多机</td><td>复杂性与通信开销大</td></tr>
 </tbody>
 </table>
 </div>
@@ -176,7 +176,7 @@
 </div>
 <div class="ok">
   <span class="label">要点</span><br>
-  多道程序设计的出现使操作系统真正具备"并发"能力，是批处理从单道走向多道的分水岭；分时系统的关键是时间片轮转，实时系统的关键是时限与可靠性。网络操作系统强调资源共享与通信，分布式操作系统强调多机协同与透明性，嵌入式系统则面向专用设备。
+  多道程序设计的出现使操作系统真正具备"并发"能力，是批处理从单道走向多道的分水岭；分时系统的关键是时间片轮转，实时系统的关键是时限与可靠性。网络操作系统在网络环境下管理控制网络资源、实现通信与共享；分布式操作系统是配置在松耦合多机系统上的公用 OS，强调协同与透明性，嵌入式系统则面向专用设备。
 </div>
 </div>
 <div class="panel"><h2 class="sec">参考资料</h2><ul class="ref-list"><li class="ref-item"><a class="ref-t" href="https://www.rymooc.com/course/learn/694?lessonId=27790" target="_blank" rel="noopener">人邮慕课 · 教材配套视频《计算机操作系统（慕课版）》1.2 操作系统的发展过程</a><a class="ref-u" href="https://www.rymooc.com/course/learn/694?lessonId=27790" target="_blank" rel="noopener">https://www.rymooc.com/course/learn/694?lessonId=27790</a></li><li class="ref-item"><a class="ref-t" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/1_Introduction.html" target="_blank" rel="noopener">UIC 操作系统讲义 · 第 1 章 导论</a><a class="ref-u" href="https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/1_Introduction.html" target="_blank" rel="noopener">https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/1_Introduction.html</a><p class="ref-d">第 1 章含操作系统发展简史（批处理、分时、实时）与并行/分布式系统分类，与本节的阶段划分一一对应。</p></li><li class="ref-item"><a class="ref-t" href="https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf" target="_blank" rel="noopener">Operating Systems: Three Easy Pieces · 第 2 章 Introduction</a><a class="ref-u" href="https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf" target="_blank" rel="noopener">https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf</a><p class="ref-d">从「批处理 → 分时」的演进讲起，解释多道程序设计为什么能提高 CPU 利用率。</p></li><li class="ref-item"><a class="ref-t" href="https://www.studytonight.com/operating-system/" target="_blank" rel="noopener">Studytonight 操作系统教程</a><a class="ref-u" href="https://www.studytonight.com/operating-system/" target="_blank" rel="noopener">https://www.studytonight.com/operating-system/</a><p class="ref-d">按「简单批处理 / 多道批处理 / 分时 / 分布式 / 实时」分节讲解各类系统的特点与优缺点，篇幅短、适合速查。</p></li><li class="ref-item"><a class="ref-t" href="https://gs.statcounter.com/" target="_blank" rel="noopener">Statcounter 全球操作系统市场份额</a><a class="ref-u" href="https://gs.statcounter.com/" target="_blank" rel="noopener">https://gs.statcounter.com/</a><p class="ref-d">从实时份额数据看各类操作系统在桌面、移动、平板上的分布，理解分时系统与实时系统的现实对应物。</p></li></ul></div></div>
@@ -291,6 +291,7 @@
   </div>
 </div>
 </div>
+<div class="tabpane" data-pane="exercise"></div>
 <div class="tabpane" data-pane="zhenti"><div class="panel">
 <h2 class="sec">真题 · 知识点对应（共 3 题）</h2>
 <div class="exam">
@@ -522,13 +523,15 @@
 </div></div>
 <div class="pager"><a href="../ch1-1/index.html"><span class="d">← 上一知识点</span><span class="t">操作系统的基本概念与特征</span></a><a class="nx" href="../ch1-3/index.html"><span class="d">下一知识点 →</span><span class="t">程序运行环境</span></a></div>
 </div>
-<footer>408 统考 · 操作系统 · 操作系统的发展与分类</footer>
+<footer>408 统考 · 操作系统 · <script>window.CAMPUS_IMAGES=["media/campus/campus-01.jpg", "media/campus/campus-02.jpg", "media/campus/campus-03.jpg", "media/campus/campus-04.jpg", "media/campus/campus-05.jpg", "media/campus/campus-06.jpg", "media/campus/campus-07.jpg", "media/campus/campus-08.jpg", "media/campus/campus-09.jpg", "media/campus/campus-10.jpg", "media/campus/campus-11.jpg", "media/campus/campus-12.jpg", "media/campus/campus-13.jpg", "media/campus/campus-14.jpg", "media/campus/campus-15.jpg", "media/campus/campus-16.jpg", "media/campus/campus-17.jpg", "media/campus/campus-18.jpg", "media/campus/campus-19.jpg", "media/campus/campus-20.jpg", "media/campus/campus-21.jpg", "media/campus/campus-22.jpg", "media/campus/campus-23.jpg", "media/campus/campus-24.jpg", "media/campus/campus-25.jpg", "media/campus/campus-26.jpg", "media/campus/campus-27.jpg", "media/campus/campus-28.jpg", "media/campus/campus-29.jpg", "media/campus/campus-30.jpg", "media/campus/campus-31.jpg", "media/campus/campus-32.jpg", "media/campus/campus-33.jpg", "media/campus/campus-34.jpg", "media/campus/campus-35.jpg", "media/campus/campus-36.jpg", "media/campus/campus-37.jpg", "media/campus/campus-38.jpg", "media/campus/campus-39.jpg", "media/campus/campus-40.jpg"];</script>
+<script src="../../assets/hero-bg.js" defer></script></footer>
 </div>
 </div>
 <div class="side-mask" id="sideMask"></div>
 <button type="button" class="side-btn" id="sideBtn">☰ 目录</button>
 <script src="../../assets/sidebar.js" defer></script>
 <script src="../../assets/tabs.js" defer></script>
+操作系统的发展与分类
 <div class="vid-modal" id="vidModal" hidden role="dialog" aria-label="视频播放">
   <div class="vid-modal-box">
     <button class="vid-modal-x" id="vidClose" type="button" aria-label="关闭视频">×</button>

@@ -53,7 +53,7 @@ BODIES["ch1-1"] = r"""
 <div class="grid">
   <div class="card"><h5>并发 <span class="tag">核心特征</span></h5><p>多个程序在<strong>同一时间段</strong>内宏观同时推进、微观交替占用 CPU，单核处理器也能实现。</p></div>
   <div class="card"><h5>共享 <span class="tag g">资源维度</span></h5><p>资源可供多个并发进程共同使用：互斥共享（临界资源）与同时访问（宏观同时、微观交替）。</p></div>
-  <div class="card"><h5>虚拟 <span class="tag">复用技术</span></h5><p>时分复用实现虚拟处理机，空分复用实现虚拟内存与虚拟设备，把有限物理资源"变多"。</p></div>
+  <div class="card"><h5>虚拟 <span class="tag">复用技术</span></h5><p>时分复用实现虚拟处理机与虚拟设备，空分复用实现虚拟存储，把有限物理资源"变多"。</p></div>
   <div class="card"><h5>异步 <span class="tag r">推进方式</span></h5><p>进程以不可预知的速度向前推进，但环境相同时结果必须可重现，这也是正确性的底线。</p></div>
 </div>
 </div>
@@ -82,7 +82,7 @@ BODIES["ch1-1"] = r"""
 
   <g font-size="13" font-weight="700" text-anchor="middle" fill="#16467A">
     <rect x="35" y="120" width="140" height="62" rx="9" fill="#E8F1F9" stroke="#1F5C99"/>
-    <text x="105" y="146">处理机管理</text><text x="105" y="167" font-size="11" font-weight="400" fill="#7A8699">进程控制与调度</text>
+    <text x="105" y="146">处理机管理</text><text x="105" y="167" font-size="11" font-weight="400" fill="#7A8699">控制 / 同步 / 通信 / 调度</text>
     <rect x="195" y="120" width="140" height="62" rx="9" fill="#E8F1F9" stroke="#1F5C99"/>
     <text x="265" y="146">存储器管理</text><text x="265" y="167" font-size="11" font-weight="400" fill="#7A8699">分配与地址映射</text>
     <rect x="355" y="120" width="140" height="62" rx="9" fill="#E8F1F9" stroke="#1F5C99"/>
@@ -90,7 +90,7 @@ BODIES["ch1-1"] = r"""
     <rect x="515" y="120" width="140" height="62" rx="9" fill="#E8F1F9" stroke="#1F5C99"/>
     <text x="585" y="146">文件管理</text><text x="585" y="167" font-size="11" font-weight="400" fill="#7A8699">目录与存取保护</text>
     <rect x="675" y="120" width="140" height="62" rx="9" fill="#ECF5EE" stroke="#3E8E5A"/>
-    <text x="745" y="146" fill="#2E6E43">用户接口</text><text x="745" y="167" font-size="11" font-weight="400" fill="#7A8699">命令 / 程序 / 图形</text>
+    <text x="745" y="146" fill="#2E6E43">用户接口</text><text x="745" y="167" font-size="11" font-weight="400" fill="#7A8699">CLI / JCL / GUI</text>
   </g>
 
   <path d="M105 182 L105 206" stroke="#1F5C99" stroke-width="2" fill="none"/>
@@ -109,7 +109,7 @@ BODIES["ch1-1"] = r"""
 
 <div class="note">
   <span class="label">理解线索</span><br>
-  并发与共享由<strong>处理机管理</strong>和<strong>存储器管理</strong>直接支撑；虚拟处理机来自处理机调度，虚拟内存来自存储管理；异步则源于中断与调度。程序接口（系统调用）正是"用户接口"中最重要的一类。
+  并发与共享由<strong>处理机管理</strong>和<strong>存储器管理</strong>直接支撑；虚拟处理机来自处理机调度，虚拟内存来自存储管理；异步则源于中断与调度。程序接口（系统调用）与用户接口并列，用户接口分联机命令 CLI、脱机命令 JCL 与图形 GUI。
 </div>
 </div>
 
@@ -121,7 +121,7 @@ BODIES["ch1-1"] = r"""
 <tbody>
 <tr><td><strong>并发 / 并行</strong></td><td>并发是同一时间段交替推进，单核即可；并行是同一时刻真正同时执行，需多处理单元</td><td>单核上的多任务 / 多核同时跑两个线程</td></tr>
 <tr><td><strong>互斥共享 / 同时访问</strong></td><td>互斥共享要求同一时刻只允许一个进程访问；同时访问宏观同时、微观仍可能交替</td><td>打印机 / 磁盘文件的读取</td></tr>
-<tr><td><strong>时分复用 / 空分复用</strong></td><td>时分是按时间片轮流使用同一实体；空分是把实体按空间划分给多个对象</td><td>虚拟处理机 / 虚拟内存</td></tr>
+<tr><td><strong>时分复用 / 空分复用</strong></td><td>时分是按时间片轮流使用同一实体；空分是把实体按空间划分给多个对象</td><td>虚拟处理机、虚拟设备 / 虚拟存储</td></tr>
 </tbody>
 </table>
 </div>
@@ -200,8 +200,8 @@ BODIES["ch1-2"] = r"""
 
 <div class="grid">
   <div class="card"><h5>多道批处理 <span class="tag g">利用率</span></h5><p>内存同时放多道作业，宏观并行、微观交替；吞吐量大，但无交互能力、平均周转时间长。</p></div>
-  <div class="card"><h5>分时系统 <span class="tag">交互性</span></h5><p>多个终端用户按时间片轮流使用主机，具有多路性、独立性、及时性与交互性。</p></div>
-  <div class="card"><h5>实时系统 <span class="tag r">时限</span></h5><p>在规定时限内完成对外部事件的处理，强调及时性与可靠性，分实时控制与实时信息处理。</p></div>
+  <div class="card"><h5>分时系统 <span class="tag">交互性</span></h5><p>一台主机连接多个带显示器与键盘的终端，多个用户共享主机资源、以交互方式使用计算机并按时间片轮转，具有多路性、独立性、及时性与交互性。</p></div>
+  <div class="card"><h5>实时系统 <span class="tag r">时限</span></h5><p>及时响应外部事件请求，在规定时间内完成处理，并控制所有实时任务协调一致地运行；强调及时性与可靠性，分实时控制与实时信息处理。</p></div>
 </div>
 </div>
 
@@ -268,7 +268,7 @@ BODIES["ch1-2"] = r"""
 <tr><td><strong>多道批处理</strong></td><td>提高资源利用率与吞吐量</td><td>多道并发、自动转接</td><td>无交互能力，周转时间长</td></tr>
 <tr><td><strong>分时系统</strong></td><td>人机交互、多个用户共享主机</td><td>多路性、独立性、及时性、交互性</td><td>不保证严格时限，不适合硬实时</td></tr>
 <tr><td><strong>实时系统</strong></td><td>在规定时限内响应外部事件</td><td>及时性、可靠性，分控制与信息处理</td><td>交互性相对有限，成本较高</td></tr>
-<tr><td><strong>网络 / 分布式</strong></td><td>资源共享、通信与协同</td><td>网络OS提供共享通信；分布式OS统一管理多机</td><td>复杂性与通信开销大</td></tr>
+<tr><td><strong>网络 / 分布式</strong></td><td>资源共享、通信与协同</td><td>网络OS管理网络资源、实现通信共享；分布式OS统一管理多机</td><td>复杂性与通信开销大</td></tr>
 </tbody>
 </table>
 </div>
@@ -279,7 +279,7 @@ BODIES["ch1-2"] = r"""
 </div>
 <div class="ok">
   <span class="label">要点</span><br>
-  多道程序设计的出现使操作系统真正具备"并发"能力，是批处理从单道走向多道的分水岭；分时系统的关键是时间片轮转，实时系统的关键是时限与可靠性。网络操作系统强调资源共享与通信，分布式操作系统强调多机协同与透明性，嵌入式系统则面向专用设备。
+  多道程序设计的出现使操作系统真正具备"并发"能力，是批处理从单道走向多道的分水岭；分时系统的关键是时间片轮转，实时系统的关键是时限与可靠性。网络操作系统在网络环境下管理控制网络资源、实现通信与共享；分布式操作系统是配置在松耦合多机系统上的公用 OS，强调协同与透明性，嵌入式系统则面向专用设备。
 </div>
 </div>
 """
@@ -346,14 +346,14 @@ BODIES["ch1-3"] = r"""
 
 <div class="def">
   <div class="label">系统调用</div>
-  系统调用是用户程序请求操作系统内核提供服务的程序接口：用户执行访管指令（trap / 软中断）主动陷入内核态，由内核代为执行相应服务例程，完成后返回用户态。
+  系统调用是应用程序请求 OS 内核完成某功能时的一种过程调用，也是用户与内核的接口：用户执行访管指令（trap / 软中断）主动陷入内核态，由内核代为执行相应服务例程，完成后返回用户态。它与一般过程调用的区别在于运行状态、状态转换、返回问题与嵌套调用。
 </div>
 
 <div class="grid">
   <div class="card"><h5>中断 <span class="tag">异步</span></h5><p>来自 CPU 外部、与当前指令无关，可在两条指令之间发生。如时钟中断、I/O 完成中断。</p></div>
   <div class="card"><h5>异常 <span class="tag r">同步</span></h5><p>由当前指令执行引起，与指令一一对应。如缺页、越界、除零、溢出，以及访管指令（trap）。</p></div>
   <div class="card"><h5>系统调用 <span class="tag g">主动陷入</span></h5><p>用户在程序中通过访管指令主动请求内核服务；普通函数调用不会发生态切换。</p></div>
-  <div class="card"><h5>特权指令 <span class="tag">内核态专属</span></h5><p>修改 PSW、关中断、启动 I/O、设置内存映射等只能在内核态执行，用户态执行会触发异常。</p></div>
+  <div class="card"><h5>特权指令 <span class="tag">内核态专属</span></h5><p>特权指令在内核态运行，不仅能访问用户空间，还能访问系统空间；如修改 PSW、关中断、启动 I/O、启动外部设备、设置系统时钟、管中断、切换执行状态、设置内存映射等，用户态执行会触发异常。</p></div>
 </div>
 </div>
 

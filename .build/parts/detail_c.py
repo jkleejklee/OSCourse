@@ -21,7 +21,7 @@ BODIES["ch2-4"] = r"""
     <text x="115" y="120" font-size="11" fill="#7A8699">一般不作为预防突破口</text>
 
     <rect x="230" y="46" width="190" height="88" rx="10" fill="#E8F1F9" stroke="#1F5C99" stroke-width="2"/>
-    <text x="325" y="74" fill="#16467A">② 占有且等待</text>
+    <text x="325" y="74" fill="#16467A">② 请求和保持</text>
     <text x="325" y="100" font-size="12" fill="#4A5568">持有资源，又申请新资源</text>
     <text x="325" y="120" font-size="11" fill="#7A8699">破坏：一次性全分配</text>
 
@@ -53,7 +53,7 @@ BODIES["ch2-4"] = r"""
 
 <div class="grid">
   <div class="card"><h5>互斥 <span class="tag r">固有属性</span></h5><p>资源一次只能被一个进程占用。这是互斥资源的本质，通常不靠破坏它来预防死锁。</p></div>
-  <div class="card"><h5>占有且等待 <span class="tag">可破坏</span></h5><p>进程已持有资源又申请新资源。资源一次性分配可破坏此条件。</p></div>
+  <div class="card"><h5>请求和保持 <span class="tag">可破坏</span></h5><p>进程已持有资源又申请新资源。资源一次性分配可破坏此条件。</p></div>
   <div class="card"><h5>不可抢占 <span class="tag">可破坏</span></h5><p>已分配资源不能被强行剥夺。允许抢占可破坏此条件。</p></div>
   <div class="card"><h5>循环等待 <span class="tag g">可破坏</span></h5><p>存在闭合的进程—资源等待环。资源线性编号、按序申请可破坏此条件。</p></div>
 </div>
@@ -149,7 +149,7 @@ BODIES["ch2-4"] = r"""
 </div>
 <div class="ok">
   <span class="label">要点</span><br>
-  四条件（互斥、占有且等待、不可抢占、循环等待）刻画死锁；处理强度由强到弱为：预防（静态破坏条件）→ 避免（动态判安全）→ 检测＋解除（允许发生再恢复），资源利用率依次升高、限制依次减少。
+  四条件（互斥、请求和保持、不可抢占、循环等待）刻画死锁；处理强度由强到弱为：预防（静态破坏条件）→ 避免（动态判安全）→ 检测＋解除（允许发生再恢复），资源利用率依次升高、限制依次减少。
 </div>
 </div>
 """
@@ -298,7 +298,7 @@ BODIES["ch3-1"] = r"""
 
 <div class="note">
   <span class="label">关键区别</span><br>
-  分页的目的是<strong>提高内存利用率</strong>，由系统划分、对程序员透明，会产生内部碎片；分段的目的是<strong>便于共享与保护</strong>，按程序逻辑模块划分、对用户可见，会产生外部碎片。段页式把两者结合：先分段以便共享，再分页以消除外部碎片。
+  分页的目的是<strong>提高内存利用率</strong>，由系统划分、对程序员透明，会产生内部碎片；分段把作业地址空间划分为若干段，<strong>每个段定义一组逻辑信息</strong>，按程序逻辑模块划分、对用户可见，会产生外部碎片。段页式把两者结合：先分段以便共享，再分页以消除外部碎片。
 </div>
 </div>
 
@@ -317,7 +317,7 @@ BODIES["ch3-1"] = r"""
 </div>
 <div class="note">
   <span class="label">动态分区分配算法</span><br>
-  <strong>首次适应</strong>（从头找第一个够用的空闲区）、<strong>最佳适应</strong>（找容量最接近的空闲区）、<strong>最坏适应</strong>（总是选最大的空闲区）、<strong>邻近适应</strong>（循环首次适应，从上次查找处继续）。
+  <strong>首次适应</strong>（从头找第一个够用的空闲区）、<strong>循环首次适应</strong>（邻近适应，从上次查找处继续）、<strong>最佳适应</strong>（找容量最接近的空闲区）、<strong>最坏适应</strong>（总是选最大的空闲区）；另有<strong>快速适应、伙伴系统、哈希算法</strong>等索引式算法。
 </div>
 <div class="trap">
   <span class="label">易错点</span><br>
@@ -490,7 +490,7 @@ BODIES["ch3-2"] = r"""
 
 <div class="warn">
   <span class="label">抖动（颠簸）</span><br>
-  分配页框不足或多道程序度过高时，进程频繁缺页，大部分时间花在页面换入换出而非有效计算上，称为抖动。工作集是某段时间 Δ 内实际访问的页面集合；驻留集应与工作集匹配，过小则抖动，过大则浪费。
+  分配页框不足或多道程序度过高时，进程频繁缺页，大部分时间花在页面换入换出而非有效计算上，称为抖动。工作集是某段时间间隔 Δ 里进程实际要访问页面的集合，记为 w(t,Δ)，Δ 称为窗口尺寸，且 w(t,Δ) 是 Δ 的非降函数；驻留集应与它匹配，过小则抖动，过大则浪费。
 </div>
 <div class="ok">
   <span class="label">要点</span><br>
