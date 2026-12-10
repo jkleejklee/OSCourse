@@ -1,0 +1,76 @@
+/* 课程主页：按第一章 PPT 的教学计划 / 教材 / 参考书整理 */
+
+body{background:var(--bg)}
+.home{max-width:1000px;margin:0 auto;padding:30px 24px 70px}
+.home-sec{margin-bottom:28px}
+.home-sec h2.sec{font-size:21px}
+
+.home-cta{
+  display:inline-flex;align-items:center;gap:8px;
+  margin-top:18px;padding:9px 18px;border-radius:999px;
+  background:var(--accent);color:#fff;font-size:14px;font-weight:600;
+  box-shadow:0 5px 18px rgba(31,92,153,.25);
+}
+.home-cta:hover{text-decoration:none;filter:brightness(1.06)}
+
+.info-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.info-card{
+  background:var(--paper);border:1px solid var(--line);
+  border-left:3px solid var(--accent);border-radius:var(--radius);
+  padding:16px 18px;
+}
+.info-card .k{
+  display:block;font-size:12px;letter-spacing:.08em;
+  color:var(--accent);font-weight:600;margin-bottom:6px;
+}
+.info-card strong{font-size:15px;font-weight:600;color:var(--ink)}
+.info-card a{font-size:14px;word-break:break-all}
+
+.book-grid{
+  display:grid;grid-template-columns:minmax(0,1.7fr) minmax(150px,.5fr) minmax(150px,.5fr);
+  gap:14px;align-items:stretch;
+}
+.book-card{
+  background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px 20px;
+}
+.book-card h3{
+  font-family:var(--serif);font-size:17px;font-weight:700;
+  margin:0 0 10px;color:var(--accent-deep);
+}
+.book-card p{margin-bottom:7px;font-size:14px;color:var(--ink-soft)}
+.book-card a{word-break:break-all}
+.book-card .meta{font-size:13px;color:var(--ink-faint)}
+.book-card ul{padding-left:18px;margin:6px 0 0}
+.book-card li{margin-bottom:4px;font-size:13.5px}
+
+/* 带封面的书卡：图片只等比缩放，不拉伸 */
+.book-with-cover{display:flex;gap:18px;align-items:flex-start}
+.book-with-cover .book-cover{
+  flex:none;width:118px;height:auto;object-fit:contain;
+  border-radius:5px;box-shadow:0 4px 14px rgba(0,0,0,.16);
+}
+.book-with-cover .book-text{min-width:0;flex:1}
+
+.side-book{
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:12px;padding:16px 10px;
+  font-family:var(--serif);font-size:15px;font-weight:700;color:var(--accent-deep);
+  background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--radius);text-align:center;
+}
+.side-book img{width:100%;max-width:116px;height:auto;object-fit:contain}
+
+.ref-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ref-grid .book-cover{width:104px}
+
+@media (max-width:760px){
+  .info-grid,.ref-grid{grid-template-columns:1fr}
+  .book-grid{grid-template-columns:1fr}
+  .book-with-cover{flex-direction:column;align-items:center}
+  .book-with-cover .book-text{width:100%}
+  .side-book{max-width:260px;margin:0 auto}
+}

@@ -272,6 +272,40 @@ for tid in TIDS + ["ch1-2/history"]:
     if "window.CAMPUS_IMAGES" not in _h or "assets/hero-bg.js" not in _h:
         issues.append("%s: 未注入校园背景图清单或轮换脚本" % tid)
 
+# 课程主页：由第一章 PPT 整理的招生计划 / 教材 / 参考书
+_hp = os.path.join(ROOT, "index.html")
+if not os.path.exists(_hp):
+    issues.append("课程主页 index.html 缺失")
+else:
+    _h = open(_hp, encoding="utf-8").read()
+    for _need in ("教学计划", "教材", "参考书", "其他参考", "进入课程"):
+        if _need not in _h:
+            issues.append("课程主页缺少内容：%s" % _need)
+    if 'href="topics/ch1-1/index.html"' not in _h:
+        issues.append("课程主页缺少进入课程的入口")
+    if "http-equiv=\"refresh\"" in _h or "location.replace" in _h:
+        issues.append("课程主页仍是跳转页")
+    if 'id="heroBg"' not in _h or "assets/home.css" not in _h:
+        issues.append("课程主页缺少页头背景或主页样式")
+    if '<p class="lead">计算机卓越班2025级 · 2026-2027（二）</p>' not in _h:
+        issues.append("课程主页标题下方文字未改为班级学期")
+    if "参考书 ★" in _h or "其他参考 ★" in _h or "★" in _h:
+        issues.append("课程主页仍残留星号")
+    _support = re.search(r'<div class="info-card"><span class="k">课程支持</span>(.*?)</div>', _h, re.S)
+    if not _support or 'https://jkleejklee.github.io/OSCourse/' not in _support.group(1) \
+            or 'https://github.com/jkleejklee/OSCourse' not in _support.group(1):
+        issues.append("课程支持卡片内缺少课程网页与源文件链接")
+    if 'class="link-row"' in _h:
+        issues.append("课程主页仍保留独立的课程网页/源文件链接行")
+    for _cover in (
+        "cover-textbook-muke.png", "cover-exercise-analysis.jpg",
+        "cover-lab-guide.jpg", "cover-os-principle-impl.jpg", "cover-ostep-cn.jpg",
+    ):
+        if 'media/book/%s' % _cover not in _h:
+            issues.append("课程主页缺少封面引用：%s" % _cover)
+        if not os.path.exists(os.path.join(ROOT, "media", "book", _cover)):
+            issues.append("课程主页封面文件缺失：%s" % _cover)
+
 print("检查知识点数:", len(TIDS))
 print("问题数:", len(issues))
 for x in issues:

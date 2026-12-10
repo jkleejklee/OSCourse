@@ -4,7 +4,7 @@
   var list = window.CAMPUS_IMAGES || [];
   if (!el || !list.length) return;
 
-  var base = '../../';
+  var base = el.getAttribute('data-base') || '../../';
   var idx = 0;
   var path = location.pathname || '';
   for (var i = 0; i < path.length; i++) {
