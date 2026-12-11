@@ -4,8 +4,9 @@ src/*.epub
 src/*.pdf
 src/*.docx
 
-# 超过 GitHub 单文件上限的视频（见 README.md）
+# 体积过大、本地保留的视频（见 README.md）
 media/video/哲学家就餐.mp4
+media/video/harmonyos-video-tvc.mp4
 
 # 构建/校验产生的临时文件
 .build/_*.js

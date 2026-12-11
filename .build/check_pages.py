@@ -297,6 +297,9 @@ else:
         issues.append("课程支持卡片内缺少课程网页与源文件链接")
     if 'class="link-row"' in _h:
         issues.append("课程主页仍保留独立的课程网页/源文件链接行")
+    if "CS-Notes" not in _h or "https://cyc2018.xyz/" not in _h \
+            or "https://cyc2018.xyz/#/notes/%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F" not in _h:
+        issues.append("课程主页「其他参考」缺少 CS-Notes 主页或操作系统笔记链接")
     for _cover in (
         "cover-textbook-muke.png", "cover-exercise-analysis.jpg",
         "cover-lab-guide.jpg", "cover-os-principle-impl.jpg", "cover-ostep-cn.jpg",

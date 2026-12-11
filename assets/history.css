@@ -55,6 +55,16 @@
   overflow-wrap:anywhere;margin-top:auto;
 }
 
+/* 图集中的视频卡片：与图片卡片同款，角标提示可播放 */
+.hist-vcard{position:relative;cursor:zoom-in}
+.hist-play{
+  position:absolute;left:50%;top:75px;transform:translate(-50%,-50%);
+  width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;background:rgba(16,24,34,.62);color:#fff;font-size:18px;
+  padding-left:3px;pointer-events:none;transition:background .15s,transform .15s;
+}
+.hist-vcard:hover .hist-play,.hist-vcard:focus .hist-play{background:var(--accent);transform:translate(-50%,-50%) scale(1.08)}
+
 .hist-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px}
 .hist-nav a{
   flex:1;min-width:180px;background:var(--paper);border:1px solid var(--line);
@@ -83,6 +93,7 @@
   max-width:min(960px,100%);max-height:92vh;overflow:auto;padding:18px;
 }
 .hist-lb-box img{display:block;max-width:100%;max-height:70vh;object-fit:contain;margin:0 auto;background:var(--bg)}
+.hist-lb-box video{display:block;width:min(960px,100%);max-height:70vh;background:#000;margin:0 auto;border-radius:8px}
 .hist-lb-cap{font-size:14px;color:var(--ink);margin-top:12px;line-height:1.7}
 .hist-lb-meta{font-size:12px;color:var(--ink-faint);margin-top:6px;overflow-wrap:anywhere}
 .hist-lb-close{
@@ -94,6 +105,7 @@
 @media (max-width:720px){
   .hist-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
   .hist-card img{height:115px}
+  .hist-play{top:57px;width:38px;height:38px;font-size:16px}
   .hist-chip{font-size:12.5px;padding:7px 11px}
   .hist-nav a{min-width:100%}
   .hist-lightbox{padding:10px}

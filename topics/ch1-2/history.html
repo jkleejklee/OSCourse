@@ -64,6 +64,12 @@
   data-full="../../media/history/manual/010_1948.png" data-cap="赫伯特·弗朗茨·马塔雷（Herbert Franz Mataré，1912-2011），德国物理学家，1948年“法国晶体管”的共同发明者">
   <img src="../../media/history/manual/010_1948.png" alt="赫伯特·弗朗茨·马塔雷（Herbert Franz Mataré，1912-2011），德国物理学家，1948年“法国晶体管”的共同发明者" loading="lazy">
   <figcaption><span class="hist-year">1948</span>赫伯特·弗朗茨·马塔雷（Herbert Franz Mataré，1912-2011），德国物理学家，1948年“法国晶体管”的共同发明者</figcaption>
+</figure><figure class="hist-card hist-vcard" tabindex="0" role="button" aria-label="播放视频"
+  data-video="../../media/video/模仿游戏_花絮1_制作特辑之认识艾伦图灵_中文字幕.mp4"
+  data-cap="《模仿游戏》花絮 1 · 制作特辑之认识艾伦·图灵（中文字幕）">
+  <img src="../../media/video/模仿游戏_花絮1_封面.jpg" alt="《模仿游戏》花絮 1 · 制作特辑之认识艾伦·图灵（中文字幕）" loading="lazy">
+  <span class="hist-play" aria-hidden="true">▶</span>
+  <figcaption><span class="hist-year">视频</span>《模仿游戏》花絮 1 · 制作特辑之认识艾伦·图灵（中文字幕）</figcaption>
 </figure></div></div>
 <div class="hist-nav"><a class="nx" href="#single-batch"><span class="d">下一阶段 →</span><span class="t">单道批处理</span></a></div>
 </section>
@@ -815,9 +821,10 @@
 <script>window.CAMPUS_IMAGES=["media/campus/campus-01.jpg", "media/campus/campus-02.jpg", "media/campus/campus-03.jpg", "media/campus/campus-04.jpg", "media/campus/campus-05.jpg", "media/campus/campus-06.jpg", "media/campus/campus-07.jpg", "media/campus/campus-08.jpg", "media/campus/campus-09.jpg", "media/campus/campus-10.jpg", "media/campus/campus-11.jpg", "media/campus/campus-12.jpg", "media/campus/campus-13.jpg", "media/campus/campus-14.jpg", "media/campus/campus-15.jpg", "media/campus/campus-16.jpg", "media/campus/campus-17.jpg", "media/campus/campus-18.jpg", "media/campus/campus-19.jpg", "media/campus/campus-20.jpg", "media/campus/campus-21.jpg", "media/campus/campus-22.jpg", "media/campus/campus-23.jpg", "media/campus/campus-24.jpg", "media/campus/campus-25.jpg", "media/campus/campus-26.jpg", "media/campus/campus-27.jpg", "media/campus/campus-28.jpg", "media/campus/campus-29.jpg", "media/campus/campus-30.jpg", "media/campus/campus-31.jpg", "media/campus/campus-32.jpg", "media/campus/campus-33.jpg", "media/campus/campus-34.jpg", "media/campus/campus-35.jpg", "media/campus/campus-36.jpg", "media/campus/campus-37.jpg", "media/campus/campus-38.jpg", "media/campus/campus-39.jpg", "media/campus/campus-40.jpg"];</script>
 <script src="../../assets/hero-bg.js" defer></script>
 <div class="hist-lightbox" id="histLightbox" hidden>
-  <div class="hist-lb-box" role="dialog" aria-modal="true" aria-label="图片大图">
+  <div class="hist-lb-box" role="dialog" aria-modal="true" aria-label="大图 / 视频">
     <button type="button" class="hist-lb-close" id="histLbClose" aria-label="关闭">×</button>
     <img id="histLbImg" alt="">
+    <video id="histLbVideo" controls playsinline preload="metadata" style="display:none"></video>
     <p class="hist-lb-cap" id="histLbCap"></p>
   </div>
 </div>
@@ -841,16 +848,31 @@
 
   var lb = document.getElementById('histLightbox');
   var lbImg = document.getElementById('histLbImg');
+  var lbVideo = document.getElementById('histLbVideo');
   var lbCap = document.getElementById('histLbCap');
   function openLb(card){
-    lbImg.src = card.getAttribute('data-full');
-    lbImg.alt = card.getAttribute('data-cap') || '';
-    lbCap.textContent = card.getAttribute('data-cap') || '';
+    var cap = card.getAttribute('data-cap') || '';
+    var video = card.getAttribute('data-video');
+    lbCap.textContent = cap;
+    if (video) {
+      lbImg.style.display = 'none';
+      lbVideo.style.display = 'block';
+      lbVideo.src = video;
+      lbVideo.play().catch(function(){});
+    } else {
+      lbVideo.pause(); lbVideo.removeAttribute('src'); lbVideo.load();
+      lbVideo.style.display = 'none';
+      lbImg.style.display = 'block';
+      lbImg.src = card.getAttribute('data-full');
+      lbImg.alt = cap;
+    }
     lb.hidden = false;
     document.body.style.overflow = 'hidden';
   }
   function closeLb(){
     lb.hidden = true;
+    lbVideo.pause(); lbVideo.removeAttribute('src'); lbVideo.load();
+    lbVideo.style.display = 'none';
     lbImg.src = '';
     document.body.style.overflow = '';
   }
